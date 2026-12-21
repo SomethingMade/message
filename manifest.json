@@ -1,23 +1,23 @@
 {
-  "name": "Lumina Social Network",
-  "short_name": "Lumina",
-  "description": "Connect and share with friends on Lumina.",
-  "start_url": "/index.html",
+  "name": "Haba Messenger",
+  "short_name": "Haba",
+  "description": "Simple, private messaging \u2014 end-to-end encrypted chats, voice notes, status updates and channels.",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F0F2F5",
-  "theme_color": "#ffffff",
+  "background_color": "#EFEAE2",
+  "theme_color": "#008069",
   "icons": [
     {
-      "src": "https://i.postimg.cc/C5q1gtdc/IMG-20260701-194815.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     },
     {
-      "src": "https://i.postimg.cc/C5q1gtdc/IMG-20260701-194815.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

@@ -810,7 +810,8 @@ function startChatList(){
 }
 function fmtListTime(ts){
   if (!ts) return '';
-  const d = new Date(ts), n = new Date();
+  const d = new Date(ts); if (isNaN(d.getTime())) return '';
+  const n = new Date();
   if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const y = new Date(n); y.setDate(n.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
@@ -824,9 +825,21 @@ function syncFilterUI(){
   document.querySelectorAll('#pills .pill').forEach(x => x.classList.toggle('on', !archiveView && x.dataset.f === chatFilter));
   const pa = document.getElementById('pill-add'); if (pa) pa.classList.toggle('on', !archiveView && chatFilter === 'online');
 }
-function applyChatFilter(f){ chatFilter = f || 'all'; archiveView = false; renderChatList(); }
+const CHAT_FILTERS = ['all', 'unread', 'fav', 'groups', 'online'];
+function applyChatFilter(f){
+  f = CHAT_FILTERS.includes(f) ? f : 'all';
+  chatFilter = f; archiveView = false;
+  if (f === 'all') { const fi = document.getElementById('filter'); if (fi) fi.value = ''; }
+  if (f === 'groups') ensureGroups(true);
+  renderChatList();
+}
 function openArchiveView(){ archiveView = true; chatFilter = 'all'; const fi = document.getElementById('filter'); if (fi) fi.value = ''; renderChatList(); }
-function myGroups(){ if (typeof grAll === 'undefined' || typeof grMine === 'undefined') return []; return Object.values(grAll).filter(g => grMine.has(g.id)); }
+function myGroups(){
+  try {
+    if (typeof grAll === 'undefined' || !grAll || typeof grMine === 'undefined' || !grMine || typeof grMine.has !== 'function') return [];
+    return Object.values(grAll).filter(g => g && typeof g === 'object' && grMine.has(g.id));
+  } catch { return []; }
+}
 const grReadKey = () => 'hm-grread:' + (me ? me.uid : '');
 function getGrRead(){ try { return JSON.parse(localStorage.getItem(grReadKey()) || '{}') || {}; } catch { return {}; } }
 function markGroupSeen(id, ts){ if (!id) return; const m = getGrRead(), v = ts || Date.now(); if (v > (m[id] || 0)) { m[id] = v; try { localStorage.setItem(grReadKey(), JSON.stringify(m)); } catch {} } }
@@ -847,32 +860,73 @@ function toggleArchive(uid, force){
   toast(next ? 'Chat archived' : 'Chat moved to Chats');
 }
 function renderChatList(){
-  ensureGroups();
-  syncFilterUI();
-  const q = $('#filter').value.trim().toLowerCase(), archived = getArchived();
-  $('#search-clear').classList.toggle('hidden', !q);
-  const unreadDm = Object.entries(chats).filter(([uid, c]) => c.unreadCount > 0 && !c.hidden && !archived[uid]);
+  if (!CHAT_FILTERS.includes(chatFilter)) chatFilter = 'all';
+  archiveView = !!archiveView;
+  try { syncFilterUI(); } catch {}
+  try { renderChatListInner(); } catch (err) { console.warn('Chat list recovered from render error:', err); renderChatListFallback(); }
+}
+function renderChatListFallback(){
+  const el = document.getElementById('chatlist'); if (!el) return;
+  try { syncFilterUI(); } catch {}
+  const arch = getArchived(), q = ($('#filter')?.value || '').trim().toLowerCase(), favs = getFavs();
+  const rows = [];
+  Object.entries(chats || {}).forEach(([uid, c]) => {
+    if (!uid || !c || c.hidden || (archiveView ? !arch[uid] : !!arch[uid])) return;
+    let nm = ''; try { nm = String(uName(uid) || ''); } catch { nm = uid; }
+    if (q && !nm.toLowerCase().includes(q)) return;
+    if (!archiveView) {
+      if (chatFilter === 'unread' && !(c.unreadCount > 0)) return;
+      if (chatFilter === 'online' && !(users[uid]?.status === 'online')) return;
+      if (chatFilter === 'fav' && !favs.includes(uid)) return;
+      if (chatFilter === 'groups') return;
+    }
+    rows.push({ ts: Number(c.timestamp) || 0, html: `<div class="ci" data-uid="${esc(uid)}" data-group="0"><div class="av"></div><div class="mid"><div class="top"><span class="name">${esc(nm || uid)}</span></div><div class="prev"><span>${esc(String(c.text || '').slice(0, 80))}</span></div></div></div>` });
+  });
+  if (!archiveView && (chatFilter === 'all' || chatFilter === 'groups' || chatFilter === 'fav')) {
+    try {
+      myGroups().forEach(g => {
+        if (chatFilter === 'fav' && !favs.includes(g.id)) return;
+        const nm = String(g.name || 'Group'); if (q && !nm.toLowerCase().includes(q)) return;
+        rows.push({ ts: Number(g.lastAt) || 0, html: `<div class="ci" data-gid="${esc(g.id)}" data-group="1">${pgAv(g, 48)}<div class="mid"><div class="top"><span class="name">${esc(nm)}</span></div></div></div>` });
+      });
+    } catch {}
+  }
+  rows.sort((a, b) => b.ts - a.ts);
+  if (rows.length) { el.innerHTML = rows.map(r => r.html).join(''); return; }
+  if (archiveView) el.innerHTML = emptyState('chat', 'No archived chats', 'Archive a conversation to keep it neatly tucked away here.');
+  else if (q || chatFilter !== 'all') el.innerHTML = emptyState('search', 'No chats found', 'Try a different name or filter.');
+  else el.innerHTML = emptyState('chat', 'No conversations yet', 'Start a chat with a friend. Your messages are end-to-end encrypted.', 'Start a chat', 'newchat');
+}
+function renderChatListInner(){
+  try { ensureGroups(); } catch {}
+  const q = ($('#filter')?.value || '').trim().toLowerCase(), archived = getArchived();
+  const unreadDm = Object.entries(chats).filter(([uid, c]) => c && c.unreadCount > 0 && !c.hidden && !archived[uid]);
   const unreadGr = myGroups().filter(g => !archived[g.id] && groupUnread(g));
   const unreadChats = unreadDm.length + unreadGr.length;
-  $('#pills [data-f=unread] span').textContent = unreadChats ? 'Unread ' + unreadChats : 'Unread';
-  let unread = 0;
-  Object.values(chats).forEach(c => { if (c.unreadCount > 0 && !c.hidden) unread += c.unreadCount; });
-  document.title = (unread ? `(${unread}) ` : '') + 'Haba Messenger';
-  setNavBadge(unreadChats);
+  try {
+    $('#search-clear').classList.toggle('hidden', !q);
+    $('#pills [data-f=unread] span').textContent = unreadChats ? 'Unread ' + unreadChats : 'Unread';
+    let unread = 0;
+    Object.values(chats).forEach(c => { if (c && c.unreadCount > 0 && !c.hidden) unread += c.unreadCount; });
+    document.title = (unread ? `(${unread}) ` : '') + 'Haba Messenger';
+    setNavBadge(unreadChats);
+  } catch {}
   clearTimeout(chatExpT);
   { const nowT = Date.now(); let nx = Infinity;
     Object.values(chats).forEach(c => { if (c && c.expiresAt && c.expiresAt > nowT) nx = Math.min(nx, c.expiresAt); });
     if (nx < Infinity) chatExpT = setTimeout(renderChatList, Math.min(nx - nowT + 400, 2147483000)); }
   const el = $('#chatlist'), archBtn = $('#archive-row');
-  const archCount = Object.keys(archived).filter(uid => chats[uid] && !chats[uid].hidden).length;
-  archBtn.classList.toggle('hidden', chatFilter !== 'all' || (!!q && !archiveView) || (!archCount && !archiveView));
-  archBtn.classList.toggle('on', archiveView);
-  archBtn.innerHTML = archiveView
-    ? '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Archived chats</span><b>Back</b>'
-    : '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg><span>Archived</span><b>' + (archCount || '') + '</b>';
+  try {
+    const archCount = Object.keys(archived).filter(uid => chats[uid] && !chats[uid].hidden).length;
+    archBtn.classList.toggle('hidden', chatFilter !== 'all' || (!!q && !archiveView) || (!archCount && !archiveView));
+    archBtn.classList.toggle('on', archiveView);
+    archBtn.innerHTML = archiveView
+      ? '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Archived chats</span><b>Back</b>'
+      : '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg><span>Archived</span><b>' + (archCount || '') + '</b>';
+  } catch {}
 
   const favs = getFavs();
-  const dmRows = Object.entries(chats).filter(([uid, c]) => !c.hidden && (archiveView ? !!archived[uid] : !archived[uid]))
+  const dmRows = Object.entries(chats).filter(([uid, c]) => c && typeof c === 'object' && !c.hidden && (archiveView ? !!archived[uid] : !archived[uid]))
     .map(([uid, c]) => ({
       isGroup: false, id: uid, c, pinned: !!c.pinned, ts: Number(c.timestamp || 0),
       un: Number(c.unreadCount || 0),
@@ -886,7 +940,7 @@ function renderChatList(){
 
   const grRows = archiveView ? [] : myGroups()
     .map(g => ({ isGroup: true, id: g.id, g, pinned: false, ts: Number((typeof g.lastAt === 'number' && g.lastAt) || (typeof g.createdAt === 'number' && g.createdAt) || 0), un: groupUnread(g) }))
-    .filter(it => (!q || (it.g.name || '').toLowerCase().includes(q)) && (chatFilter === 'all' ? true
+    .filter(it => (!q || String(it.g.name || '').toLowerCase().includes(q)) && (chatFilter === 'all' ? true
       : chatFilter === 'unread' ? it.un > 0
       : chatFilter === 'fav' ? favs.includes(it.id)
       : chatFilter === 'groups' ? true : false));
@@ -899,8 +953,8 @@ function renderChatList(){
     const own = (exp ? c.keepSender : c.senderUid) === me.uid && (exp ? !!eff : true);
     if (prevSrc[uid] !== eff) refreshPreview(uid);
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
-    if (storyAuthors[uid]) watchAuthor(uid);
-    const sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen);
+    try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
+    let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
     const hasUn = c.unreadCount > 0, ts = fmtListTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const prevText = pv ? (own ? '<span class="prev-tick">' + TICK_DOUBLE + '</span>' : '') + esc(pv) : '';
     return `<div class="ci ${uid === activeUid ? 'active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
@@ -923,7 +977,11 @@ function renderChatList(){
     el.innerHTML = q || chatFilter !== 'all' ? emptyState('search', 'No chats found', 'Try a different name or filter.') : emptyState('chat', 'No conversations yet', 'Start a chat with a friend. Your messages are end-to-end encrypted.', 'Start a chat', 'newchat');
     return;
   }
-  let html = items.map(it => it.isGroup ? grHtml(it) : dmHtml(it)).join('');
+  const fallbackItem = it => {
+    if (it.isGroup) return `<div class="ci" data-gid="${esc(String(it.id || ''))}" data-group="1"><div class="pgav"></div><div class="mid"><div class="top"><span class="name">${esc(String((it.g && it.g.name) || 'Group'))}</span></div></div></div>`;
+    return `<div class="ci" data-uid="${esc(String(it.id || ''))}" data-group="0"><div class="av"></div><div class="mid"><div class="top"><span class="name">${esc(String(it.id || ''))}</span></div></div></div>`;
+  };
+  let html = items.map(it => { try { return it.isGroup ? grHtml(it) : dmHtml(it); } catch (err) { console.warn('Chat row recovered:', it.id, err); return fallbackItem(it); } }).join('');
   if (!archiveView && chatFilter === 'groups') {
     const plus = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>';
     const newRow = `<div class="ci" data-gact="new"><div class="pgav" style="display:flex;align-items:center;justify-content:center">${plus}</div><div class="mid"><div class="top"><span class="name">New group</span></div><div class="prev"><span>Create a group to chat together</span></div></div></div>`;
@@ -966,9 +1024,10 @@ $('#chatlist').addEventListener('click', e => {
   if (e.target.closest('.av.hasst')) return openStoryFor(ci.dataset.uid);   // avatar with a status ring → watch it
   openThread(ci.dataset.uid);
 });
-$('#filter').addEventListener('input', () => { archiveView = false; renderChatList(); });
-$('#search-clear').onclick = () => { $('#filter').value = ''; archiveView = false; renderChatList(); $('#filter').focus(); };
-$('#archive-row').onclick = () => { archiveView = !archiveView; if (archiveView) { chatFilter = 'all'; $('#filter').value = ''; } renderChatList(); };
+$('#filter').addEventListener('input', () => { archiveView = false; chatFilter = 'all'; renderChatList(); });
+$('#filter').addEventListener('search', () => { archiveView = false; if (!$('#filter').value.trim()) chatFilter = 'all'; renderChatList(); });
+$('#search-clear').onclick = () => { $('#filter').value = ''; archiveView = false; chatFilter = 'all'; renderChatList(); $('#filter').focus(); };
+$('#archive-row').onclick = () => { archiveView = !archiveView; chatFilter = 'all'; $('#filter').value = ''; renderChatList(); };
 $('#chatlist').addEventListener('contextmenu', e => { const ci = e.target.closest('.ci[data-uid]'); if (!ci) return; e.preventDefault(); e.stopPropagation(); chatSheet(ci.dataset.uid); });
 $('#chatlist').addEventListener('contextmenu', e => {
   const ci = e.target.closest('.ci[data-gid]'); if (!ci) return;
@@ -1132,9 +1191,8 @@ async function notifyMsg(uid, c){
   n.addEventListener('pointerup', end); n.addEventListener('pointercancel', end);
 })();
 $('#pills').addEventListener('click', e => {
-  const b = e.target.closest('.pill[data-f]'); if (!b) return;
-  chatFilter = b.dataset.f; archiveView = false; if (chatFilter === 'groups') ensureGroups(true);
-  renderChatList();
+  const b = e.target.closest('#pills .pill[data-f]'); if (!b) return;
+  applyChatFilter(b.dataset.f);
 });
 $('#pill-add').onclick = e => {
   e.stopPropagation();
@@ -3568,7 +3626,8 @@ const pgCatIcon = (c, sz = 15) => `<svg class="cicon" viewBox="0 0 24 24" width=
 function hidePages(){ $('#pages').classList.add('hidden'); $('#pages').classList.remove('chan'); document.body.classList.remove('pg-chat'); pgSyncDot(); }
 function closePages(){ hidePages(); if (pagesHist) { pagesHist = false; skipPop = true; history.back(); } }
 function pgAv(p, sz){
-  const u = /^https:\/\//i.test(p.avatarURL || '') ? p.avatarURL : '', n = p.name || '?';
+  p = p && typeof p === 'object' ? p : {};
+  const u = /^https:\/\//i.test(p.avatarURL || '') ? p.avatarURL : '', n = String(p.name || '?');
   let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; h %= 360;
   const bg = u ? `background-image:url('${cssUrl(u)}')` : `background:linear-gradient(135deg,hsl(${h},62%,46%),hsl(${(h + 40) % 360},66%,34%))`;
   const ini = u ? '' : esc(n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
@@ -4090,6 +4149,7 @@ function syncNav(){ paintNavAv(); const t = navCur(); document.querySelectorAll(
 function setNavBadge(n){ const b = $('#nb-chats'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }
 function navTo(tab){
   const cur = navCur();
+  if (tab === 'chats') { try { renderChatList(); } catch {} }
   if (tab === cur) return $(tab === 'chats' ? '#chatlist' : SCREENS[tab].scroll).scrollTo({ top: 0, behavior: 'smooth' });
   if (tab === 'chats') return SCREENS[cur].close();
   if (cur === 'chats') return SCREENS[tab].open();

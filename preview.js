@@ -241,7 +241,7 @@
     if (tab !== 'chats') closeChatSearch();
     currentTab = tab;
     if (tab === 'chats') {
-      hideScreens(); setSectionPane(''); syncBottom('chats');
+      hideScreens(); setSectionPane(''); syncBottom('chats'); renderChatList();
     } else if (tab === 'updates') {
       hideScreens('updates'); $('#updates').classList.remove('hidden');
       if (!activeId || innerWidth > 760) setSectionPane('updates'); else setSectionPane('');
@@ -264,7 +264,13 @@
     $$('#pills .pill').forEach(x => x.classList.toggle('on', !archiveOpen && x.dataset.f === chatFilter));
     const pa = $('#pill-add'); if (pa) pa.classList.toggle('on', !archiveOpen && chatFilter === 'online');
   }
-  function applyPvFilter(f){ chatFilter = f || 'all'; archiveOpen = false; renderChatList(); }
+  const PV_FILTERS = ['all', 'unread', 'fav', 'groups', 'online'];
+  function applyPvFilter(f){
+    f = PV_FILTERS.includes(f) ? f : 'all';
+    chatFilter = f; archiveOpen = false;
+    if (f === 'all') { const fi = $('#filter'); if (fi) fi.value = ''; }
+    renderChatList();
+  }
   function openArchivePv(){ archiveOpen = true; chatFilter = 'all'; const fi = $('#filter'); if (fi) fi.value = ''; renderChatList(); }
   function previewText(c) {
     const last = c.messages.filter(m => !m.deleted).slice(-1)[0];
@@ -274,6 +280,8 @@
     return { text: (last.mine ? '✓✓ ' : prefix) + raw, clean: raw, own: !!last.mine };
   }
   function renderChatList() {
+    if (!PV_FILTERS.includes(chatFilter)) chatFilter = 'all';
+    archiveOpen = !!archiveOpen;
     syncPvFilterUI();
     const q = ($('#filter').value || '').trim().toLowerCase();
     $('#search-clear').classList.toggle('hidden', !q);
@@ -299,7 +307,8 @@
 
     const el = $('#chatlist');
     if (!base.length) {
-      el.innerHTML = `<div class="es"><div style="font-size:46px;margin-bottom:10px;opacity:.55">${archiveOpen ? '🗄️' : '💬'}</div><h3>${archiveOpen ? 'No archived chats' : 'No chats found'}</h3><p>${archiveOpen ? 'Chats you archive will appear here.' : 'Try a different name or filter.'}</p></div>`;
+      const plainEmpty = !archiveOpen && !q && chatFilter === 'all';
+      el.innerHTML = `<div class="es"><div style="font-size:46px;margin-bottom:10px;opacity:.55">${archiveOpen ? '🗄️' : '💬'}</div><h3>${archiveOpen ? 'No archived chats' : plainEmpty ? 'No conversations yet' : 'No chats found'}</h3><p>${archiveOpen ? 'Chats you archive will appear here.' : plainEmpty ? 'Start a chat with a friend.' : 'Try a different name or filter.'}</p></div>`;
       return;
     }
     el.innerHTML = base.map(c => {
@@ -740,9 +749,10 @@
   };
 
   /* Search, filters, pin/archive and thread context sheet */
-  $('#filter').addEventListener('input', () => { archiveOpen = false; renderChatList(); });
-  $('#search-clear').onclick = () => { $('#filter').value = ''; archiveOpen = false; renderChatList(); $('#filter').focus(); };
-  $('#archive-row').onclick = () => { archiveOpen = !archiveOpen; if (archiveOpen) { chatFilter = 'all'; $('#filter').value = ''; } renderChatList(); };
+  $('#filter').addEventListener('input', () => { archiveOpen = false; chatFilter = 'all'; renderChatList(); });
+  $('#filter').addEventListener('search', () => { archiveOpen = false; if (!$('#filter').value.trim()) chatFilter = 'all'; renderChatList(); });
+  $('#search-clear').onclick = () => { $('#filter').value = ''; archiveOpen = false; chatFilter = 'all'; renderChatList(); $('#filter').focus(); };
+  $('#archive-row').onclick = () => { archiveOpen = !archiveOpen; chatFilter = 'all'; $('#filter').value = ''; renderChatList(); };
   $('#pill-add').onclick = e => {
     e.stopPropagation();
     const r = $('#pill-add').getBoundingClientRect();
@@ -756,8 +766,8 @@
   };
   $('#btn-cam').onclick = () => $('#up-cam').click();
   $('#pills').addEventListener('click', e => {
-    const b = e.target.closest('.pill[data-f]'); if (!b) return;
-    chatFilter = b.dataset.f; archiveOpen = false; renderChatList();
+    const b = e.target.closest('#pills .pill[data-f]'); if (!b) return;
+    applyPvFilter(b.dataset.f);
   });
   let listLp = 0;
   $('#chatlist').addEventListener('click', e => {

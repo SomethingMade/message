@@ -258,8 +258,9 @@
   }
 
   /* ---------- Chat list, archive and filters ---------- */
-  let chatFilter = 'all', archiveOpen = false, pinnedSet = new Set(['family']);
+  let chatFilter = 'all', archiveOpen = false, pinnedSet = new Set(['family']), favSet = new Set(['amina', 'family']);
   function chatUnreadCount() { return chats.filter(c => !c.archived).reduce((n, c) => n + (c.unread || 0), 0); }
+  function applyPvFilter(f){ chatFilter = f; archiveOpen = false; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === chatFilter)); renderChatList(); }
   function previewText(c) {
     const last = c.messages.filter(m => !m.deleted).slice(-1)[0];
     if (!last) return 'No messages yet';
@@ -277,7 +278,7 @@
     nb.classList.toggle('hidden', !totalUnreadChats);
     const archCount = chats.filter(c => c.archived).length;
     const ar = $('#archive-row');
-    ar.classList.toggle('hidden', chatFilter !== 'all' || !!q);
+    ar.classList.toggle('hidden', chatFilter !== 'all' || (!!q && !archiveOpen) || (!archCount && !archiveOpen));
     ar.classList.toggle('on', archiveOpen);
     ar.innerHTML = archiveOpen
       ? '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Archived chats</span><b>Back</b>'
@@ -287,7 +288,7 @@
       .filter(c => {
         const name = (c.name || personById(c.id).name).toLowerCase();
         return !q || name.includes(q);
-      }).filter(c => chatFilter === 'all' || (chatFilter === 'unread' ? c.unread > 0 : chatFilter === 'online' ? !c.group && personById(c.id).online : chatFilter === 'groups' ? !!c.group : true))
+      }).filter(c => chatFilter === 'all' || (chatFilter === 'unread' ? c.unread > 0 : chatFilter === 'online' ? !c.group && personById(c.id).online : chatFilter === 'groups' ? !!c.group : chatFilter === 'fav' ? favSet.has(c.id) : true))
       .sort((a, b) => Number(pinnedSet.has(b.id)) - Number(pinnedSet.has(a.id)) || b.ts - a.ts);
 
     const el = $('#chatlist');
@@ -724,6 +725,7 @@
     e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect();
     showMenu(r.right - 220, r.bottom + 4, [
       ['New group', openNewGroupModal],
+      ['Haba AI', () => $('#btn-ai').click()],
       ['Archived', () => { chatFilter = 'all'; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); archiveOpen = true; renderChatList(); }],
       ['New chat', openContactsList],
       ['Settings', () => showTab('settings')],
@@ -735,8 +737,20 @@
   $('#filter').addEventListener('input', () => { archiveOpen = false; renderChatList(); });
   $('#search-clear').onclick = () => { $('#filter').value = ''; renderChatList(); $('#filter').focus(); };
   $('#archive-row').onclick = () => { archiveOpen = !archiveOpen; chatFilter = 'all'; $('#filter').value = ''; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); renderChatList(); };
+  $('#pill-add').onclick = e => {
+    e.stopPropagation();
+    const r = $('#pill-add').getBoundingClientRect();
+    showMenu(Math.max(8, r.left - 150), r.bottom + 8, [
+      ['Online contacts', () => { applyPvFilter('online'); toast('Showing online chats · tap All to reset'); }],
+      ['Unread chats', () => applyPvFilter('unread')],
+      ['Archived', () => { chatFilter = 'all'; archiveOpen = true; applyPvFilter('all'); }],
+      ['New group', openNewGroupModal],
+      ['New chat', openContactsList]
+    ]);
+  };
+  $('#btn-cam').onclick = () => $('#up-cam').click();
   $('#pills').addEventListener('click', e => {
-    const b = e.target.closest('.pill'); if (!b) return;
+    const b = e.target.closest('.pill[data-f]'); if (!b) return;
     chatFilter = b.dataset.f; archiveOpen = false;
     $$('#pills .pill').forEach(x => x.classList.toggle('on', x === b)); renderChatList();
   });
@@ -758,11 +772,13 @@
     const c = chatById(uid); if (!c) return;
     const ov = modal(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="av sm" style="background-image:url('${chatAv(c)}')"></div><b style="font-size:16px;font-weight:500">${esc(c.name || personById(uid).name)}</b></div>
       <button class="sh hasic" id="sh-pin">${pinnedSet.has(c.id) ? 'Unpin chat' : 'Pin chat'}</button>
+      <button class="sh hasic" id="sh-fav">${favSet.has(c.id) ? 'Remove from favourites' : 'Add to favourites'}</button>
       <button class="sh hasic" id="sh-arch">${c.archived ? 'Unarchive chat' : 'Archive chat'}</button>
       <button class="sh hasic" id="sh-read">${c.unread ? 'Mark as read' : 'Mark as unread'}</button>
       <button class="sh hasic" id="sh-info">View contact</button>
       <button class="sh hasic danger" id="sh-del">Delete chat</button>`);
     ov.querySelector('#sh-pin').onclick = () => { pinnedSet.has(c.id) ? pinnedSet.delete(c.id) : pinnedSet.add(c.id); closeModal(); renderChatList(); };
+    ov.querySelector('#sh-fav').onclick = () => { favSet.has(c.id) ? favSet.delete(c.id) : favSet.add(c.id); closeModal(); renderChatList(); toast(favSet.has(c.id) ? 'Added to Favourites' : 'Removed from Favourites'); };
     ov.querySelector('#sh-arch').onclick = () => { c.archived = !c.archived; closeModal(); renderChatList(); toast(c.archived ? 'Chat archived' : 'Chat unarchived'); };
     ov.querySelector('#sh-read').onclick = () => { c.unread = c.unread ? 0 : 1; closeModal(); renderChatList(); };
     ov.querySelector('#sh-info').onclick = () => { closeModal(); openContactInfo(c.id); };
@@ -789,6 +805,7 @@
     return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="${color}" stroke-width="3"/></svg>`;
   }
   function renderUpdates() {
+    const ndu = $('#nd-upd'); if (ndu) ndu.classList.toggle('hidden', !stories.some(s => !seenStories.has(s.uid)) || localStorage.getItem('wa-preview-upd-seen') === '1');
     const others = stories.map(s => {
       const p = personById(s.uid), last = s.items[s.items.length - 1];
       return `<div class="crow urow" data-uid="${s.uid}">${ringHtml(seenStories.has(s.uid) ? 0 : 1)}<div class="av" style="background-image:url('${p.av || AV.group}')"></div></div><div class="mid"><b>${esc(p.name)}${s.uid === AI_ID ? badge : ''}</b><span>${ago(last.time)}</span></div></div>`;

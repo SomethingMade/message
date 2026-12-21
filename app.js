@@ -75,7 +75,7 @@ function applySkin(){
 function applyTheme(){
   const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = pref;
-  document.querySelector('meta[name=theme-color]').content = '#000000';
+  document.querySelector('meta[name=theme-color]').content = '#2c4c42';
   applySkin();
   applyWallpaper();
 }
@@ -817,6 +817,18 @@ function fmtListTime(ts){
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
+function fmtRowTime(ts){
+  if (!ts) return '';
+  const d = new Date(ts); if (isNaN(d.getTime())) return '';
+  const n = new Date();
+  if (d.toDateString() === n.toDateString()) {
+    const h24 = d.getHours(), h12 = h24 % 12 || 12;
+    return String(h12).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (h24 < 12 ? 'am' : 'pm');
+  }
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
 let chatFilter = 'all', archiveView = false;
 const favKey = () => 'hm-favs:' + (me ? me.uid : '');
 const getFavs = () => { try { const a = JSON.parse(localStorage.getItem(favKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
@@ -824,6 +836,20 @@ function toggleFav(uid){ if (!uid) return; const f = getFavs(); const i = f.inde
 function syncFilterUI(){
   document.querySelectorAll('#pills .pill').forEach(x => x.classList.toggle('on', !archiveView && x.dataset.f === chatFilter));
   const pa = document.getElementById('pill-add'); if (pa) pa.classList.toggle('on', !archiveView && chatFilter === 'online');
+  syncSegUI();
+}
+const ROW_FILTER_LABELS = { unread: 'Unread chats', fav: 'Favourites', online: 'Online contacts' };
+function syncSegUI(){
+  const comm = !archiveView && chatFilter === 'groups';
+  const sc = document.getElementById('seg-chats'), sg = document.getElementById('seg-comm');
+  if (sc) { sc.classList.toggle('on', !comm); sc.setAttribute('aria-selected', comm ? 'false' : 'true'); }
+  if (sg) { sg.classList.toggle('on', comm); sg.setAttribute('aria-selected', comm ? 'true' : 'false'); }
+  const fb = document.getElementById('subfilter-bar');
+  if (fb) {
+    const lbl = archiveView ? 'Archived chats' : ROW_FILTER_LABELS[chatFilter];
+    fb.classList.toggle('hidden', !lbl);
+    fb.innerHTML = lbl ? `<span>${lbl}</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>` : '';
+  }
 }
 const CHAT_FILTERS = ['all', 'unread', 'fav', 'groups', 'online'];
 function applyChatFilter(f){
@@ -864,6 +890,7 @@ function renderChatList(){
   archiveView = !!archiveView;
   try { syncFilterUI(); } catch {}
   try { renderChatListInner(); } catch (err) { console.warn('Chat list recovered from render error:', err); renderChatListFallback(); }
+  try { renderHeroStrip(); } catch {}
 }
 function renderChatListFallback(){
   const el = document.getElementById('chatlist'); if (!el) return;
@@ -955,21 +982,24 @@ function renderChatListInner(){
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
     try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
     let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
-    const hasUn = c.unreadCount > 0, ts = fmtListTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
+    const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const prevText = pv ? (own ? '<span class="prev-tick">' + TICK_DOUBLE + '</span>' : '') + esc(pv) : '';
-    return `<div class="ci ${uid === activeUid ? 'active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
-      <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
-      <div class="mid"><div class="top"><span class="name">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</span><span class="time">${c.pinned ? PIN_SVG : ''}<span>${ts}</span></span></div>
-      <div class="prev">${typingMap[uid] ? '<span class="tp">typing…</span>' : `<span>${prevText}</span>`}${hasUn ? `<div class="badge">${c.unreadCount > 99 ? '99+' : c.unreadCount}</div>` : ''}</div></div></div>`;
+    const ringOn = sf.length > 0;
+    return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
+      <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
+      <div class="mid"><div class="top"><span class="name">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</span></div>
+      <div class="prev">${typingMap[uid] ? '<span class="tp">typing…</span>' : `<span>${prevText}</span>`}</div></div>
+      <div class="ci-end">${hasUn ? `<div class="badge">${c.unreadCount > 99 ? '99+' : c.unreadCount}</div>` : ''}<span class="time">${c.pinned ? PIN_SVG : ''}<span>${ts}</span></span></div></div>`;
   };
   const grHtml = it => {
     const g = it.g;
-    const tsTxt = it.ts ? fmtListTime(it.ts) : '';
+    const tsTxt = it.ts ? fmtRowTime(it.ts) : '';
     const pv = g.lastText ? ((g.lastBy === me.uid ? 'You: ' : '') + g.lastText) : grCount(g.memberCount);
     const on = !$('#groups').classList.contains('hidden') && $('#groups').classList.contains('chat') && grCur === g.id;
     return `<div class="ci${it.un ? ' unread' : ''}${on ? ' active' : ''}" data-gid="${esc(g.id)}" data-group="1" title="${esc(g.name || 'Group')}">
-      ${pgAv(g, 48)}<div class="mid"><div class="top"><span class="name">${esc(g.name || 'Group')}</span><span class="time"><span>${tsTxt}</span></span></div>
-      <div class="prev"><span>${esc(pv)}</span>${it.un ? '<i class="ub-dot" aria-label="Unread"></i>' : ''}</div></div></div>`;
+      ${pgAv(g, 50)}<div class="mid"><div class="top"><span class="name">${esc(g.name || 'Group')}</span></div>
+      <div class="prev"><span>${esc(pv)}</span></div></div>
+      <div class="ci-end">${it.un ? `<div class="badge">${it.un > 99 ? '99+' : it.un}</div>` : ''}<span class="time"><span>${tsTxt}</span></span></div></div>`;
   };
 
   if (!items.length && !(!archiveView && chatFilter === 'groups')) {
@@ -984,9 +1014,12 @@ function renderChatListInner(){
   let html = items.map(it => { try { return it.isGroup ? grHtml(it) : dmHtml(it); } catch (err) { console.warn('Chat row recovered:', it.id, err); return fallbackItem(it); } }).join('');
   if (!archiveView && chatFilter === 'groups') {
     const plus = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>';
-    const newRow = `<div class="ci" data-gact="new"><div class="pgav" style="display:flex;align-items:center;justify-content:center">${plus}</div><div class="mid"><div class="top"><span class="name">New group</span></div><div class="prev"><span>Create a group to chat together</span></div></div></div>`;
-    if (!items.length) html += `<div style="padding:26px 24px 12px;text-align:center;color:#9aa0a6;font-size:14px;line-height:1.45">${q ? 'No groups match your search.' : 'Groups you join or create appear here.'}</div>`;
-    if (!q) html += newRow;
+    const comp = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>';
+    const newRow = `<div class="ci" data-gact="new"><div class="pgav">${plus}</div><div class="mid"><div class="top"><span class="name">New group</span></div><div class="prev"><span>Create a group to chat together</span></div></div></div>`;
+    const discRow = `<div class="ci" data-gact="disc"><div class="pgav">${comp}</div><div class="mid"><div class="top"><span class="name">Discover communities</span></div><div class="prev"><span>Find public groups to join</span></div></div></div>`;
+    if (!items.length && q) html += `<div style="padding:24px 24px 6px;text-align:center;color:var(--muted);font-size:14px;line-height:1.45">No groups match your search.</div>`;
+    else if (!items.length) html = `<div style="padding:14px 26px 8px;color:var(--muted);font-size:13.5px;line-height:1.45">Communities and groups you join appear here.</div>`;
+    if (!q) html += newRow + discRow;
   }
   el.innerHTML = html;
 }
@@ -1003,9 +1036,9 @@ function renderGroupList(el, q){
     .sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
   if (!grLoaded && !Object.keys(grAll).length) { el.innerHTML = '<div class="spin"></div>'; return; }
   const plus = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>';
-  const act = (k, t, sub, icon, bg) => `<div class="ci" data-gact="${k}"><div class="pgav" style="width:50px;height:50px;background:${bg};color:#111">${icon}</div><div class="mid"><div class="top"><span class="name">${t}</span></div><div class="prev"><span>${sub}</span></div></div></div>`;
-  let h = q ? '' : act('new', 'New group', 'Chat with friends, family or a team', plus, 'var(--accent)');
-  h += mine.map(g => `<div class="ci" data-gid="${esc(g.id)}">${pgAv(g, 50)}<div class="mid"><div class="top"><span class="name">${esc(g.name || 'Group')}</span><span class="time">${g.lastAt ? fmtListTime(g.lastAt) : ''}</span></div><div class="prev"><span>${esc(g.lastText ? (g.lastBy === me.uid ? 'You: ' : '') + g.lastText : grCount(g.memberCount))}</span></div></div></div>`).join('');
+  const act = (k, t, sub, icon, bg) => `<div class="ci" data-gact="${k}"><div class="pgav" style="background:${bg};color:#fff">${icon}</div><div class="mid"><div class="top"><span class="name">${t}</span></div><div class="prev"><span>${sub}</span></div></div></div>`;
+  let h = q ? '' : act('new', 'New group', 'Chat with friends, family or a team', plus, '#00c85a');
+  h += mine.map(g => `<div class="ci" data-gid="${esc(g.id)}">${pgAv(g, 50)}<div class="mid"><div class="top"><span class="name">${esc(g.name || 'Group')}</span></div><div class="prev"><span>${esc(g.lastText ? (g.lastBy === me.uid ? 'You: ' : '') + g.lastText : grCount(g.memberCount))}</span></div></div><div class="ci-end"><span class="time">${g.lastAt ? fmtRowTime(g.lastAt) : ''}</span></div></div>`).join('');
   if (!mine.length) h += q ? emptyState('search', 'No groups found', 'Try a different name.') : emptyState('people', 'No groups yet', 'Groups you create or join show up here.');
   if (!q) h += act('disc', 'Discover groups', 'Find public groups to join', '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', 'var(--input)');
   el.innerHTML = h;
@@ -1206,6 +1239,108 @@ $('#pill-add').onclick = e => {
   ]);
 };
 $('#btn-cam').onclick = () => $('#up-cam').click();
+
+/* ---------- Forest hero strip, Chats | Communities segments & search toggle ---------- */
+const HS_ADD_SVG = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+function renderHeroStrip(){
+  const box = document.getElementById('hero-strip'); if (!box || !me) return;
+  try {
+    const nowT = Date.now();
+    const uids = Object.keys(storyAuthors || {}).filter(u => {
+      if (!u || u === me.uid || u === AI_UID) return false;
+      const t = Number(storyAuthors[u]) || 0;
+      return t > nowT - STORY_TTL;
+    }).sort((a, b) => (Number(storyAuthors[b]) || 0) - (Number(storyAuthors[a]) || 0)).slice(0, 30);
+    uids.forEach(u => { try { watchAuthor(u); } catch {} });
+    uids.forEach(u => {
+      if (!users[u]) {
+        try { loadUser(u).then(() => { try { renderHeroStrip(); } catch {} }).catch(() => {}); } catch {}
+      }
+    });
+    const sl = box.scrollLeft;
+    let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${HS_ADD_SVG}</button>`;
+    html += uids.map(uid => {
+      let nm = uid, av = '', first = uid;
+      try { nm = String(uName(uid) || uid); } catch {}
+      try { av = String(uAvatar(uid) || ''); } catch {}
+      first = (nm || uid).trim().split(/\s+/)[0] || nm;
+      const url = av ? cssUrl(av) : '';
+      const bgStyle = url ? (/^url\(/.test(url) || url.startsWith('linear-gradient') ? `background-image:${url}` : `background-image:url('${url}')`) : '';
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${bgStyle}">${!url ? esc((first[0] || '?').toUpperCase()) : ''}</i></span><span class="hs-name">${esc(first)}</span></button>`;
+    }).join('');
+    const sig = html.length + ':' + uids.length;
+    if (box.dataset.sig !== sig || !box.firstElementChild) {
+      box.dataset.sig = sig;
+      box.innerHTML = html;
+    }
+    box.scrollLeft = sl;
+  } catch (e) { /* strip is supplementary and never blocks chats */ }
+}
+
+function openHeroStatus(uid){
+  try { watchAuthor(uid); } catch {}
+  try { if (liveStories(uid).length) { openStoryFor(uid); return; } } catch {}
+  let n = 0;
+  const iv = setInterval(() => {
+    n++;
+    let len = 0; try { len = liveStories(uid).length; } catch {}
+    if (len) { clearInterval(iv); try { openStoryFor(uid); } catch {} }
+    else if (n >= 40) { clearInterval(iv); try { openThread(uid); } catch {} }
+  }, 50);
+}
+
+function closeSideSearch(reset){
+  const side = document.getElementById('side'); if (side) side.classList.remove('search-open');
+  const hb = document.getElementById('btn-hero-search'); if (hb) hb.setAttribute('aria-expanded', 'false');
+  if (reset) {
+    const f = document.getElementById('filter'); if (f) { f.value = ''; try { f.blur(); } catch {} }
+  }
+}
+(() => {
+  const sc = document.getElementById('seg-chats'), sg = document.getElementById('seg-comm');
+  if (sc) sc.addEventListener('click', () => { closeSideSearch(true); applyChatFilter('all'); });
+  if (sg) sg.addEventListener('click', () => { closeSideSearch(true); applyChatFilter('groups'); });
+  const fb = document.getElementById('subfilter-bar');
+  if (fb) fb.addEventListener('click', () => applyChatFilter('all'));
+  const hb = document.getElementById('btn-hero-search');
+  if (hb) hb.addEventListener('click', () => {
+    const side = document.getElementById('side'); if (!side) return;
+    const open = !side.classList.contains('search-open');
+    side.classList.toggle('search-open', open);
+    hb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const f = document.getElementById('filter');
+    if (open) { if (f) setTimeout(() => { try { f.focus(); } catch {} }, 25); }
+    else {
+      if (f) { f.value = ''; try { f.blur(); } catch {} }
+      chatFilter = 'all'; archiveView = false; renderChatList();
+    }
+  });
+  const f = document.getElementById('filter');
+  if (f) f.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeSideSearch(true); renderChatList(); } });
+  const hsBox = document.getElementById('hero-strip');
+  if (hsBox) hsBox.addEventListener('click', e => {
+    if (e.target.closest('[data-hs-add]')) {
+      e.stopPropagation();
+      try { openTextComposer(); } catch {}
+      return;
+    }
+    const it = e.target.closest('[data-hs-uid]');
+    if (!it || !me) return;
+    const uid = it.dataset.hsUid; if (!uid) return;
+    openHeroStatus(uid);
+  });
+  const rp = document.getElementById('rail-profile');
+  if (rp) rp.addEventListener('click', e => {
+    if (innerWidth > 760) return; // desktop keeps direct editProfile handler
+    e.stopPropagation();
+    const r = rp.getBoundingClientRect();
+    showMenu(r.right - 216, r.top - 12, [
+      ['New chat', () => document.getElementById('fab').click(), false, 'user'],
+      ['My profile', editProfile, false, 'user'],
+      ['Settings', openSettings, false, 'info']
+    ]);
+  }, true);
+})();
 
 /* =============== THREAD =============== */
 let chatHist = false;
@@ -2113,11 +2248,16 @@ const closeModal = () => $('#modal-root').innerHTML = '';
 $('#btn-settings').onclick = e => {
   e.stopPropagation();
   const r = e.currentTarget.getBoundingClientRect();
-  showMenu(r.right - 220, r.bottom + 4, [
+  showMenu(r.right - 228, r.bottom + 6, [
     ['New chat', openNewChat, false, 'user'],
     ['New group', grCreate, false, 'user'],
+    ['Unread chats', () => applyChatFilter('unread'), false, 'info'],
+    ['Favourites', () => applyChatFilter('fav'), false, 'user'],
+    ['Online contacts', () => applyChatFilter('online'), false, 'user'],
     ['Haba AI', () => $('#btn-ai').click(), false, 'sparkle'],
-    ['Archived', () => { if (archiveView) return; $('#archive-row').click(); }, false, 'archive'],
+    ['Photo status', () => $('#btn-cam').click(), false, 'camera'],
+    ['Channels', () => navTo('pages'), false, 'megaphone'],
+    ['Archived', openArchiveView, false, 'archive'],
     ['Settings', openSettings, false, 'info']
   ]);
 };
@@ -2378,6 +2518,9 @@ async function premiumReturn(){
 /* settings page */
 let settingsHist = false;
 const SIC = {
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
+  megaphone: '<path d="M19 5.5v13l-9.5-3.5H5a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 5 9h4.5L19 5.5Z"/>',
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
@@ -2977,7 +3120,7 @@ let clRaf = 0; const renderChatListSoon = () => { cancelAnimationFrame(clRaf); c
 const renderUpdatesSoon = () => { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(renderUpdates); };
 function ringSvg(flags){
   const n = Math.min(flags.length, 24), S = 58, r = 26, c = 2 * Math.PI * r, gap = n > 1 ? 4 : 0, seg = Math.max(3, c / n - gap);
-  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? '#8E8E93' : 'var(--accent)'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
+  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? '#9aa5a0' : '#00da88'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
 }
 function renderUpdates(){
   if (!me || !updatesOpen()) return;

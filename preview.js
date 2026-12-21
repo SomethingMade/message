@@ -166,6 +166,16 @@
     if (d.toDateString() === y.toDateString()) return 'Yesterday';
     return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
   }
+  function fmtRowTime(ts) {
+    const d = new Date(ts); if (isNaN(d.getTime())) return '';
+    const n = new Date(), y = new Date(now - DAY);
+    if (d.toDateString() === n.toDateString()) {
+      const h24 = d.getHours(), h12 = h24 % 12 || 12;
+      return String(h12).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (h24 < 12 ? 'am' : 'pm');
+    }
+    if (d.toDateString() === y.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+  }
   function dayLabel(ts) {
     const d = new Date(ts), n = new Date(), y = new Date(now - DAY);
     if (d.toDateString() === n.toDateString()) return 'Today';
@@ -263,6 +273,20 @@
   function syncPvFilterUI() {
     $$('#pills .pill').forEach(x => x.classList.toggle('on', !archiveOpen && x.dataset.f === chatFilter));
     const pa = $('#pill-add'); if (pa) pa.classList.toggle('on', !archiveOpen && chatFilter === 'online');
+    syncPvSegUI();
+  }
+  const PV_FILTER_LABELS = { unread: 'Unread chats', fav: 'Favourites', online: 'Online contacts' };
+  function syncPvSegUI() {
+    const comm = !archiveOpen && chatFilter === 'groups';
+    const sc = $('#seg-chats'), sg = $('#seg-comm');
+    if (sc) { sc.classList.toggle('on', !comm); sc.setAttribute('aria-selected', comm ? 'false' : 'true'); }
+    if (sg) { sg.classList.toggle('on', comm); sg.setAttribute('aria-selected', comm ? 'true' : 'false'); }
+    const fb = $('#subfilter-bar');
+    if (fb) {
+      const lbl = archiveOpen ? 'Archived chats' : PV_FILTER_LABELS[chatFilter];
+      fb.classList.toggle('hidden', !lbl);
+      fb.innerHTML = lbl ? `<span>${lbl}</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>` : '';
+    }
   }
   const PV_FILTERS = ['all', 'unread', 'fav', 'groups', 'online'];
   function applyPvFilter(f){
@@ -306,27 +330,38 @@
       .sort((a, b) => Number(pinnedSet.has(b.id)) - Number(pinnedSet.has(a.id)) || b.ts - a.ts);
 
     const el = $('#chatlist');
-    if (!base.length) {
+    try { renderHeroStripPv(); } catch {}
+    const plus = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>';
+    const meg = '<svg viewBox="0 0 24 24" width="21" height="21" style="stroke:currentColor;fill:none;stroke-width:2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5.5v13l-9.5-3.5H5a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 5 9h4.5L19 5.5Z"/></svg>';
+    const groupActions = !archiveOpen && chatFilter === 'groups' && !q
+      ? `<div class="ci" data-gact="new"><div class="pgav">${plus}</div><div class="mid"><div class="top"><span class="name">New group</span></div><div class="prev"><span>Create a group to chat together</span></div></div></div>`
+        + `<div class="ci" data-gact="channels"><div class="pgav">${meg}</div><div class="mid"><div class="top"><span class="name">Explore Channels</span></div><div class="prev"><span>Follow updates from communities and creators</span></div></div></div>`
+      : '';
+    if (!base.length && !groupActions) {
       const plainEmpty = !archiveOpen && !q && chatFilter === 'all';
-      el.innerHTML = `<div class="es"><div style="font-size:46px;margin-bottom:10px;opacity:.55">${archiveOpen ? '🗄️' : '💬'}</div><h3>${archiveOpen ? 'No archived chats' : plainEmpty ? 'No conversations yet' : 'No chats found'}</h3><p>${archiveOpen ? 'Chats you archive will appear here.' : plainEmpty ? 'Start a chat with a friend.' : 'Try a different name or filter.'}</p></div>`;
+      el.innerHTML = `<div class="es"><div style="font-size:44px;margin-bottom:10px;opacity:.55">${archiveOpen ? '🗄️' : '💬'}</div><h3>${archiveOpen ? 'No archived chats' : plainEmpty ? 'No conversations yet' : 'No chats found'}</h3><p>${archiveOpen ? 'Chats you archive will appear here.' : plainEmpty ? 'Start a chat with a friend.' : 'Try a different name or filter.'}</p></div>`;
       return;
     }
-    el.innerHTML = base.map(c => {
+    const listHtml = base.map(c => {
       const name = c.name || personById(c.id).name;
       const p = previewText(c), last = c.messages.filter(m => !m.deleted).slice(-1)[0] || { t: c.ts };
       const online = !c.group && personById(c.id).online;
       const hasSt = stories.some(s => s.uid === c.id);
-      return `<div class="ci ${activeId === c.id ? 'active' : ''}${c.unread ? ' unread' : ''}" data-uid="${escUid(c.id)}" data-group="${c.group ? 1 : 0}">
-        <div class="av ${hasSt ? 'hasst' : ''}" style="background-image:url('${chatAv(c)}')">
-          ${hasSt ? `<svg class="stg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="#00a884" stroke-width="3"/></svg>` : ''}
-          ${c.ai ? '<span class="tmr" style="color:#00a884;border-color:var(--surface)">✦</span>' : ''}
+      const ringOn = hasSt;
+      return `<div class="ci${activeId === c.id ? ' active' : ''}${c.unread ? ' unread' : ''}" data-uid="${escUid(c.id)}" data-group="${c.group ? 1 : 0}">
+        <div class="av${hasSt ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${chatAv(c)}')">
+          ${hasSt ? `<svg class="stg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="#00da88" stroke-width="3"/></svg>` : ''}
+          
         </div>
         <div class="mid">
-          <div class="top"><span class="name">${et(name)}${c.ai ? badge : ''}</span><span class="time">${pinnedSet.has(c.id) ? '<svg class="pin-ico" viewBox="0 0 24 24"><path d="m9 4 11 7-3 1-3 4-1 3-7-8 2-4Z"/><path d="m4 20 5-5"/></svg>' : ''}<span>${fmtListTime(last.t || c.ts)}</span></span></div>
-          <div class="prev"><span class="${online && false ? 'tp' : ''}">${typingPreviewId === c.id ? '<span class="tp" style="color:#00a884;font-weight:500">typing…</span>' : (p.own && !c.group ? '<span class="prev-tick"><svg viewBox="0 0 22 14">' + doubleTickInner() + '</svg></span>' : '') + et(p.clean)}</span>${c.unread ? `<div class="badge">${c.unread}</div>` : ''}</div>
+          <div class="top"><span class="name">${et(name)}${c.ai ? badge : ''}</span></div>
+          <div class="prev"><span>${typingPreviewId === c.id ? '<span class="tp">typing…</span>' : (p.own && !c.group ? '<span class="prev-tick"><svg viewBox="0 0 22 14">' + doubleTickInner() + '</svg></span>' : '') + et(p.clean)}</span></div>
         </div>
+        <div class="ci-end">${c.unread ? `<div class="badge">${c.unread}</div>` : ''}<span class="time">${pinnedSet.has(c.id) ? '<svg class="pin-ico" viewBox="0 0 24 24"><path d="m9 4 11 7-3 1-3 4-1 3-7-8 2-4Z"/><path d="m4 20 5-5"/></svg>' : ''}<span>${fmtRowTime(last.t || c.ts)}</span></span></div>
       </div>`;
     }).join('');
+    const intro = !base.length && groupActions ? `<div style="padding:12px 26px 6px;color:var(--muted);font-size:13.5px;line-height:1.45">Communities and groups you join appear here.</div>` : '';
+    el.innerHTML = intro + listHtml + groupActions;
   }
   function doubleTickInner() { return '<path d="m1.5 7.5 4 4L15 2M8 11l1.7 1.6L20 2.5"/>'; }
 
@@ -738,15 +773,71 @@
   $('#btn-ai').onclick = () => { chatById(AI_ID) || chats.push({ id: AI_ID, ai: true, name: 'Haba AI', av: AV.ai, ts: Date.now(), unread: 0, messages: [] }); openChat(AI_ID); };
   $('#btn-settings').onclick = e => {
     e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect();
-    showMenu(r.right - 220, r.bottom + 4, [
-      ['New group', openNewGroupModal],
-      ['Haba AI', () => $('#btn-ai').click()],
-      ['Archived', openArchivePv],
+    showMenu(r.right - 228, r.bottom + 6, [
       ['New chat', openContactsList],
+      ['New group', openNewGroupModal],
+      ['Unread chats', () => applyPvFilter('unread')],
+      ['Favourites', () => applyPvFilter('fav')],
+      ['Online contacts', () => applyPvFilter('online')],
+      ['Haba AI', () => $('#btn-ai').click()],
+      ['Channels', () => showTab('pages')],
+      ['Photo status', () => { const c = $('#up-cam'); if (c) c.click(); }],
+      ['Archived', openArchivePv],
       ['Settings', () => showTab('settings')],
       ['Exit preview & sign in', () => { location.href = location.pathname; }]
     ]);
   };
+
+  /* Hero avatar strip, Chats | Communities segments and search reveal (preview mode) */
+  function renderHeroStripPv() {
+    const box = $('#hero-strip'); if (!box) return;
+    try {
+      const all = stories.filter(s => s && s.items && s.items.length).map(s => s.uid).filter((v, i, a) => a.indexOf(v) === i);
+      const sl = box.scrollLeft;
+      const addSvg = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+      let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${addSvg}</button>`;
+      html += all.map(uid => {
+        const p = personById(uid), name = String(p.name || uid), first = name.trim().split(/\s+/)[0] || name;
+        const av = uid === 'me' ? AV.me : (p.av || AV.group);
+        return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(name)}" aria-label="Status: ${esc(name)}"><span class="hs-av"><i class="hs-pic" style="background-image:url('${av}')"></i></span><span class="hs-name">${esc(first)}</span></button>`;
+      }).join('');
+      const sig = html.length + ':' + all.length;
+      if (box.dataset.sig !== sig || !box.firstElementChild) { box.dataset.sig = sig; box.innerHTML = html; }
+      box.scrollLeft = sl;
+    } catch {}
+  }
+  function closePvSearch(reset) {
+    const side = $('#side'); if (side) side.classList.remove('search-open');
+    const hb = $('#btn-hero-search'); if (hb) hb.setAttribute('aria-expanded', 'false');
+    if (reset) { const f = $('#filter'); if (f) { f.value = ''; try { f.blur(); } catch {} } }
+  }
+  $('#seg-chats') && ($('#seg-chats').onclick = () => { closePvSearch(true); applyPvFilter('all'); });
+  $('#seg-comm') && ($('#seg-comm').onclick = () => { closePvSearch(true); applyPvFilter('groups'); });
+  $('#subfilter-bar') && ($('#subfilter-bar').onclick = () => applyPvFilter('all'));
+  $('#btn-hero-search') && ($('#btn-hero-search').onclick = () => {
+    const side = $('#side'); if (!side) return;
+    const open = !side.classList.contains('search-open');
+    side.classList.toggle('search-open', open);
+    $('#btn-hero-search').setAttribute('aria-expanded', open ? 'true' : 'false');
+    const f = $('#filter');
+    if (open) { if (f) setTimeout(() => { try { f.focus(); } catch {} }, 25); }
+    else { if (f) { f.value = ''; try { f.blur(); } catch {} } chatFilter = 'all'; archiveOpen = false; renderChatList(); }
+  });
+  $('#filter') && $('#filter').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closePvSearch(true); renderChatList(); } });
+  $('#hero-strip') && $('#hero-strip').addEventListener('click', e => {
+    if (e.target.closest('[data-hs-add]')) { e.stopPropagation(); openTextStatus(); return; }
+    const it = e.target.closest('[data-hs-uid]'); if (!it) return;
+    openStory(it.dataset.hsUid);
+  });
+  $('#rail-profile') && $('#rail-profile').addEventListener('click', e => {
+    if (innerWidth > 760) return;
+    e.stopPropagation();
+    const r = $('#rail-profile').getBoundingClientRect();
+    showMenu(r.right - 216, r.top - 12, [
+      ['New chat', () => openContactsList()],
+      ['Settings', () => showTab('settings')]
+    ]);
+  }, true);
 
   /* Search, filters, pin/archive and thread context sheet */
   $('#filter').addEventListener('input', () => { archiveOpen = false; chatFilter = 'all'; renderChatList(); });
@@ -772,8 +863,10 @@
   let listLp = 0;
   $('#chatlist').addEventListener('click', e => {
     if (lpSuppress) { lpSuppress = false; return; }
+    const act = e.target.closest('.ci[data-gact]');
+    if (act) { if (act.dataset.gact === 'new') openNewGroupModal(); else if (act.dataset.gact === 'channels') showTab('pages'); return; }
     const ci = e.target.closest('.ci[data-uid]'); if (!ci) return;
-    if (e.target.closest('.stg')) return openStory(ci.dataset.uid);
+    if (e.target.closest('.av.hasst')) return openStory(ci.dataset.uid);
     openChat(ci.dataset.uid);
   });
   $('#chatlist').addEventListener('pointerdown', e => {
@@ -820,6 +913,7 @@
     return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="${color}" stroke-width="3"/></svg>`;
   }
   function renderUpdates() {
+    try { renderHeroStripPv(); } catch {}
     const ndu = $('#nd-upd'); if (ndu) ndu.classList.toggle('hidden', !stories.some(s => !seenStories.has(s.uid)) || localStorage.getItem('wa-preview-upd-seen') === '1');
     const others = stories.map(s => {
       const p = personById(s.uid), last = s.items[s.items.length - 1];
@@ -1017,7 +1111,7 @@
     if (a === 'theme') {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next; localStorage.setItem('hm-theme', next);
-      $('meta[name="theme-color"]').setAttribute('content', next === 'dark' ? '#111b21' : '#f0f2f5');
+      $('meta[name="theme-color"]').setAttribute('content', '#2b4b43');
       applyPreviewWall(); renderSettings();
     } else if (a === 'receipts') flip('hm-receipts'), renderSettings();
     else if (a === 'online') flip('hm-online'), renderSettings();

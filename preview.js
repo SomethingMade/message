@@ -260,7 +260,12 @@
   /* ---------- Chat list, archive and filters ---------- */
   let chatFilter = 'all', archiveOpen = false, pinnedSet = new Set(['family']), favSet = new Set(['amina', 'family']);
   function chatUnreadCount() { return chats.filter(c => !c.archived).reduce((n, c) => n + (c.unread || 0), 0); }
-  function applyPvFilter(f){ chatFilter = f; archiveOpen = false; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === chatFilter)); renderChatList(); }
+  function syncPvFilterUI() {
+    $$('#pills .pill').forEach(x => x.classList.toggle('on', !archiveOpen && x.dataset.f === chatFilter));
+    const pa = $('#pill-add'); if (pa) pa.classList.toggle('on', !archiveOpen && chatFilter === 'online');
+  }
+  function applyPvFilter(f){ chatFilter = f || 'all'; archiveOpen = false; renderChatList(); }
+  function openArchivePv(){ archiveOpen = true; chatFilter = 'all'; const fi = $('#filter'); if (fi) fi.value = ''; renderChatList(); }
   function previewText(c) {
     const last = c.messages.filter(m => !m.deleted).slice(-1)[0];
     if (!last) return 'No messages yet';
@@ -269,6 +274,7 @@
     return { text: (last.mine ? '✓✓ ' : prefix) + raw, clean: raw, own: !!last.mine };
   }
   function renderChatList() {
+    syncPvFilterUI();
     const q = ($('#filter').value || '').trim().toLowerCase();
     $('#search-clear').classList.toggle('hidden', !q);
     const totalUnreadChats = chats.filter(c => !c.archived && c.unread > 0).length;
@@ -288,7 +294,7 @@
       .filter(c => {
         const name = (c.name || personById(c.id).name).toLowerCase();
         return !q || name.includes(q);
-      }).filter(c => chatFilter === 'all' || (chatFilter === 'unread' ? c.unread > 0 : chatFilter === 'online' ? !c.group && personById(c.id).online : chatFilter === 'groups' ? !!c.group : chatFilter === 'fav' ? favSet.has(c.id) : true))
+      }).filter(c => archiveOpen || chatFilter === 'all' || (chatFilter === 'unread' ? c.unread > 0 : chatFilter === 'online' ? !c.group && personById(c.id).online : chatFilter === 'groups' ? !!c.group : chatFilter === 'fav' ? favSet.has(c.id) : true))
       .sort((a, b) => Number(pinnedSet.has(b.id)) - Number(pinnedSet.has(a.id)) || b.ts - a.ts);
 
     const el = $('#chatlist');
@@ -726,7 +732,7 @@
     showMenu(r.right - 220, r.bottom + 4, [
       ['New group', openNewGroupModal],
       ['Haba AI', () => $('#btn-ai').click()],
-      ['Archived', () => { chatFilter = 'all'; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); archiveOpen = true; renderChatList(); }],
+      ['Archived', openArchivePv],
       ['New chat', openContactsList],
       ['Settings', () => showTab('settings')],
       ['Exit preview & sign in', () => { location.href = location.pathname; }]
@@ -735,15 +741,15 @@
 
   /* Search, filters, pin/archive and thread context sheet */
   $('#filter').addEventListener('input', () => { archiveOpen = false; renderChatList(); });
-  $('#search-clear').onclick = () => { $('#filter').value = ''; renderChatList(); $('#filter').focus(); };
-  $('#archive-row').onclick = () => { archiveOpen = !archiveOpen; chatFilter = 'all'; $('#filter').value = ''; $$('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); renderChatList(); };
+  $('#search-clear').onclick = () => { $('#filter').value = ''; archiveOpen = false; renderChatList(); $('#filter').focus(); };
+  $('#archive-row').onclick = () => { archiveOpen = !archiveOpen; if (archiveOpen) { chatFilter = 'all'; $('#filter').value = ''; } renderChatList(); };
   $('#pill-add').onclick = e => {
     e.stopPropagation();
     const r = $('#pill-add').getBoundingClientRect();
     showMenu(Math.max(8, r.left - 150), r.bottom + 8, [
-      ['Online contacts', () => { applyPvFilter('online'); toast('Showing online chats · tap All to reset'); }],
+      ['Online contacts', () => { applyPvFilter('online'); toast('Showing online chats · tap All to show all chats'); }],
       ['Unread chats', () => applyPvFilter('unread')],
-      ['Archived', () => { chatFilter = 'all'; archiveOpen = true; applyPvFilter('all'); }],
+      ['Archived', openArchivePv],
       ['New group', openNewGroupModal],
       ['New chat', openContactsList]
     ]);
@@ -751,8 +757,7 @@
   $('#btn-cam').onclick = () => $('#up-cam').click();
   $('#pills').addEventListener('click', e => {
     const b = e.target.closest('.pill[data-f]'); if (!b) return;
-    chatFilter = b.dataset.f; archiveOpen = false;
-    $$('#pills .pill').forEach(x => x.classList.toggle('on', x === b)); renderChatList();
+    chatFilter = b.dataset.f; archiveOpen = false; renderChatList();
   });
   let listLp = 0;
   $('#chatlist').addEventListener('click', e => {

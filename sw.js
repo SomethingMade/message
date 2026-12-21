@@ -1,6 +1,6 @@
 /* Haba Messenger service worker — caches the app shell, fonts and Firebase modules so the app opens offline.
    User data lives in the app's IndexedDB cache, not here. API calls (database, auth, storage) are never touched. */
-const V = 'hm-shell-v5';
+const V = 'hm-shell-v6';
 const HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

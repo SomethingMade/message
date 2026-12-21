@@ -2535,7 +2535,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:#ffffff}
 (function(){
   var q = new URLSearchParams(location.search);
   if (q.get('preview') === '1' || q.get('demo') === '1') {
-    document.write('<script src="./preview-emoji.js"><\/script><script src="./preview.js"><\/script>');
+    document.write('<script src="./preview-emoji.js?v=7"><\/script><script src="./preview.js?v=7"><\/script>');
   }
 })();
 </script>
@@ -2543,7 +2543,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:#ffffff}
 (function () {
   var q = new URLSearchParams(location.search);
   if (q.get('preview') === '1' || q.get('demo') === '1') return;
-  import('./app.js').then(function () {
+  import('./app.js?v=7').then(function () {
     document.documentElement.classList.add('app-ready');
     var pe=document.getElementById('auth-err'); if(pe && pe.textContent==='Connecting to secure sign-in…') pe.textContent='';
     var pending=window.__waPendingAuth; window.__waPendingAuth=null; if(pending && document.getElementById(pending)) document.getElementById(pending).click();
@@ -2556,7 +2556,15 @@ input[type="checkbox"],input[type="radio"]{accent-color:#ffffff}
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  var hmHadCtrl = !!navigator.serviceWorker.controller, hmReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hmHadCtrl || hmReloaded) return;
+    hmReloaded = true;
+    location.reload();
+  });
+  addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>

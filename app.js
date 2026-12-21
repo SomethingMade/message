@@ -75,7 +75,7 @@ function applySkin(){
 function applyTheme(){
   const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = pref;
-  document.querySelector('meta[name=theme-color]').content = pref === 'dark' ? '#111b21' : '#f0f2f5';
+  document.querySelector('meta[name=theme-color]').content = '#000000';
   applySkin();
   applyWallpaper();
 }

@@ -817,6 +817,10 @@ function fmtListTime(ts){
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
 let chatFilter = 'all', archiveView = false;
+const favKey = () => 'hm-favs:' + (me ? me.uid : '');
+const getFavs = () => { try { const a = JSON.parse(localStorage.getItem(favKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+function toggleFav(uid){ if (!uid) return; const f = getFavs(); const i = f.indexOf(uid); const on = i < 0; if (on) f.push(uid); else f.splice(i, 1); try { localStorage.setItem(favKey(), JSON.stringify(f)); } catch {} renderChatList(); return on; }
+function applyChatFilter(f){ chatFilter = f || 'all'; archiveView = false; document.querySelectorAll('#pills .pill').forEach(x => x.classList.toggle('on', x.dataset.f === chatFilter)); renderChatList(); }
 const PIN_SVG = '<svg class="pin-ico" viewBox="0 0 24 24" aria-label="Pinned"><path d="m9 4 11 7-3 1-3 4-1 3-7-8 2-4Z"/><path d="m4 20 5-5"/></svg>';
 const TICK_SINGLE = '<svg viewBox="0 0 18 14" aria-hidden="true"><path d="m3 7 4 4L15 3"/></svg>';
 const TICK_DOUBLE = '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m1.5 7.5 4 4L15 2M8 11l1.7 1.6L20 2.5"/></svg>';
@@ -851,14 +855,14 @@ function renderChatList(){
     return renderGroupList(el, q);
   }
   const archCount = Object.keys(archived).filter(uid => chats[uid] && !chats[uid].hidden).length;
-  archBtn.classList.toggle('hidden', chatFilter !== 'all' || (!!q && !archiveView));
+  archBtn.classList.toggle('hidden', chatFilter !== 'all' || (!!q && !archiveView) || (!archCount && !archiveView));
   archBtn.classList.toggle('on', archiveView);
   archBtn.innerHTML = archiveView
     ? '<svg viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Archived chats</span><b>Back</b>'
     : '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg><span>Archived</span><b>' + (archCount || '') + '</b>';
   const list = Object.entries(chats).filter(([uid, c]) => !c.hidden && (archiveView ? !!archived[uid] : !archived[uid]))
     .filter(([uid]) => !q || uName(uid).toLowerCase().includes(q) || realName(uid).toLowerCase().includes(q) || (users[uid]?.username || '').toLowerCase().includes(q))
-    .filter(([uid, c]) => archiveView || chatFilter === 'all' || (chatFilter === 'unread' ? c.unreadCount > 0 : chatFilter === 'online' ? users[uid]?.status === 'online' : true))
+    .filter(([uid, c]) => archiveView || chatFilter === 'all' || (chatFilter === 'unread' ? c.unreadCount > 0 : chatFilter === 'online' ? users[uid]?.status === 'online' : chatFilter === 'fav' ? getFavs().includes(uid) : true))
     .sort((a, b) => (b[1].pinned ? 1 : 0) - (a[1].pinned ? 1 : 0) || (b[1].timestamp || 0) - (a[1].timestamp || 0));
   if (!list.length) {
     if (archiveView) { el.innerHTML = emptyState('chat', 'No archived chats', 'Archive a conversation to keep it neatly tucked away here.'); return; }
@@ -938,6 +942,7 @@ async function chatSheet(uid){
   const rowBtn = (id, icon, label, danger) => `<button type="button" class="sh hasic${danger ? ' danger' : ''}" id="${id}">${ic(icon)}<span>${label}</span></button>`;
   const ov = modal(`<div style="display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:0 4px"><div class="av sm" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><b style="font-size:16px;font-weight:500">${esc(uName(uid))}${vbadge(uid)}</b></div>
     ${rowBtn('cs-pin', 'pin', c.pinned ? 'Unpin chat' : 'Pin chat')}
+    <button type="button" class="sh hasic" id="cs-fav"><svg viewBox="0 0 24 24" style="width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>${getFavs().includes(uid) ? 'Remove from favourites' : 'Add to favourites'}</span></button>
     ${rowBtn('cs-archive', 'archive', arch ? 'Unarchive chat' : 'Archive chat')}
     <button type="button" class="sh hasic" id="cs-unread">${ic('bell')}<span>${c.unreadCount > 0 ? 'Mark as read' : 'Mark as unread'}</span></button>
     ${rowBtn('cs-info', 'user', 'View contact')}
@@ -945,6 +950,7 @@ async function chatSheet(uid){
     ${uid === AI_UID ? '' : `<button type="button" class="sh hasic${''}" id="cs-block">${ic('ban')}<span>${bl ? 'Unblock' : 'Block'}</span></button>`}
     <button type="button" class="sh hasic danger" id="cs-del">${ic('out')}<span>Delete chat</span></button>`);
   const base = `user_chats/${me.uid}/${uid}`;
+  ov.querySelector('#cs-fav').onclick = () => { closeModal(); const on = toggleFav(uid); toast(on ? 'Added to Favourites' : 'Removed from Favourites'); };
   ov.querySelector('#cs-pin').onclick = () => { closeModal(); update(ref(db, base), { pinned: c.pinned ? null : Date.now() }).catch(() => toast('Couldn’t update')); };
   ov.querySelector('#cs-archive').onclick = () => { closeModal(); toggleArchive(uid, !arch); };
   ov.querySelector('#cs-unread').onclick = () => { closeModal(); update(ref(db, base), { unreadCount: c.unreadCount > 0 ? 0 : Math.max(1, c.unreadCount || 0) }).catch(() => toast('Couldn’t update')); };
@@ -1069,11 +1075,23 @@ async function notifyMsg(uid, c){
   n.addEventListener('pointerup', end); n.addEventListener('pointercancel', end);
 })();
 $('#pills').addEventListener('click', e => {
-  const b = e.target.closest('.pill'); if (!b) return;
+  const b = e.target.closest('.pill[data-f]'); if (!b) return;
   chatFilter = b.dataset.f; archiveView = false; if (chatFilter === 'groups') ensureGroups(true);
   document.querySelectorAll('#pills .pill').forEach(x => x.classList.toggle('on', x === b));
   renderChatList();
 });
+$('#pill-add').onclick = e => {
+  e.stopPropagation();
+  const r = $('#pill-add').getBoundingClientRect();
+  showMenu(Math.max(8, r.left - 150), r.bottom + 8, [
+    ['Online contacts', () => { applyChatFilter('online'); toast('Showing online chats · tap All to reset'); }, false, 'user'],
+    ['Unread chats', () => applyChatFilter('unread'), false, 'info'],
+    ['Archived', () => { applyChatFilter('all'); if (!archiveView) $('#archive-row').click(); }, false, 'archive'],
+    ['New chat', openNewChat, false, 'user'],
+    ['New group', grCreate, false, 'user']
+  ]);
+};
+$('#btn-cam').onclick = () => $('#up-cam').click();
 
 /* =============== THREAD =============== */
 let chatHist = false;
@@ -1984,6 +2002,7 @@ $('#btn-settings').onclick = e => {
   showMenu(r.right - 220, r.bottom + 4, [
     ['New chat', openNewChat, false, 'user'],
     ['New group', grCreate, false, 'user'],
+    ['Haba AI', () => $('#btn-ai').click(), false, 'sparkle'],
     ['Archived', () => { if (archiveView) return; $('#archive-row').click(); }, false, 'archive'],
     ['Settings', openSettings, false, 'info']
   ]);

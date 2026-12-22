@@ -275,8 +275,8 @@
         ".read": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
         ".write": "auth != null && root.child('haba_groups').child($gid).child('ownerUid').val() === auth.uid",
         "$mid": {
-          ".write": "auth != null && !data.exists() && root.child('haba_group_members').child($gid).child(auth.uid).exists() && newData.child('authorUid').val() === auth.uid",
-          ".validate": "newData.hasChildren(['text', 'authorUid', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 2000"
+          ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists() && ((!data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('text').isString()) || (data.child('authorUid').val() === auth.uid && newData.child('authorUid').val() === auth.uid && newData.child('deleted').val() === true && !newData.child('text').exists()))",
+          ".validate": "newData.child('authorUid').isString() && newData.child('createdAt').exists() && ((newData.child('deleted').val() === true && !newData.child('text').exists()) || (newData.child('text').isString() && newData.child('text').val().length <= 2000))"
         }
       }
     },

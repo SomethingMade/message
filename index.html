@@ -3675,6 +3675,132 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 }
 </style>
 
+
+<style id="haba-auth-refresh">
+/* Quiet black-and-white authentication refresh */
+#auth {
+  padding: clamp(16px, 3vw, 36px)!important;
+  background: radial-gradient(ellipse at 14% 10%, #e8e8eb 0, transparent 34%), #f5f5f7!important;
+  color: #171717!important;
+}
+#auth .wa-auth-shell {
+  width: min(1060px, 100%)!important; max-width: 1060px!important;
+  min-height: min(670px, calc(100dvh - 72px))!important;
+  grid-template-columns: 1.02fr .98fr!important;
+  border: 1px solid rgba(0,0,0,.07)!important; border-radius: 28px!important;
+  background: #fff!important; overflow: hidden!important;
+  box-shadow: 0 30px 90px rgba(0,0,0,.12), 0 4px 14px rgba(0,0,0,.05)!important;
+}
+#auth .wa-auth-brand, :root[data-theme="dark"] #auth .wa-auth-brand {
+  padding: 42px 44px 32px!important; background: #000!important; color: #fff!important;
+}
+#auth .wa-auth-brand::before { width: 420px!important; height: 420px!important; right: -245px!important; top: -190px!important; border-color: rgba(255,255,255,.11)!important; }
+#auth .wa-auth-brand::after { width: 300px!important; height: 300px!important; left: -185px!important; bottom: -175px!important; border-color: rgba(255,255,255,.09)!important; }
+#auth .wa-brand-top { gap: 12px!important; font-size: 16px!important; font-weight: 700!important; letter-spacing: -.25px!important; }
+#auth .wa-brand-top .wa-logo-mark { width: 40px!important; height: 40px!important; color: #fff!important; }
+#auth .wa-brand-top .wa-logo-mark svg { width: 40px!important; height: 40px!important; }
+#auth .wa-auth-copy { margin-top: auto!important; padding-top: 100px!important; }
+#auth .wa-auth-copy h1 { max-width: 390px!important; margin-bottom: 16px!important; font-size: clamp(36px, 3.6vw, 44px)!important; line-height: 1.06!important; font-weight: 650!important; letter-spacing: -1.8px!important; color: #fff!important; }
+#auth .wa-auth-copy p { max-width: 370px!important; color: rgba(255,255,255,.68)!important; font-size: 15px!important; line-height: 1.6!important; }
+#auth .wa-points { gap: 15px!important; margin-top: 28px!important; font-size: 13px!important; color: rgba(255,255,255,.88)!important; }
+#auth .wa-points li { gap: 11px!important; }
+#auth .wa-points li svg { width: 17px!important; height: 17px!important; color: #fff!important; stroke: currentColor!important; }
+#auth .wa-auth-foot { padding-top: 24px!important; color: rgba(255,255,255,.58)!important; }
+#auth .wa-auth-foot svg { stroke: currentColor!important; }
+#auth .wa-auth-panel { padding: 46px clamp(34px, 5vw, 64px) 30px!important; background: #fff!important; color: #171717!important; }
+#auth .wa-auth-panel .card { padding: 0!important; border: 0!important; background: transparent!important; box-shadow: none!important; }
+#auth .wa-mobile-brand { display: none!important; }
+#auth .headline { margin: 0 0 26px!important; text-align: left!important; }
+#auth .headline h1 { font-size: 30px!important; font-weight: 700!important; letter-spacing: -1.05px!important; color: #111!important; }
+#auth .headline p { margin-top: 7px!important; color: #74747a!important; font-size: 14px!important; line-height: 1.45!important; }
+#auth .tabs { padding: 4px!important; gap: 4px!important; border-radius: 14px!important; background: #f1f1f3!important; margin-bottom: 20px!important; }
+#auth .tabs button { min-height: 42px!important; border-radius: 10px!important; color: #6d6d73!important; font-weight: 600!important; }
+#auth .tabs button.on, :root[data-theme="dark"] #auth .tabs button.on { background: #000!important; color: #fff!important; box-shadow: 0 2px 7px rgba(0,0,0,.16)!important; }
+#auth .wa-auth-panel .field { min-height: 52px!important; margin-bottom: 12px!important; padding: 14px 16px!important; border: 1px solid #e5e5e8!important; border-radius: 13px!important; background: #f8f8f9!important; color: #171717!important; font-size: 15px!important; box-shadow: none!important; }
+#auth .wa-auth-panel .field:focus { border-color: #111!important; background: #fff!important; box-shadow: 0 0 0 3px rgba(0,0,0,.08)!important; }
+#auth .wa-auth-panel .row { gap: 10px!important; }
+#auth .wa-auth-panel .row #cc { flex-basis: 86px!important; width: 86px!important; }
+#auth .wa-auth-panel .btn:not(.ghost) {
+  min-height: 52px!important; margin-top: 5px!important; border: 1px solid #000!important;
+  border-radius: 13px!important; background: #000!important; color: #fff!important;
+  box-shadow: none!important; font-size: 14px!important; font-weight: 700!important; letter-spacing: .01em!important;
+  transition: transform .16s ease, background .16s ease, box-shadow .16s ease!important;
+}
+#auth .wa-auth-panel .btn:not(.ghost):hover { background: #202020!important; filter: none!important; box-shadow: 0 5px 14px rgba(0,0,0,.14)!important; }
+#auth .wa-auth-panel .btn:not(.ghost):active { transform: translateY(1px) scale(.99)!important; }
+#auth .wa-auth-panel .btn:not(.ghost):disabled { opacity: .48!important; }
+#auth .wa-auth-panel .btn.ghost { padding: 11px!important; color: #171717!important; font-weight: 600!important; }
+#auth .or { margin: 16px 4px 10px!important; color: #898990!important; }
+#auth .or::before, #auth .or::after { background: #e7e7ea!important; }
+#auth .social { gap: 12px!important; margin: 10px 0 6px!important; }
+#auth .soc { width: 46px!important; height: 46px!important; border: 1px solid #e7e7ea!important; background: #fff!important; color: #111!important; }
+#auth .soc.fb { background: #fff!important; color: #1877f2!important; }
+#auth .soc.xx { background: #fff!important; color: #111!important; }
+#auth .soc:hover { background: #f5f5f6!important; filter: none!important; }
+#auth .wa-preview-cta { margin-top: 16px!important; padding: 13px 14px!important; border: 1px solid #e6e6e9!important; border-radius: 15px!important; background: #fafafa!important; }
+#auth .wa-preview-cta:hover { border-color: #c9c9ce!important; background: #f5f5f6!important; }
+#auth .wa-preview-cta > .wa-pi { width: 38px!important; height: 38px!important; border-radius: 12px!important; background: #000!important; }
+#auth .wa-preview-cta b { color: #171717!important; font-weight: 700!important; }
+#auth .wa-preview-cta small { color: #77777e!important; }
+#auth .wa-preview-cta svg, #auth .wa-preview-cta .wa-arrow { color: #171717!important; stroke: #171717!important; }
+#auth .legal { margin-top: 18px!important; color: #85858c!important; font-size: 11px!important; }
+#auth .legal svg { stroke: currentColor!important; }
+#auth .err { color: #b42318!important; }
+#auth .mfa-t { color: #171717!important; font-weight: 700!important; }
+#auth .mfa-s { color: #707078!important; }
+#auth .mfa-s b { color: #171717!important; }
+:root[data-theme="dark"] #auth { background: radial-gradient(ellipse at 14% 10%, #242428 0, transparent 34%), #101012!important; color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .wa-auth-shell { background: #19191c!important; border-color: #303034!important; box-shadow: 0 30px 90px rgba(0,0,0,.48)!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel { background: #19191c!important; color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .card { background: transparent!important; border-color: transparent!important; box-shadow: none!important; }
+:root[data-theme="dark"] #auth .headline h1, :root[data-theme="dark"] #auth .mfa-t { color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .headline p, :root[data-theme="dark"] #auth .mfa-s { color: #a1a1aa!important; }
+:root[data-theme="dark"] #auth .mfa-s b { color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .tabs { background: #27272a!important; }
+:root[data-theme="dark"] #auth .tabs button { color: #c4c4cb!important; }
+:root[data-theme="dark"] #auth .tabs button.on { border: 1px solid #48484e!important; background: #000!important; color: #fff!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .field { background: #252528!important; border-color: #3a3a40!important; color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .field:focus { background: #202023!important; border-color: #aaa!important; box-shadow: 0 0 0 3px rgba(255,255,255,.08)!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .btn:not(.ghost) { background: #000!important; border-color: #555!important; color: #fff!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .btn:not(.ghost):hover { background: #111!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel .btn.ghost { color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .or::before, :root[data-theme="dark"] #auth .or::after { background: #3b3b40!important; }
+:root[data-theme="dark"] #auth .soc, :root[data-theme="dark"] #auth .soc.fb, :root[data-theme="dark"] #auth .soc.xx { background: #202023!important; border-color: #3a3a40!important; color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .soc.fb { color: #66a7ff!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta { background: #202023!important; border-color: #3a3a40!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta:hover { background: #262629!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta b { color: #f5f5f7!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta small, :root[data-theme="dark"] #auth .wa-preview-cta .wa-arrow { color: #aaaab2!important; stroke: #aaaab2!important; }
+:root[data-theme="dark"] #auth .legal { color: #a1a1aa!important; }
+@media (max-width: 760px) {
+  #auth { align-items: center!important; padding: 18px!important; }
+  #auth .wa-auth-shell { display: block!important; width: min(500px,100%)!important; max-width: 500px!important; min-height: 0!important; border-radius: 24px!important; }
+  #auth .wa-auth-brand { display: none!important; }
+  #auth .wa-auth-panel { display: flex!important; padding: 24px!important; justify-content: center!important; }
+  #auth .wa-mobile-brand { display: flex!important; align-items: center!important; gap: 10px!important; margin: 0 0 28px!important; color: #151515!important; font-size: 15px!important; font-weight: 700!important; }
+  #auth .wa-mobile-brand .wa-logo-mark { width: 34px!important; height: 34px!important; color: #000!important; }
+  #auth .wa-mobile-brand .wa-logo-mark svg { width: 34px!important; height: 34px!important; }
+  #auth .headline { margin: 0 0 22px!important; }
+  #auth .headline h1 { font-size: 27px!important; }
+  #auth .wa-preview-cta { margin-top: 13px!important; }
+  :root[data-theme="dark"] #auth .wa-mobile-brand, :root[data-theme="dark"] #auth .wa-mobile-brand span { color: #f5f5f7!important; }
+  :root[data-theme="dark"] #auth .wa-mobile-brand .wa-logo-mark { color: #fff!important; }
+}
+@media (max-width: 400px) {
+  #auth { padding: 12px!important; }
+  #auth .wa-auth-panel { padding: 20px!important; }
+  #auth .wa-mobile-brand { margin-bottom: 22px!important; }
+  #auth .wa-preview-cta { gap: 9px!important; padding: 11px!important; }
+}
+@media (max-height: 700px) {
+  #auth .wa-auth-shell { min-height: 0!important; }
+  #auth .wa-auth-brand { padding-top: 30px!important; }
+  #auth .wa-auth-copy { padding-top: 60px!important; }
+  #auth .wa-points { gap: 10px!important; margin-top: 20px!important; }
+  @media (max-width: 760px) { #auth .wa-auth-panel { padding-top: 18px!important; padding-bottom: 18px!important; } #auth .wa-mobile-brand { margin-bottom: 16px!important; } #auth .headline { margin-bottom: 16px!important; } }
+}
+</style>
+
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>
@@ -3686,8 +3812,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
     <div class="wa-auth-brand">
       <div class="wa-brand-top"><span class="wa-logo-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
       <div class="wa-auth-copy">
-        <h1>Simple, private messaging.</h1>
-        <p>Stay close to the people and conversations that matter — wherever you are.</p>
+        <h1>Your people,<br>all in one place.</h1>
+        <p>A private space to stay close, share moments, and pick up wherever you left off.</p>
       </div>
       <ul class="wa-points">
         <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>End-to-end encrypted conversations</span></li>
@@ -3699,8 +3825,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
     <div class="wa-auth-panel">
       <div class="wa-mobile-brand"><span class="wa-logo-mark mobile-brand-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
       <div class="headline">
-        <h1>Welcome back</h1>
-        <p>Log in with your phone number or email to continue</p>
+        <h1>Welcome to Haba</h1>
+        <p>Sign in with your phone number or email to continue.</p>
       </div>
       <div class="card">
         <div class="tabs" role="tablist" aria-label="Sign-in method"><button type="button" id="tab-email" role="tab">Email</button><button type="button" id="tab-phone" class="on" role="tab">Phone</button></div>
@@ -3734,7 +3860,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
         <div class="or"><span>or continue with</span></div>
         <div class="social">
           <button type="button" class="soc fb" id="btn-fb" aria-label="Continue with Facebook" title="Continue with Facebook">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>
           </button>
           <button type="button" class="soc xx" id="btn-x" aria-label="Continue with X" title="Continue with X">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>

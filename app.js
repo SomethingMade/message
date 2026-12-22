@@ -403,7 +403,7 @@ const typingMap = {}, typingWatch = {}, disMap = {}, disWatch = {};   // uid -> 
 let chatsUnsub = null;
 let activeUid = null, threadId = null, msgLimit = PAGE, rawMsgs = {};
 let threadUnsubs = [], openSeq = 0;   // openSeq changes on every open/close, so a late callback from an older chat can tell it is stale
-let otherLastRead = 0, otherTyping = false, iBlocked = false, theyBlocked = false, disappearing = 0;
+let otherLastRead = 0, otherTyping = false, iBlocked = false, theyBlocked = false, disappearing = 0, catchupUnread = 0;
 let replyTo = null, renderTok = 0, firstLoad = true, msgUnsub = null, renderedKeys = new Set();
 
 /* =============== AUTH UI =============== */
@@ -1896,6 +1896,7 @@ async function openThread(uid){
   if (activeUid) closeThread(true);
   const seq = ++openSeq, tid = threadIdFor(me.uid, uid), live = () => seq === openSeq && activeUid === uid && threadId === tid;
   activeUid = uid; threadId = tid; msgLimit = PAGE; rawMsgs = {}; firstLoad = true; renderedKeys = new Set();
+  catchupUnread = Math.max(0, Number(chats[uid]?.unreadCount) || 0);
   otherLastRead = 0; otherTyping = false; iBlocked = false; theyBlocked = false; disappearing = 0; paintDisap(); replyTo = null;
   $('#placeholder').classList.add('hidden'); $('#thread').classList.remove('hidden'); $('#app').classList.add('chat-open');
   if (!chatHist) { history.pushState({ hmChat: 1 }, ''); chatHist = true; }   // device back closes the chat, not the app
@@ -1969,6 +1970,18 @@ function paintTicks(){
     el.classList.toggle('seen', seen); el.innerHTML = seen ? TICK_DOUBLE : TICK_SINGLE;
   });
 }
+const CHAT_STARTERS = [
+  'What made you smile today?',
+  'What song have you had on repeat lately?',
+  'What is something you are looking forward to?',
+  'If you could take a weekend trip anywhere, where would you go?',
+  'What is one small thing you learned recently?'
+];
+function dailyChatStarter(uid){
+  const seed = new Date().toISOString().slice(0, 10) + ':' + uid;
+  let hash = 0; for (const ch of seed) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return CHAT_STARTERS[hash % CHAT_STARTERS.length];
+}
 const dayLabel = ts => {
   const d = new Date(ts), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
   if (d.toDateString() === n.toDateString()) return 'Today';
@@ -1995,9 +2008,15 @@ async function renderMessages(keepScroll){
   if (Object.keys(rawMsgs).length >= msgLimit) html += '<button id="more">Load older messages</button>';
   if (uid === AI_UID) html += `<div class="sys">${AI_NAME} replies come from Haba’s AI service. These chats aren’t end-to-end encrypted.</div>`;
   else html += `<div class="wa-e2e"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Messages and voice notes are end-to-end encrypted. Only you and the people you choose can read or listen to them.</span></div>`;
-  if (!msgs.length) html += emptyState('hello', 'No messages yet', `Send the first message to ${uName(uid)}.`, iBlocked || theyBlocked ? '' : 'Say hi 👋', 'sayhi');
+  if (!msgs.length) {
+    html += emptyState('hello', 'No messages yet', `Send the first message to ${uName(uid)}.`, iBlocked || theyBlocked ? '' : 'Say hi 👋', 'sayhi');
+    if (!iBlocked && !theyBlocked) html += `<button type="button" class="chat-starter" data-starter="${esc(dailyChatStarter(uid))}">Conversation starter · ${esc(dailyChatStarter(uid))}</button>`;
+  }
+  const incomingMsgs = msgs.filter(m => m.senderUid && m.senderUid !== me.uid);
+  const unreadStartKey = catchupUnread ? incomingMsgs[Math.max(0, incomingMsgs.length - catchupUnread)]?.key : null;
   for (let mi = 0; mi < msgs.length; mi++) {
     const m = msgs[mi];
+    if (unreadStartKey && m.key === unreadStartKey) html += '<div class="unread-divider" data-unread-start>Unread messages</div>';
     const isNew = !firstLoad && !keepScroll && !renderedKeys.has(m.key) && now - m.createdAt < 10000;
     if (isNew && !m._pend && m.senderUid && m.senderUid !== me.uid) msgPing(true);
     const dk = new Date(m.createdAt).toDateString();
@@ -2036,7 +2055,9 @@ async function renderMessages(keepScroll){
   box.innerHTML = html;
   msgs.forEach(m => renderedKeys.add(m.key));
   paintTyping(true);
-  if (near) box.scrollTop = box.scrollHeight; else if (keepScroll) box.scrollTop = box.scrollHeight - prevH + prevTop;
+  const unreadMarker = box.querySelector('[data-unread-start]');
+  if (firstLoad && unreadMarker) box.scrollTop = Math.max(0, unreadMarker.offsetTop - box.offsetTop - 12);
+  else if (near) box.scrollTop = box.scrollHeight; else if (keepScroll) box.scrollTop = box.scrollHeight - prevH + prevTop;
   firstLoad = false;
   vnPaint(); muPaint();
   schedExpiry(uid);
@@ -2065,6 +2086,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let msgLpT = null, msgLpX = 0, msgLpY = 0, msgLpFired = false;
 $('#msgs').addEventListener('click', async e => {
   if (msgLpFired) { msgLpFired = false; return; }
+  const starter = e.target.closest('[data-starter]');
+  if (starter) { input.value = starter.dataset.starter; autoGrow(); input.focus(); return; }
   if (e.target.id === 'more') return loadOlder();
   const chBtn = e.target.closest('.b-chev'); if (chBtn) { e.stopPropagation(); const b = chBtn.closest('.b'); if (b) msgPopup(b); return; }
   const vn = e.target.closest('.vn');
@@ -4701,7 +4724,20 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    h += `<div class="b ${mine ? 'out' : 'in'}" data-key="${esc(m.id)}">${name}<div class="t">${linkify(esc(m.text || ''))}</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
+    let content = `<div class="t">${linkify(esc(m.text || ''))}</div>`;
+    if (m.poll && Array.isArray(m.poll.options)) {
+      const votes = m.votes && typeof m.votes === 'object' ? m.votes : {}, total = Object.keys(votes).length;
+      content = `<div class="gr-poll"><b class="gr-poll-q">${esc(m.poll.question || 'Poll')}</b>${m.poll.options.map((option, oi) => {
+        const count = Object.values(votes).filter(v => Number(v) === oi).length, pct = total ? Math.round(count * 100 / total) : 0;
+        return `<button type="button" class="gr-poll-option${Number(votes[me.uid]) === oi ? ' chosen' : ''}" data-poll-vote="${oi}" data-msg="${esc(m.id)}"><span>${esc(option)}</span><i style="width:${pct}%"></i><small>${count}</small></button>`;
+      }).join('')}<small class="gr-poll-total">${total} vote${total === 1 ? '' : 's'} · tap an option to vote</small></div>`;
+    } else if (m.event && typeof m.event === 'object') {
+      const when = Number(m.event.startsAt), rsvps = m.rsvps && typeof m.rsvps === 'object' ? m.rsvps : {};
+      const response = rsvps[me.uid] || '';
+      const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Time not set';
+      content = `<div class="gr-event"><b>${esc(m.event.title || 'Group event')}</b><span>${esc(label)}</span>${m.event.location ? `<span>📍 ${esc(m.event.location)}</span>` : ''}<div class="gr-rsvp">${[['yes','Going'],['maybe','Maybe'],['no','Can’t go']].map(([v,t]) => `<button type="button" class="${response === v ? 'chosen' : ''}" data-rsvp="${v}" data-msg="${esc(m.id)}">${t}</button>`).join('')}</div><small>${Object.values(rsvps).filter(v => v === 'yes').length} going</small></div>`;
+    }
+    h += `<div class="b ${mine ? 'out' : 'in'}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
   });
   box.classList.toggle('noav', localStorage.getItem('hm-bav') !== 'on');
   box.innerHTML = h;
@@ -4767,6 +4803,43 @@ async function grDeleteMsg(id, key){
   });
 })();
 
+async function grPostSpecial(id, payload, preview){
+  const k = push(ref(db, `${RT_GM}/${id}`)).key, text = preview.slice(0, 80);
+  await update(ref(db), {
+    [`${RT_GM}/${id}/${k}`]: { ...payload, text, authorUid: me.uid, createdAt: serverTimestamp() },
+    [`${RT_G}/${id}/lastText`]: text, [`${RT_G}/${id}/lastBy`]: me.uid,
+    [`${RT_G}/${id}/lastAt`]: serverTimestamp(), [`${RT_G}/${id}/lastMessageId`]: k
+  });
+  $('#gr-body').scrollTop = $('#gr-body').scrollHeight;
+}
+function openGroupTools(){
+  const ov = modal(`<h3>Group tools</h3><p style="color:var(--muted);margin:0 0 10px">Give your group something useful to plan together.</p><button type="button" class="sh" id="gtool-poll">Create a poll</button><button type="button" class="sh" id="gtool-event">Schedule an event</button><button type="button" class="btn ghost" id="gtool-cancel" style="margin-top:8px;width:100%">Cancel</button>`);
+  ov.querySelector('#gtool-poll').onclick = () => { closeModal(); openGroupPoll(); };
+  ov.querySelector('#gtool-event').onclick = () => { closeModal(); openGroupEvent(); };
+  ov.querySelector('#gtool-cancel').onclick = closeModal;
+}
+function openGroupPoll(){
+  const ov = modal(`<h3>Create a poll</h3><input class="field" id="poll-q" maxlength="160" placeholder="Ask a question"><input class="field" data-poll-option placeholder="Option 1" maxlength="80"><input class="field" data-poll-option placeholder="Option 2" maxlength="80"><input class="field" data-poll-option placeholder="Option 3 (optional)" maxlength="80"><input class="field" data-poll-option placeholder="Option 4 (optional)" maxlength="80"><button type="button" class="btn" id="poll-create">Post poll</button><button type="button" class="btn ghost" id="poll-cancel" style="margin-top:8px">Cancel</button>`);
+  ov.querySelector('#poll-cancel').onclick = closeModal;
+  ov.querySelector('#poll-create').onclick = async () => {
+    const question = ov.querySelector('#poll-q').value.trim(), options = [...ov.querySelectorAll('[data-poll-option]')].map(x => x.value.trim()).filter(Boolean);
+    if (question.length < 3) return toast('Add a poll question');
+    if (options.length < 2) return toast('Add at least two options');
+    try { await grPostSpecial(grCur, { poll: { question, options: options.slice(0, 4) } }, '📊 ' + question); closeModal(); }
+    catch { toast('Couldn’t post poll'); }
+  };
+}
+function openGroupEvent(){
+  const ov = modal(`<h3>Schedule an event</h3><input class="field" id="event-title" maxlength="100" placeholder="Event name"><input class="field" id="event-time" type="datetime-local"><input class="field" id="event-place" maxlength="120" placeholder="Place or meeting link (optional)"><button type="button" class="btn" id="event-create">Post event</button><button type="button" class="btn ghost" id="event-cancel" style="margin-top:8px">Cancel</button>`);
+  ov.querySelector('#event-cancel').onclick = closeModal;
+  ov.querySelector('#event-create').onclick = async () => {
+    const title = ov.querySelector('#event-title').value.trim(), value = ov.querySelector('#event-time').value, startsAt = value ? new Date(value).getTime() : 0, locationText = ov.querySelector('#event-place').value.trim();
+    if (title.length < 2) return toast('Add an event name');
+    if (value && !Number.isFinite(startsAt)) return toast('Choose a valid date and time');
+    try { await grPostSpecial(grCur, { event: { title, startsAt, location: locationText } }, '📅 ' + title); closeModal(); }
+    catch { toast('Couldn’t post event'); }
+  };
+}
 async function grSend(){
   const inp = $('#gr-input'), text = inp.value.trim(), id = grCur; if (!text || !id) return;
   inp.value = ''; inp.style.height = 'auto';
@@ -4851,10 +4924,25 @@ $('#gr-info').onclick = grInfo;
 $('#gr-head').onclick = () => { if (grCur && grMine.has(grCur)) grInfo(); };
 $('#gr-tabs').onclick = e => { const b = e.target.closest('.pill'); if (b) { grTab = b.dataset.t; renderGroups(); } };
 $('#gr-send').onclick = () => { grSend(); $('#gr-input').focus(); };
+$('#gr-tools').onclick = openGroupTools;
 $('#gr-input').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 130) + 'px'; });
 $('#gr-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); grSend(); } });
 $('#gr-input').addEventListener('focus', () => setTimeout(() => { const b = $('#gr-body'); b.scrollTop = b.scrollHeight; }, 300));
 $('#gr-body').addEventListener('click', e => {
+  const vote = e.target.closest('[data-poll-vote]');
+  if (vote) {
+    const mid = vote.dataset.msg, option = Number(vote.dataset.pollVote), id = grCur;
+    if (!id || !grMine.has(id) || !Number.isInteger(option)) return;
+    update(ref(db, `${RT_GM}/${id}/${mid}/votes/${me.uid}`), option).catch(() => toast('Couldn’t record your vote'));
+    return;
+  }
+  const rsvp = e.target.closest('[data-rsvp]');
+  if (rsvp) {
+    const mid = rsvp.dataset.msg, value = rsvp.dataset.rsvp, id = grCur;
+    if (!id || !grMine.has(id)) return;
+    update(ref(db, `${RT_GM}/${id}/${mid}/rsvps/${me.uid}`), value).catch(() => toast('Couldn’t save your response'));
+    return;
+  }
   if (e.target.closest('[data-join]')) { const r = e.target.closest('[data-gid]'); return grJoin(r ? r.dataset.gid : grCur); }
   const a = e.target.closest('[data-act]'); if (a && a.dataset.act === 'create') return grCreate();
   const r = e.target.closest('.pgrow[data-gid]'); if (r) { grCur = r.dataset.gid; $('#gr-body').scrollTop = 0; renderGroups(); }
@@ -5117,8 +5205,18 @@ async function showProfile(uid){
 
 /* new chat */
 let searchT = null;
+async function inviteFriend(){
+  const username = users[me.uid]?.username;
+  const url = new URL('./', location.href); url.search = ''; url.hash = '';
+  const text = `Join me on Haba Messenger${username ? ` (@${username})` : ''}: ${url.href}`;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Join Haba Messenger', text, url: url.href });
+    else { await navigator.clipboard.writeText(text); toast('Invite copied'); }
+  } catch (err) { if (err?.name !== 'AbortError') toast('Couldn’t share an invite'); }
+}
 function openNewChat(){
-  const ov = modal(`<h3>New chat</h3><input class="field" id="ns" placeholder="Search by username" autocomplete="off" autocapitalize="none"><div id="nr"><div class="empty" style="padding:20px">Type at least 2 letters of a username</div></div>`);
+  const ov = modal(`<h3>New chat</h3><input class="field" id="ns" placeholder="Search by username" autocomplete="off" autocapitalize="none"><button type="button" class="btn ghost" id="invite-haba" style="margin:0 0 10px;width:100%">Invite someone to Haba</button><div id="nr"><div class="empty" style="padding:20px">Type at least 2 letters of a username</div></div>`);
+  ov.querySelector('#invite-haba').onclick = inviteFriend;
   const inp = ov.querySelector('#ns'); inp.focus();
   inp.addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(() => doSearch(inp.value), 250); });
 }

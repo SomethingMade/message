@@ -350,7 +350,7 @@
       const ringOn = hasSt;
       return `<div class="ci${activeId === c.id ? ' active' : ''}${c.unread ? ' unread' : ''}" data-uid="${escUid(c.id)}" data-group="${c.group ? 1 : 0}">
         <div class="av${hasSt ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${chatAv(c)}')">
-          ${hasSt ? `<svg class="stg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="#00da88" stroke-width="3"/></svg>` : ''}
+          ${hasSt ? `<svg class="stg" viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="#000000" stroke-width="3"/></svg>` : ''}
           
         </div>
         <div class="mid">
@@ -1111,7 +1111,7 @@
     if (a === 'theme') {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next; localStorage.setItem('hm-theme', next);
-      $('meta[name="theme-color"]').setAttribute('content', '#2b4b43');
+      $('meta[name="theme-color"]').setAttribute('content', '#000000');
       applyPreviewWall(); renderSettings();
     } else if (a === 'receipts') flip('hm-receipts'), renderSettings();
     else if (a === 'online') flip('hm-online'), renderSettings();

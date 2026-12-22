@@ -98,7 +98,7 @@ function applySkin(){
 function applyTheme(){
   const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = pref;
-  document.querySelector('meta[name=theme-color]').content = '#2c4c42';
+  document.querySelector('meta[name=theme-color]').content = '#000000';
   applySkin();
   applyWallpaper();
 }
@@ -330,6 +330,46 @@ async function encFile(peer, blob){
 /* ---------- state ---------- */
 let me = null;
 const users = {};          // uid -> profile
+
+/* ---------- Audience privacy (who can view my photo, last seen, about & status) ---------- */
+const PRIV_KINDS = ['photo', 'lastSeen', 'about', 'status'];
+const PRIV_DEFAULT = 'everyone';
+const PRIV_VALS = new Set(['everyone', 'contacts', 'nobody']);
+const PRIV_LABEL = { everyone: 'Everyone', contacts: 'My contacts', nobody: 'Only me' };
+const PRIV_META = {
+  photo: {
+    title: 'Profile photo', icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/>',
+    hint: 'Choose who can see your profile photo.',
+    everyone: 'Anyone on Haba can see your profile photo',
+    contacts: 'Only people in your contacts list can see your profile photo',
+    nobody: 'Only you can see your profile photo'
+  },
+  lastSeen: {
+    title: 'Last seen & online', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hint: 'Choose who can see when you were last seen and when you’re online.',
+    everyone: 'Everyone can see your last seen time and online status',
+    contacts: 'Only your contacts can see your last seen and online status',
+    nobody: 'Only you can see your last seen and online status'
+  },
+  about: {
+    title: 'About (bio)', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    hint: 'Choose who can read your About / bio on your profile.',
+    everyone: 'Anyone on Haba can read your bio',
+    contacts: 'Only your contacts can read your bio',
+    nobody: 'Only you can read your bio'
+  },
+  status: {
+    title: 'Status updates', icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',
+    hint: 'Choose who can view the status updates you upload. Applies to all your current and future statuses.',
+    everyone: 'Anyone on Haba can view your status updates',
+    contacts: 'Only people in your contacts list can view your status updates',
+    nobody: 'Only you can view your status updates'
+  }
+};
+let mePrivacy = { photo: PRIV_DEFAULT, lastSeen: PRIV_DEFAULT, about: PRIV_DEFAULT, status: PRIV_DEFAULT };
+const privLive = {}, privLoaded = new Set(), privWatch = {}, privWatchOrder = [];
+const allowCache = {}, allowPending = {}, ownerCtCache = {}, ownerCtPending = {};
+let mePrivUnsub = null, privCtUnsub = null, privUiT = null, presenceOn = false, lastSyncAllowSig = '';
 const chats = {};          // uid -> haba_user_chats meta
 const previews = {};       // uid -> decrypted preview text
 const prevSrc = {}, prevBusy = {};   // uid -> raw text the cached preview came from / refresh in flight
@@ -511,6 +551,7 @@ onAuthStateChanged(auth, async user => {
     decCache.clear(); renderChatList(); if (activeUid) renderMessages(true);
     Object.keys(chats).forEach(u => refreshPreview(u));
   }
+  startPrivacySync();
   startPresence();
   obInit(); premiumReturn();
   startChatList(); startNicks(); seedAI();
@@ -528,12 +569,27 @@ async function seedAI(){
 }
 function startPresence(){
   onValue(ref(db, '.info/connected'), s => {
-    if (s.val() !== true || !me) return;
-    const st = ref(db, `users/${me.uid}/status`), ls = ref(db, `users/${me.uid}/lastSeen`);
-    onDisconnect(st).set('offline'); onDisconnect(ls).set(serverTimestamp());
-    if (localStorage.getItem('hm-online') !== 'off') { set(st, 'online'); set(ls, serverTimestamp()); }
+    if (!me) return;
+    presenceOn = s.val() === true;
+    if (presenceOn) applyMyPresence();
   });
   loadUser(me.uid);
+}
+function applyMyPresence(){
+  if (!me || !presenceOn) return;
+  const st = ref(db, `users/${me.uid}/status`), ls = ref(db, `users/${me.uid}/lastSeen`);
+  const lp = myPriv('lastSeen'), legacyOn = localStorage.getItem('hm-online') !== 'off';
+  onDisconnect(st).set('offline');
+  if (lp === 'nobody') {
+    // Never publish a live online flag or a lastSeen timestamp when set to Only me.
+    try { onDisconnect(ls).remove(); } catch {}
+    set(st, 'offline').catch(() => {});
+    set(ls, null).catch(() => {});
+  } else {
+    onDisconnect(ls).set(serverTimestamp());
+    if (legacyOn) { set(st, 'online'); set(ls, serverTimestamp()); }
+    else set(st, 'offline').catch(() => {});
+  }
 }
 function teardown(){
   obQ = []; warmed = false; netUI();
@@ -546,6 +602,7 @@ function teardown(){
   chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
+  resetPrivacyState();
 }
 
 /* =============== VERIFIED BADGE (same as Haba) =============== */
@@ -591,7 +648,7 @@ const HDB = (() => {
 })();
 
 /* profile fields worth keeping offline (no keys, no presence — status would be stale) */
-const slimUser = u => { const o = {}; ['name', 'username', 'bio', 'photoURL', 'lastSeen', 'isBusinessAccount', 'paidVerifiedAt', 'typingFx'].forEach(k => { if (u && u[k] !== undefined) o[k] = u[k]; }); return o; };
+const slimUser = u => { const o = {}; ['name', 'username', 'bio', 'photoURL', 'lastSeen', 'isBusinessAccount', 'paidVerifiedAt', 'typingFx', 'privacy'].forEach(k => { if (u && u[k] !== undefined) o[k] = u[k]; }); return o; };
 const cacheUser = uid => { if (users[uid] && users[uid].name !== 'Unknown user') HDB.set('u|' + uid, slimUser(users[uid])); };
 async function cachedUser(uid){
   if (users[uid]) return;
@@ -754,7 +811,7 @@ function loadUser(uid){
   if (userLoading[uid]) return userLoading[uid];
   const net = Promise.race([get(ref(db, `users/${uid}`)), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]).then(s => {
     const had = users[uid] ? JSON.stringify(slimUser(users[uid])) : null;
-    if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); }
+    if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); privLoaded.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); }
     else users[uid] = { name: 'Unknown user' };
     if (had && had !== JSON.stringify(slimUser(users[uid]))) kickUI();
     return users[uid];
@@ -802,7 +859,210 @@ function editNickname(uid){
   const rs = ov.querySelector('#nk-reset'); if (rs) rs.onclick = () => { closeModal(); setNick(uid, ''); };
   ov.querySelector('#nk-no').onclick = closeModal;
 }
-const uAvatar = uid => { if (uid === AI_UID) return AI_AVATAR; const u = users[uid]?.photoURL; return u ? (avObj.get(u) || u) : DEFAULT_AVATAR; };
+const uAvatar = uid => { if (uid === AI_UID) return AI_AVATAR; if (!canSeeAvatar(uid)) return DEFAULT_AVATAR; const u = users[uid]?.photoURL; return u ? (avObj.get(u) || u) : DEFAULT_AVATAR; };
+
+function normPriv(v){ return PRIV_VALS.has(v) ? v : PRIV_DEFAULT; }
+function myPriv(kind){ return normPriv(mePrivacy && mePrivacy[kind]); }
+function ownerPrivVal(ownerUid, kind){
+  if (me && ownerUid === me.uid) return myPriv(kind);
+  if (privLive[ownerUid] && privLive[ownerUid][kind] !== undefined) return normPriv(privLive[ownerUid][kind]);
+  return normPriv(users[ownerUid]?.privacy?.[kind]);
+}
+function allowFor(ownerUid, kind){
+  const wp = users[ownerUid]?.privacyAllow?.[kind];
+  if (wp) return wp;
+  const k = ownerUid + ':' + kind;
+  if (k in allowCache) return allowCache[k];
+  if (!allowPending[k] && me) {
+    allowPending[k] = get(ref(db, `users/${ownerUid}/privacyAllow/${kind}`))
+      .then(sn => { allowCache[k] = sn.val() || {}; })
+      .catch(() => { allowCache[k] = {}; })
+      .finally(() => { delete allowPending[k]; schedulePrivacyUi(); });
+  }
+  return allowCache[k] || null;
+}
+function isContactOfOwner(ownerUid){
+  if (!me) return false;
+  if (ownerUid in ownerCtCache) return ownerCtCache[ownerUid];
+  if (!ownerCtPending[ownerUid]) {
+    ownerCtPending[ownerUid] = get(ref(db, `contacts/${ownerUid}/${me.uid}`))
+      .then(sn => { ownerCtCache[ownerUid] = sn.val() === true; })
+      .catch(() => { ownerCtCache[ownerUid] = false; })
+      .finally(() => { delete ownerCtPending[ownerUid]; schedulePrivacyUi(); });
+  }
+  return false;
+}
+function canSeeItem(ownerUid, kind){
+  if (!ownerUid) return false;
+  if (ownerUid === AI_UID) return true;
+  if (me && ownerUid === me.uid) return true;   // I always see my own
+  const aud = ownerPrivVal(ownerUid, kind);
+  if (aud === 'everyone') return true;
+  if (aud === 'nobody') return false;
+  const am = allowFor(ownerUid, kind);
+  if (am && me && am[me.uid] === true) return true;
+  return isContactOfOwner(ownerUid);
+}
+function canSeeAvatar(uid){ return canSeeItem(uid, 'photo'); }
+function canSeePresence(uid){ return canSeeItem(uid, 'lastSeen'); }
+function canSeeAbout(uid){ return canSeeItem(uid, 'about'); }
+function canSeeStatus(uid){
+  if (!uid || uid === AI_UID) return false;
+  if (me && uid === me.uid) return true;
+  if (!me) return false;
+  // Wait until the author's privacy has arrived once so restricted statuses never flash on screen.
+  if (!privLoaded.has(uid) && !userFresh.has(uid)) {
+    try { watchUserPrivacy(uid); } catch {}
+    return false;
+  }
+  return canSeeItem(uid, 'status');
+}
+function watchUserPrivacy(uid){
+  if (!uid || uid === AI_UID || privWatch[uid]) return;
+  const r = ref(db, `users/${uid}/privacy`);
+  const cb = s => {
+    privLoaded.add(uid);
+    privLive[uid] = s.val() || {};
+    if (users[uid] && uid === (me && me.uid)) users[uid].privacy = { ...mePrivacy };
+    schedulePrivacyUi();
+  };
+  onValue(r, cb, () => { privLoaded.add(uid); if (!privLive[uid]) privLive[uid] = {}; schedulePrivacyUi(); });
+  privWatch[uid] = () => off(r, 'value', cb);
+  privWatchOrder.push(uid);
+  while (privWatchOrder.length > 150) {
+    const old = privWatchOrder.shift();
+    if (old && old !== (me && me.uid) && privWatch[old]) { try { privWatch[old](); } catch {} delete privWatch[old]; }
+  }
+}
+function fetchUserPrivacyOnce(uid){
+  if (!uid || uid === AI_UID) return Promise.resolve();
+  const vUid = me ? me.uid : '';
+  return Promise.all([
+    get(ref(db, `users/${uid}/privacy`)).then(sn => {
+      privLoaded.add(uid); privLive[uid] = sn.val() || {};
+      if (users[uid] && uid !== me.uid) users[uid].privacy = privLive[uid];
+    }).catch(() => {}),
+    get(ref(db, `users/${uid}/privacyAllow`)).then(sn => {
+      const m = sn.val() || {};
+      PRIV_KINDS.forEach(k => { allowCache[`${uid}:${k}`] = m[k] || {}; });
+      if (users[uid] && uid !== me.uid) users[uid].privacyAllow = m;
+    }).catch(() => {}),
+    vUid ? get(ref(db, `contacts/${uid}/${vUid}`)).then(sn => { ownerCtCache[uid] = sn.val() === true; }).catch(() => {}) : Promise.resolve()
+  ]);
+}
+function schedulePrivacyUi(){
+  clearTimeout(privUiT);
+  privUiT = setTimeout(() => {
+    if (!me) return;
+    try { renderChatList(); } catch {}
+    try { if (updatesOpen()) renderUpdates(); } catch {}
+    try { syncUpdDot(); } catch {}
+    try { if (activeUid) paintHeader(); } catch {}
+    try { renderContacts(); } catch {}
+    try {
+      const svel = $('#sv');
+      if (svel && !svel.classList.contains('hidden') && sv && sv.uid && sv.uid !== me.uid && !canSeeStatus(sv.uid)) closeStory();
+    } catch {}
+  }, 45);
+}
+async function setMyPrivacy(kind, val){
+  if (!me || !PRIV_KINDS.includes(kind) || !PRIV_VALS.has(val)) return false;
+  try {
+    if (val === 'contacts') {
+      try {
+        const cs = await get(ref(db, `contacts/${me.uid}`)), ids = [];
+        cs.forEach(c => { if (c.val() && c.key !== me.uid && c.key !== AI_UID) ids.push(c.key); });
+        contactIds = ids;
+      } catch {}
+    }
+    const am = {}; contactIds.forEach(id => { am[id] = true; });
+    const upd = { [`privacy/${kind}`]: val, [`privacyAllow/${kind}`]: (val === 'contacts' && Object.keys(am).length) ? am : null };
+    await update(ref(db, `users/${me.uid}`), upd);
+    mePrivacy[kind] = val;
+    if (!users[me.uid]) users[me.uid] = {};
+    if (!users[me.uid].privacy) users[me.uid].privacy = {};
+    users[me.uid].privacy[kind] = val;
+    privLive[me.uid] = { ...(users[me.uid].privacy || {}), ...mePrivacy }; privLoaded.add(me.uid);
+    if (kind === 'lastSeen') {
+      localStorage.setItem('hm-online', val === 'nobody' ? 'off' : 'on');
+      applyMyPresence();
+    }
+    syncPrivacyAllow();
+    schedulePrivacyUi();
+    renderSettings();
+    return true;
+  } catch (e) { toast('Couldn’t save privacy setting'); return false; }
+}
+function syncPrivacyAllow(){
+  if (!me) return;
+  const upd = {};
+  PRIV_KINDS.forEach(kind => {
+    const m = {}; contactIds.forEach(id => { m[id] = true; });
+    upd['privacyAllow/' + kind] = myPriv(kind) === 'contacts' && Object.keys(m).length ? m : null;
+  });
+  const sig = JSON.stringify(upd);
+  if (sig === lastSyncAllowSig) return;
+  lastSyncAllowSig = sig;
+  update(ref(db, `users/${me.uid}`), upd).catch(() => { lastSyncAllowSig = ''; });
+}
+function startPrivacySync(){
+  stopPrivacySync();
+  if (!me) return;
+  const myUid = me.uid;
+  const pr = ref(db, `users/${myUid}/privacy`);
+  const pcb = s => {
+    mePrivacy = { photo: PRIV_DEFAULT, lastSeen: PRIV_DEFAULT, about: PRIV_DEFAULT, status: PRIV_DEFAULT, ...(s.val() || {}) };
+    PRIV_KINDS.forEach(k => { mePrivacy[k] = normPriv(mePrivacy[k]); });
+    privLive[myUid] = { ...mePrivacy }; privLoaded.add(myUid);
+    if (!users[myUid]) users[myUid] = {};
+    users[myUid].privacy = { ...mePrivacy };
+    applyMyPresence(); syncPrivacyAllow(); schedulePrivacyUi(); renderSettings();
+  };
+  onValue(pr, pcb, () => {});
+  mePrivUnsub = () => off(pr, 'value', pcb);
+
+  const cr = ref(db, `contacts/${myUid}`);
+  const ccb = s => {
+    const ids = []; s.forEach(c => { if (c.val() && c.key !== myUid && c.key !== AI_UID) ids.push(c.key); });
+    contactIds = ids;
+    syncPrivacyAllow();
+  };
+  onValue(cr, ccb, () => {});
+  privCtUnsub = () => off(cr, 'value', ccb);
+}
+function stopPrivacySync(){
+  try { if (mePrivUnsub) mePrivUnsub(); } catch {}
+  try { if (privCtUnsub) privCtUnsub(); } catch {}
+  mePrivUnsub = null; privCtUnsub = null;
+}
+function resetPrivacyState(){
+  stopPrivacySync();
+  Object.keys(privWatch).forEach(k => { try { privWatch[k](); } catch {} delete privWatch[k]; });
+  privWatchOrder.length = 0; privLoaded.clear(); Object.keys(privLive).forEach(k => delete privLive[k]);
+  Object.keys(allowCache).forEach(k => delete allowCache[k]);
+  Object.keys(ownerCtCache).forEach(k => delete ownerCtCache[k]);
+  PRIV_KINDS.forEach(k => { mePrivacy[k] = PRIV_DEFAULT; });
+  clearTimeout(privUiT); presenceOn = false; lastSyncAllowSig = '';
+}
+function privacySheet(kind){
+  if (!me || !PRIV_META[kind]) return;
+  watchUserPrivacy(me.uid);
+  const meta = PRIV_META[kind], cur = myPriv(kind);
+  const opts = [['everyone', 'Everyone', meta.everyone], ['contacts', 'My contacts', meta.contacts], ['nobody', 'Only me', meta.nobody]];
+  const ov = modal(`<h3>${esc(meta.title)}</h3><p style="color:var(--muted);margin:-4px 0 8px;font-size:13.5px">${esc(meta.hint)}</p>` +
+    opts.map(([v, t, d]) => `<div class="priv-opt${cur === v ? ' on' : ''}" data-pv="${v}" role="button" tabindex="0"><div class="priv-dot"></div><div class="st"><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('') +
+    `<button type="button" class="btn ghost" id="pv-cancel" style="margin-top:10px;width:100%">Cancel</button>`);
+  ov.querySelector('#pv-cancel').onclick = closeModal;
+  ov.querySelectorAll('[data-pv]').forEach(el => el.onclick = async () => {
+    const val = el.dataset.pv;
+    if (!PRIV_VALS.has(val)) return;
+    if (val === cur) return closeModal();
+    ov.querySelectorAll('.priv-opt').forEach(x => { x.style.pointerEvents = 'none'; });
+    const ok = await setMyPrivacy(kind, val);
+    if (ok) { closeModal(); toast(`${meta.title}: ${PRIV_LABEL[val]}`); }
+    else renderSettings();
+  });
+}
 
 /* =============== CHAT LIST =============== */
 function startChatList(){
@@ -929,7 +1189,7 @@ function renderChatListFallback(){
     if (q && !nm.toLowerCase().includes(q)) return;
     if (!archiveView) {
       if (chatFilter === 'unread' && !(c.unreadCount > 0)) return;
-      if (chatFilter === 'online' && !(users[uid]?.status === 'online')) return;
+      if (chatFilter === 'online' && !(canSeePresence(uid) && users[uid]?.status === 'online')) return;
       if (chatFilter === 'fav' && !favs.includes(uid)) return;
       if (chatFilter === 'groups') return;
     }
@@ -987,7 +1247,7 @@ function renderChatListInner(){
     }))
     .filter(it => (!q || it.searchStr.includes(q)) && (archiveView ? true : chatFilter === 'all' ? true
       : chatFilter === 'unread' ? it.un > 0
-      : chatFilter === 'online' ? users[it.id]?.status === 'online'
+      : chatFilter === 'online' ? (canSeePresence(it.id) && users[it.id]?.status === 'online')
       : chatFilter === 'fav' ? favs.includes(it.id)
       : chatFilter === 'groups' ? false : true));
 
@@ -1274,6 +1534,8 @@ function renderHeroStrip(){
     const nowT = Date.now();
     const uids = Object.keys(storyAuthors || {}).filter(u => {
       if (!u || u === me.uid || u === AI_UID) return false;
+      try { watchUserPrivacy(u); } catch {}
+      if (!canSeeStatus(u)) return false;
       const t = Number(storyAuthors[u]) || 0;
       return t > nowT - STORY_TTL;
     }).sort((a, b) => (Number(storyAuthors[b]) || 0) - (Number(storyAuthors[a]) || 0)).slice(0, 30);
@@ -1294,7 +1556,7 @@ function renderHeroStrip(){
       const bgStyle = url ? (/^url\(/.test(url) || url.startsWith('linear-gradient') ? `background-image:${url}` : `background-image:url('${url}')`) : '';
       return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${bgStyle}">${!url ? esc((first[0] || '?').toUpperCase()) : ''}</i></span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
-    const sig = html.length + ':' + uids.length;
+    const sig = uids.join(',') + '|' + html.length + ':' + uids.length;
     if (box.dataset.sig !== sig || !box.firstElementChild) {
       box.dataset.sig = sig;
       box.innerHTML = html;
@@ -1415,7 +1677,7 @@ async function openThread(uid){
 
   const watch = (path, fn) => { const r = ref(db, path); const cb = onValue(r, s => { if (live()) fn(s); }); threadUnsubs.push(() => off(r, 'value', cb)); };
   $('#composer').classList.toggle('ai', uid === AI_UID);
-  if (uid !== AI_UID) watch(`users/${uid}`, s => { if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); paintHeader(); } });
+  if (uid !== AI_UID) watch(`users/${uid}`, s => { if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); privLoaded.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); paintHeader(); } });
   watch(`${RT_DM}/${tid}/readReceipts/${uid}`, s => { otherLastRead = s.val() || 0; paintTicks(); });
   watch(`${RT_DM}/${tid}/typing/${uid}`, s => { otherTyping = !!s.val(); paintTyping(); });
   watch(`${RT_DM}/${tid}/settings/disappearingSeconds`, s => { disappearing = s.val() || 0; paintDisap(); });
@@ -1446,12 +1708,13 @@ function markRead(){
 }
 function paintHeader(){
   const u = users[activeUid] || {};
+  try { if (activeUid && activeUid !== AI_UID) watchUserPrivacy(activeUid); } catch {}
   $('#th-name').innerHTML = esc(activeUid === me.uid ? 'My Account' : uName(activeUid)) + vbadge(activeUid);
   $('#th-av').style.backgroundImage = `url('${cssUrl(uAvatar(activeUid))}')`;
   let st = '';
   if (activeUid === AI_UID) st = 'Always here to help';
-  else if (u.status === 'online') st = 'online';
-  else if (u.lastSeen) st = 'last seen ' + fmtListTime(u.lastSeen);
+  else if (canSeePresence(activeUid) && u.status === 'online') st = 'online';
+  else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtListTime(u.lastSeen);
   $('#th-status').textContent = otherTyping ? 'typing…' : st;
 }
 function paintBlocked(){
@@ -1669,6 +1932,7 @@ function openViewer(key){
   if (!viewerHist) { history.pushState({ hmViewer: 1 }, ''); viewerHist = true; }
 }
 function openAvatarViewer(uid){
+  if (!uid || (uid !== me.uid && !canSeeAvatar(uid))) { toast('This profile photo isn’t shared with you'); return; }
   const raw = users[uid]?.photoURL, src = uid === AI_UID ? AI_AVATAR : (raw ? (avObj.get(raw) || raw) : DEFAULT_AVATAR);
   const stage = $('#v-stage'); stage.innerHTML = '';
   const img = document.createElement('img'); img.alt = 'Profile photo'; img.src = src; stage.appendChild(img);
@@ -2807,7 +3071,7 @@ function renderSettings(){
   <div class="body"><div class="wrap">
     ${premCard(u)}
     ${label('Account')}${row('account', 'user', 'Account', me.email || me.phoneNumber || 'Signed in')}${mfaFactors().some(x => x.factorId === 'phone') ? row('mfa', 'shield', 'Two-step verification', mfaSub()) : ''}${row('phone', 'phone', 'Phone number', (me.phoneNumber || u.phoneNumber) || 'Add a phone number')}
-    ${label('Privacy')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('online', 'user', 'Online status', 'Let others see when you’re online', on('hm-online'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}
+    ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}
     ${label('Notifications')}${row('notif', 'bell', 'Notifications', 'Show a banner for new messages', on('hm-notif'))}${row('nsound', 'bell', 'Message sound', 'Play a tone for new messages', on('hm-sound'))}${row('sndfx', 'bell', 'Notification sound', skinOK ? SND[sndId()].n + ' · tap to change' : 'Premium · tap to learn more')}${row('nvib', 'bell', 'Vibration', 'Vibrate for new messages', on('hm-vib'))}${row('sysn', 'bell', 'Background alerts', sysNotifSub())}
     ${label('Chats')}${row('wallpaper', 'palette', 'Chat wallpaper', WA_WALLS.find(w => w.id === curWallId())?.name || 'Classic')}${row('doodle', 'image', 'Wallpaper doodles', 'Show the subtle pattern behind messages', on('hm-doodle'))}${row('bav', 'user', 'Profile photos on messages', 'Show avatars beside group messages', localStorage.getItem('hm-bav') === 'on')}${row('enter', 'kbd', 'Enter sends messages', 'Press Enter to send from a keyboard', on('hm-enter'))}${row('size', 'text', 'Text size', curSize()[0].toUpperCase() + curSize().slice(1))}
     ${label('Appearance')}${row('theme', 'palette', 'Theme', dark ? 'Dark' : 'Light', dark)}${row('skin', 'palette', 'Bubble colour', skinOK ? SKINS[skinId || 'default'].name + ' · tap to change' : 'Verified accounts · tap to unlock')}
@@ -2886,6 +3150,7 @@ $('#settings').addEventListener('click', e => {
   if (e.target.closest('[data-edit]')) return editProfile();
   const r = e.target.closest('.srow'); if (!r) return;
   const act = r.dataset.act;
+  if (act === 'privacy') { const k = r.dataset.kind; if (PRIV_KINDS.includes(k)) privacySheet(k); return; }
   if (act === 'theme') { const dark = document.documentElement.dataset.theme === 'dark'; localStorage.setItem('hm-theme', dark ? 'light' : 'dark'); applyTheme(); applyWallpaper(); renderSettings(); }
   else if (act === 'receipts') { toast(flip('hm-receipts') ? 'Read receipts on' : 'Read receipts off'); renderSettings(); }
   else if (act === 'online') {
@@ -3064,7 +3329,7 @@ function renderContacts(){
   $('#ct-count').textContent = contactIds.length + (contactIds.length === 1 ? ' contact' : ' contacts');
   const nm = uid => uName(uid).toLowerCase();
   const list = contactIds.filter(uid => !q || nm(uid).includes(q) || (users[uid]?.username || '').toLowerCase().includes(q)).sort((a, b) => nm(a).localeCompare(nm(b)));
-  const sub = uid => blockedIds.has(uid) ? 'Blocked. Tap to unblock' : (users[uid]?.bio ? String(users[uid].bio).split('\n')[0] : (users[uid]?.username ? '@' + users[uid].username : ''));
+  const sub = uid => blockedIds.has(uid) ? 'Blocked. Tap to unblock' : ((canSeeAbout(uid) && users[uid]?.bio) ? String(users[uid].bio).split('\n')[0] : (users[uid]?.username ? '@' + users[uid].username : ''));
   const row = (uid, name, s2) => `<div class="crow${blockedIds.has(uid) ? ' blocked' : ''}" data-uid="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b>${esc(name)}${vbadge(uid)}</b>${s2 ? `<span>${esc(s2)}</span>` : ''}</div></div>`;
   let html = q ? '' : `<div class="crow" data-act="newc"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERPLUS}</svg></div><div class="mid"><b>New contact</b><span>Find a friend by username</span></div></div>`;
   if (!q) html += `<div class="crow" data-act="sync"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERS}</svg></div><div class="mid"><b>Sync phone contacts</b><span>Find people in your phonebook who are on Haba</span></div></div>`;
@@ -3094,7 +3359,7 @@ const safeBg = v => (typeof v === 'string' && /^(#[0-9a-f]{3,8}|linear-gradient\
 const stories = {}, storyWatch = {};
 let storyAuthors = {}, storiesUnsub = null, updatesHist = false, svHist = false, upRaf = 0;
 const updSeenKey = () => 'hm-upd-seen:' + (me ? me.uid : '');
-const liveStories = uid => Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
+const liveStories = uid => (uid !== (me && me.uid) && !canSeeStatus(uid)) ? [] : Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
 const storySeen = s => !!(s.views && me && s.views[me.uid]);
 const updatesOpen = () => !$('#updates').classList.contains('hidden');
 function updAgo(ts){
@@ -3104,7 +3369,7 @@ function updAgo(ts){
 }
 function syncUpdDot(){
   const seen = +localStorage.getItem(updSeenKey()) || 0;
-  const fresh = !updatesOpen() && Object.entries(storyAuthors).some(([u, t]) => u !== (me && me.uid) && t > seen && Date.now() - t < STORY_TTL);
+  const fresh = !updatesOpen() && Object.entries(storyAuthors).some(([u, t]) => u !== (me && me.uid) && canSeeStatus(u) && t > seen && Date.now() - t < STORY_TTL);
   $('#nd-upd').classList.toggle('hidden', !fresh);
 }
 function startStories(){
@@ -3112,7 +3377,8 @@ function startStories(){
   const q = query(ref(db, 'story_authors'), orderByValue(), startAt(Date.now() - STORY_TTL));
   const cb = onValue(q, snap => {
     storyAuthors = {}; snap.forEach(c => { storyAuthors[c.key] = c.val(); });
-    syncUpdDot(); if (updatesOpen()) ensureStoryWatchers(); renderChatListSoon();
+    Object.keys(storyAuthors).slice(0, 150).forEach(u => { try { watchUserPrivacy(u); } catch {} });
+    syncUpdDot(); ensureStoryWatchers(); renderChatListSoon();
   }, () => {});
   storiesUnsub = () => off(q, 'value', cb);
 }
@@ -3123,9 +3389,19 @@ function stopStories(){
   Object.keys(stories).forEach(k => delete stories[k]); storyAuthors = {};
 }
 function watchAuthor(uid){
-  if (!uid || storyWatch[uid]) return;
+  if (!uid) return;
+  if (uid !== (me && me.uid) && !canSeeStatus(uid)) {
+    if (storyWatch[uid]) { try { storyWatch[uid](); } catch {} delete storyWatch[uid]; }
+    if (stories[uid]) { delete stories[uid]; renderUpdatesSoon(); renderChatListSoon(); }
+    return;
+  }
+  if (storyWatch[uid]) return;
   const r = ref(db, `stories/${uid}`);
   const cb = onValue(r, s => {
+    if (uid !== (me && me.uid) && !canSeeStatus(uid)) {
+      if (stories[uid]) { delete stories[uid]; renderUpdatesSoon(); renderChatListSoon(); }
+      return;
+    }
     const now = Date.now(), val = s.val() || {}, live = {};
     Object.entries(val).forEach(([k, st]) => {
       if (!st || typeof st !== 'object') return;
@@ -3135,7 +3411,7 @@ function watchAuthor(uid){
     if (Object.keys(live).length) stories[uid] = live; else delete stories[uid];
     loadUser(uid).then(renderUpdatesSoon);
     renderUpdatesSoon(); renderChatListSoon();
-  }, () => { delete storyWatch[uid]; });
+  }, () => { delete storyWatch[uid]; if (stories[uid] && uid !== (me && me.uid)) { delete stories[uid]; renderUpdatesSoon(); renderChatListSoon(); } });
   storyWatch[uid] = () => off(r, 'value', cb);
 }
 function ensureStoryWatchers(){
@@ -3521,8 +3797,9 @@ $('#sv-ad').addEventListener('click', e => {
 });
 
 function openStoryFor(uid){
+  if (!uid || (uid !== me.uid && !canSeeStatus(uid))) { toast('This status isn’t shared with you'); return; }
   loadHabaAds();
-  const others = Object.keys(stories).filter(u => u !== me.uid && liveStories(u).length);
+  const others = Object.keys(stories).filter(u => u !== me.uid && canSeeStatus(u) && liveStories(u).length);
   const known = u => (chats[u] || contactIds.includes(u)) ? 1 : 0, lastOf = u => { const a = liveStories(u); return a[a.length - 1].createdAt; };
   const fresh = others.filter(u => !liveStories(u).every(storySeen)).sort((a, b) => known(b) - known(a) || lastOf(b) - lastOf(a));
   const seen = others.filter(u => liveStories(u).every(storySeen)).sort((a, b) => known(b) - known(a) || lastOf(b) - lastOf(a));
@@ -3699,7 +3976,7 @@ $('#sv-cm').onclick = () => {
 $('#sv-views').onclick = () => {
   const s = sv.items[sv.i]; if (!s) return; setSvPaused(true);
   const vs = Object.entries(s.views || {}).sort((a, b) => (b[1].viewedAt || 0) - (a[1].viewedAt || 0)), rxs = Object.values(rxAll(s)), likes = rxs.length, rxSum = Object.entries(rxs.reduce((o, e) => (o[e] = (o[e] || 0) + 1, o), {})).map(([e, n]) => e + ' ' + n).join('  ');
-  const ov = modal(`<h3>Viewed by ${vs.length}${likes ? ` · ${rxSum}` : ''}</h3>` + (vs.length ? vs.map(([u, v]) => `<div class="blk"><div class="av sm" style="background-image:url('${cssUrl(v.photoURL || DEFAULT_AVATAR)}')"></div><div class="nm"><b>${esc(v.name || 'User')}</b><small>${updAgo(v.viewedAt || Date.now())}</small></div></div>`).join('') : '<div class="empty" style="padding:20px">No views yet</div>'));
+  const ov = modal(`<h3>Viewed by ${vs.length}${likes ? ` · ${rxSum}` : ''}</h3>` + (vs.length ? vs.map(([u, v]) => `<div class="blk"><div class="av sm" style="background-image:url('${cssUrl(uAvatar(u))}')"></div><div class="nm"><b>${esc(v.name || 'User')}</b><small>${updAgo(v.viewedAt || Date.now())}</small></div></div>`).join('') : '<div class="empty" style="padding:20px">No views yet</div>'));
   const mo = new MutationObserver(() => { if (!document.body.contains(ov)) { mo.disconnect(); setSvPaused(false); } }); mo.observe($('#modal-root'), { childList: true });
 };
 function deleteStatus(){
@@ -4454,17 +4731,21 @@ async function acSearch(raw){
 
 /* profile bottom sheet */
 async function showProfile(uid){
-  await loadUser(uid);
+  if (!uid) return;
+  await Promise.all([loadUser(uid), fetchUserPrivacyOnce(uid)]);
+  watchUserPrivacy(uid);
+  if (!$('#modal-root')) return;
   const u = users[uid] || {};
-  const online = u.status === 'online';
-  const st = online ? 'online' : (u.lastSeen ? 'last seen ' + fmtListTime(u.lastSeen) : '');
+  const showPr = canSeePresence(uid), online = showPr && u.status === 'online';
+  const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtListTime(u.lastSeen) : ''));
+  const showPhoto = canSeeAvatar(uid), showBio = canSeeAbout(uid) && !!u.bio;
   const ov = modal(`<div style="text-align:center">
-    <div class="av" id="pf-av" title="View photo" style="width:104px;height:104px;margin:4px auto 12px;cursor:pointer;background-image:url('${cssUrl(uAvatar(uid))}')"></div>
+    <div class="av" id="pf-av" ${showPhoto ? 'title="View photo"' : ''} style="width:104px;height:104px;margin:4px auto 12px;cursor:${showPhoto ? 'pointer' : 'default'};background-image:url('${cssUrl(uAvatar(uid))}')" data-uid="${esc(uid)}"></div>
     <h3 style="margin:0">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</h3>
     ${nicks[uid] ? `<div style="color:var(--muted);margin-top:2px;font-size:13px">Their name: ${esc(realName(uid))}</div>` : ''}
     ${u.username ? `<div style="color:var(--muted);margin-top:2px">@${esc(u.username)}</div>` : ''}
-    ${st ? `<div style="font-size:13px;margin-top:4px;color:${online ? '#34C759' : 'var(--muted)'}">${esc(st)}</div>` : ''}
-    ${u.bio ? `<p style="margin:14px 0 0;line-height:1.4;white-space:pre-wrap">${esc(u.bio)}</p>` : ''}
+    ${st ? `<div id="pf-status" style="font-size:13px;margin-top:4px;color:var(--text);font-weight:${online ? '600' : '400'}">${esc(st)}</div>` : `<div id="pf-status" style="font-size:13px;margin-top:4px"></div>`}
+    ${showBio ? `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4;white-space:pre-wrap">${esc(u.bio)}</p>` : `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4"></p>`}
   </div>
   <button class="btn" id="pf-msg" style="margin-top:18px">Message</button>
   ${uid === me.uid || uid === AI_UID ? '' : '<button class="btn ghost" id="pf-nick" style="margin-top:8px">Edit name</button>'}
@@ -4472,7 +4753,7 @@ async function showProfile(uid){
   ov.querySelector('#pf-msg').onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); };
   const pfn = ov.querySelector('#pf-nick'); if (pfn) pfn.onclick = () => { closeModal(); editNickname(uid); };
   ov.querySelector('#pf-close').onclick = closeModal;
-  ov.querySelector('#pf-av').onclick = () => openAvatarViewer(uid);
+  ov.querySelector('#pf-av').onclick = () => { if (canSeeAvatar(uid)) { closeModal(); openAvatarViewer(uid); } else toast('This profile photo isn’t shared with you'); };
 }
 
 /* new chat */

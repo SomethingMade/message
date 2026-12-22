@@ -1458,12 +1458,16 @@ async function openGroupFromChats(id){
 let lpT = null, lpX = 0, lpY = 0, lpFired = false;
 $('#chatlist').addEventListener('click', e => {
   if (lpFired) { lpFired = false; return; }   // the long-press already opened the sheet
-  const ci = e.target.closest('.ci'); if (!ci) return;
+  // Resolve the row from the event path so activation remains reliable if a
+  // nested avatar, SVG, or browser-generated target sits between the click and row.
+  const target = e.target instanceof Element ? e.target : e.composedPath().find(node => node instanceof Element);
+  const ci = target?.closest('#chatlist .ci'); if (!ci) return;
   if (ci.dataset.gact) { if (ci.dataset.gact === 'new') return grCreate(); grTab = 'discover'; grFromChats = false; return openGroups(); }
   if (ci.dataset.gid) return openGroupFromChats(ci.dataset.gid);
-  if (e.target.closest('.av.hasst')) return openStoryFor(ci.dataset.uid);   // avatar with a status ring → watch it
+  if (!ci.dataset.uid) return;
+  if (target?.closest('.av.hasst')) return openStoryFor(ci.dataset.uid);   // avatar with a status ring → watch it
   openThread(ci.dataset.uid);
-});
+}, { capture: true });
 $('#filter').addEventListener('input', () => { archiveView = false; chatFilter = 'all'; renderChatList(); });
 $('#filter').addEventListener('search', () => { archiveView = false; if (!$('#filter').value.trim()) chatFilter = 'all'; renderChatList(); });
 $('#search-clear').onclick = () => { $('#filter').value = ''; archiveView = false; chatFilter = 'all'; renderChatList(); $('#filter').focus(); };

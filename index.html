@@ -3964,6 +3964,19 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 :root[data-theme="dark"] #groups.chat #gr-body { background-color:var(--wa-bg,#000000)!important; background-image:var(--wa-pattern,var(--wa-doodle))!important; }
 </style>
 
+<style id="tab-scrollbar-visibility">
+/* Keep tab strips scrollable where needed, but remove the visible scrollbar chrome. */
+.tabs, .seg-track, #pills, #pg-tabs, #gr-tabs, #mtabs, #msub, .emotabs, [role="tablist"] {
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.tabs::-webkit-scrollbar, .seg-track::-webkit-scrollbar, #pills::-webkit-scrollbar,
+#pg-tabs::-webkit-scrollbar, #gr-tabs::-webkit-scrollbar, #mtabs::-webkit-scrollbar,
+#msub::-webkit-scrollbar, .emotabs::-webkit-scrollbar, [role="tablist"]::-webkit-scrollbar {
+  display:none;
+}
+</style>
+
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>

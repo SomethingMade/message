@@ -3942,6 +3942,13 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 :root[data-theme="dark"] #auth .legal, :root[data-theme="dark"] #auth .auth-mode-switch { color:#77777e!important; }
 @media (prefers-reduced-motion:reduce) { #auth .auth-people { filter:none!important; } #auth .auth-fields .btn { transition:none!important; } }
 </style>
+<style id="settings-horizontal-overflow-fix">
+/* Keep settings sections and the sticky header inside the mobile viewport. */
+#settings { overflow-x:hidden!important; }
+#settings .settings-top { box-sizing:border-box!important; width:100%; max-width:100%; min-width:0; }
+#settings .settings-gap { margin-left:0!important; margin-right:0!important; }
+#settings .srow { min-width:0; }
+</style>
 
 </head>
 <body>

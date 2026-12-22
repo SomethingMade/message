@@ -2788,9 +2788,11 @@ function musicIslandHide(audio, ended=false){
   if (ended) { if (musicIslandDismissedAudio === audio) musicIslandDismissedAudio = null; musicIslandAudio = null; }
 }
 $('#mi-close').addEventListener('click', () => {
-  if (!musicIslandAudio) return;
-  musicIslandDismissedAudio = musicIslandAudio;
-  $('#music-island').classList.add('hidden');
+  const a = musicIslandAudio; if (!a) return;
+  if (a === vnAudio) { vnStop(); vnPaint(); return; }
+  if (a === muAudio) { muStop(); muPaint(); return; }
+  if (a === svAudio) { svStopMusic(); return; }
+  a.pause(); musicIslandHide(a, true);
 });
 $('#mi-toggle').addEventListener('click', () => {
   const a = musicIslandAudio;

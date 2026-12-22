@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Haba Messenger</title>
 <script>try{var t=localStorage.getItem('hm-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='45' fill='%23000'/%3E%3Cpath d='M54 55a13 13 0 0 1 26 0V200H54Z' fill='%23FFF'/%3E%3Cpath d='M67 114C67 88 88 78 108 78C132 78 142 94 142 116L142 200' fill='none' stroke='%23FFF' stroke-width='26' stroke-linejoin='round'/%3E%3Ccircle cx='148' cy='46' r='13' fill='%23FFB020'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%201024%201024%22%3E%3Crect%20width=%221024%22%20height=%221024%22%20rx=%22224%22%20fill=%22%23000%22/%3E%3Cg%20transform=%22translate(212%20212)%20scale(1.63934)%20translate(-585%20-393)%22%20fill=%22%23fff%22%20fill-rule=%22evenodd%22%3E%3Cpath%20d=%22M588%20393%20L585%20396%20L586%20518%20L749%20572%20L752%20577%20L585%20634%20L585%20755%20L588%20758%20L710%20757%20L765%20592%20L769%20591%20L826%20758%20L947%20758%20L950%20755%20L949%20633%20L784%20578%20L783%20574%20L950%20517%20L949%20395%20L826%20393%20L771%20557%20L766%20560%20L710%20394%20Z%20M832%20638%20L943%20640%20L941%20751%20L830%20749%20Z%20M594%20638%20L705%20640%20L703%20751%20L592%20749%20Z%20M832%20400%20L943%20402%20L941%20513%20L830%20511%20Z%20M594%20400%20L705%20402%20L703%20513%20L592%20511%20Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
 :root{
   --bg:#fff; --surface:#fff; --alt:#F7F8FA; --input:#F0F2F5; --border:#EDEDED;
@@ -2233,9 +2234,6 @@ input[type="checkbox"],input[type="radio"]{accent-color:#ffffff}
 #auth .or,#auth .or span{color:#9aa0a6!important}
 #auth .or::before,#auth .or::after{background-color:#262626!important}
 #auth .wa-mobile-brand,#auth .wa-mobile-brand span{color:#ffffff!important}
-#auth .wa-logo-mark{background:#ffffff!important;box-shadow:none!important}
-#auth .wa-logo-mark svg path[d^="M96 35"]{fill:#000000!important}
-#auth .wa-logo-mark svg path[d^="M74 74"]{fill:#ffffff!important}
 #auth .wa-preview-cta,#auth .wa-preview-cta:hover{
   background-color:#141414!important;background:#141414!important;border-color:#2e2e2e!important;color:#ffffff!important
 }
@@ -2251,9 +2249,6 @@ input[type="checkbox"],input[type="radio"]{accent-color:#ffffff}
 .chhero{background:#141414!important;border:1px solid #262626!important;color:#ffffff!important}
 .chhero h3{color:#ffffff!important}
 .chhero p{color:#b0b5ba!important}
-#auth .wa-logo-mark,#auth .mobile-brand-mark{background:transparent!important;box-shadow:none!important;border-radius:50%}
-#auth .wa-logo-mark svg path[d^="M96 35"]{fill:#ffffff!important}
-#auth .wa-logo-mark svg path[d^="M74 74"]{fill:#000000!important}
 
 /* Subtab filter consistency: active state on + when using extra filters (Online), unread group dot */
 #side #pill-add.on,#side #pill-add:hover.on{background-color:#ffffff!important;border-color:#ffffff!important}
@@ -3035,8 +3030,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #auth .wa-points li svg, #auth .wa-auth-foot svg { stroke: #5cf0a8!important; }
 #auth .wa-auth-foot, #auth .wa-auth-foot span { color: rgba(255,255,255,.72)!important; }
 #auth .wa-logo-mark { background: transparent!important; box-shadow: none!important; }
-#auth .wa-logo-mark svg path[d^="M96 35"] { fill: #00d66b!important; }
-#auth .wa-logo-mark svg path[d^="M74 74"] { fill: #ffffff!important; }
 #auth .wa-mobile-brand, #auth .wa-mobile-brand span { color: #1f4739!important; }
 :root[data-theme="dark"] #auth .wa-mobile-brand, :root[data-theme="dark"] #auth .wa-mobile-brand span { color: #ffffff!important; }
 #auth .headline h1 { color: #162b22!important; }
@@ -3370,8 +3363,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   background-color: #000000!important; background-image: var(--hero-grad)!important;
 }
 #side .side-hero { background-color: #000000!important; }
-.hero-logo svg path[fill="#1ee67b"] { fill: #ffffff!important; }
-.hero-logo svg path[fill="#fff"] { fill: #000000!important; }
 .hs-av { background-color: #1c1c1e; }
 .hs-item.hs-story .hs-av, #hero-strip .hs-item.hs-story .hs-av { border: 2.5px solid #ffffff!important; }
 
@@ -3648,8 +3639,17 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #auth .wa-auth-brand, :root[data-theme="dark"] #auth .wa-auth-brand {
   background-color: #000000!important; background-image: none!important; color: #ffffff!important;
 }
-#auth .wa-logo-mark svg path[d^="M96 35"] { fill: #ffffff!important; }
-#auth .wa-logo-mark svg path[d^="M74 74"] { fill: #000000!important; }
+/* Original Haba Messenger logo (H-Bubble) — white on black, black on light, white on dark */
+.hero-logo, .hero-logo svg { width: 30px!important; height: 30px!important; }
+.hero-logo { color: #ffffff!important; }
+.hero-logo svg, #auth .wa-logo-mark svg { filter: none!important; }
+#auth .wa-logo-mark, #auth .mobile-brand-mark { background: transparent!important; box-shadow: none!important; border-radius: 0!important; }
+#auth .wa-brand-top .wa-logo-mark { width: 42px!important; height: 42px!important; color: #ffffff!important; }
+#auth .wa-brand-top .wa-logo-mark svg { width: 42px!important; height: 42px!important; }
+#auth .wa-mobile-brand .wa-logo-mark { width: 38px!important; height: 38px!important; color: #000000!important; }
+#auth .wa-mobile-brand .wa-logo-mark svg { width: 38px!important; height: 38px!important; }
+:root[data-theme="dark"] #auth .wa-mobile-brand, :root[data-theme="dark"] #auth .wa-mobile-brand span { color: #ffffff!important; }
+:root[data-theme="dark"] #auth .wa-mobile-brand .wa-logo-mark { color: #ffffff!important; }
 #auth .wa-points li svg, #auth .wa-auth-foot svg { stroke: rgba(255,255,255,.85)!important; }
 #auth .wa-mobile-brand, #auth .wa-mobile-brand span { color: #171717!important; }
 #auth .headline h1, #auth .mfa-t { color: #171717!important; }
@@ -3684,7 +3684,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 <div id="auth">
   <div class="wa-auth-shell">
     <div class="wa-auth-brand">
-      <div class="wa-brand-top"><span class="wa-logo-mark"><svg viewBox="28 25 138 155" aria-hidden="true"><path d="M96 35c-33.7 0-61 25.3-61 56.5 0 17.3 8.4 32.8 21.6 42.8L52 158l25.4-7.2c6 1.5 12.2 2.2 18.6 2.2 33.7 0 61-25.3 61-56.5S129.7 35 96 35Z" fill="#fff"/><path d="M74 74c2.4-4.5 5.5-4.7 8-2.2l6.4 11.4c1.3 2.4.5 4.8-2.2 7.1-2 1.7 3.4 11.4 11.8 16.2 3.3 2 5.5-2.5 7.5-3.9 2.5-1.7 11.8 3.1 13.4 5.7 1.4 2.3-1 8.9-6.3 10.2-9.6 2.4-27.2-8.1-36.6-23.4-5.4-8.8-5.1-16.3-2-21.1Z" fill="#008069"/></svg></span><span>Haba Messenger</span></div>
+      <div class="wa-brand-top"><span class="wa-logo-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
       <div class="wa-auth-copy">
         <h1>Simple, private messaging.</h1>
         <p>Stay close to the people and conversations that matter — wherever you are.</p>
@@ -3697,7 +3697,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
       <div class="wa-auth-foot"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Private by design. Secured by Haba.</span></div>
     </div>
     <div class="wa-auth-panel">
-      <div class="wa-mobile-brand"><span class="wa-logo-mark mobile-brand-mark"><svg viewBox="28 25 138 155" aria-hidden="true"><path d="M96 35c-33.7 0-61 25.3-61 56.5 0 17.3 8.4 32.8 21.6 42.8L52 158l25.4-7.2c6 1.5 12.2 2.2 18.6 2.2 33.7 0 61-25.3 61-56.5S129.7 35 96 35Z" fill="#008069"/><path d="M74 74c2.4-4.5 5.5-4.7 8-2.2l6.4 11.4c1.3 2.4.5 4.8-2.2 7.1-2 1.7 3.4 11.4 11.8 16.2 3.3 2 5.5-2.5 7.5-3.9 2.5-1.7 11.8 3.1 13.4 5.7 1.4 2.3-1 8.9-6.3 10.2-9.6 2.4-27.2-8.1-36.6-23.4-5.4-8.8-5.1-16.3-2-21.1Z" fill="#fff"/></svg></span><span>Haba Messenger</span></div>
+      <div class="wa-mobile-brand"><span class="wa-logo-mark mobile-brand-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
       <div class="headline">
         <h1>Welcome back</h1>
         <p>Log in with your phone number or email to continue</p>
@@ -3757,7 +3757,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   <aside id="side">
     <div class="side-hero" id="side-hero">
       <div class="hero-bar">
-        <div class="hero-brand"><span class="hero-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#1ee67b" d="M24 3.5C12.1 3.5 2.5 13.1 2.5 25c0 3.8 1 7.3 2.7 10.3L2.5 45.5l10.6-2.7c3 1.7 6.6 2.6 10.9 2.6 11.9 0 21.5-9.6 21.5-21.4S35.9 3.5 24 3.5Z"/><path fill="#fff" d="M33.4 29.1c-.5-.2-2.8-1.4-3.3-1.5-.4-.2-.8-.2-1.1.2-.3.5-1.2 1.5-1.5 1.8-.3.3-.5.3-1 .1-.5-.2-2.2-.8-4.1-2.5-1.5-1.4-2.5-3-2.8-3.5-.3-.5 0-.8.2-1.1l.7-.8c.2-.3.3-.5.5-.8.1-.3.1-.5 0-.8-.1-.2-.8-2.3-1.1-3.1-.3-.8-.6-.7-.9-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.6 1.5-1.6 3.7s1.6 4.3 1.9 4.6c.2.3 3.1 4.7 7.5 6.6 1 .4 1.9.7 2.5.9 1 .3 2 .3 2.7.2.8-.1 2.8-1.1 3.2-2.2.4-1.1.4-2 .3-2.2-.1-.2-.4-.3-.9-.5Z"/></svg></span><span class="wa-wordmark">Haba</span></div>
+        <div class="hero-brand"><span class="hero-logo"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span class="wa-wordmark">Haba</span></div>
         <div class="hero-actions">
           <button type="button" class="icon hero-ic" id="btn-hero-search" title="Search chats" aria-label="Search chats" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
           <button type="button" class="icon hero-ic" id="btn-settings" title="Menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19.2" r="2"/></svg></button>

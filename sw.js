@@ -1,9 +1,9 @@
 /* Haba Messenger service worker — caches the app shell, fonts and Firebase modules so the app opens offline.
    User data lives in the app's IndexedDB cache, not here. API calls (database, auth, storage) are never touched.
    Code (app.js / preview.js / CSS) is network-first so phones never keep running an old app.js after a deploy. */
-const V = 'hm-shell-v9';
+const V = 'hm-shell-v11';
 const HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-const SHELL = ['./', './index.html', './app.js', './preview.js', './preview-emoji.js', './icon.svg', './manifest.json'];
+const SHELL = ['./', './index.html', './app.js', './preview.js', './preview-emoji.js', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

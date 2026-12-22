@@ -2320,7 +2320,13 @@ async function sendText(){
     clearTimeout(typingT); typingOn = false; tSndStop(); set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false).catch(() => {});
     if (!netOK()) { await obAdd({ id: newKey(threadIdFor(me.uid, peer)), peer, tid: threadIdFor(me.uid, peer), kind: 'text', payload, preview: enc }); return; }
     await pushMessage(peer, payload, enc);
-  } catch (e) { if (!lockedGuard(e, () => { if (activeUid === peer && input.value.trim()) sendText(); })) { toast('Message failed to send'); console.error(e); } }
+  } catch (e) {
+    if (!lockedGuard(e, () => { if (activeUid === peer && input.value.trim()) sendText(); })) {
+      const reason = String((e && (e.code || e.message)) || '');
+      toast(/PERMISSION_DENIED|permission-denied|permission denied/i.test(reason) ? 'Firebase rules blocked sending. Deploy the latest database rules and try again.' : 'Message failed to send');
+      console.error(e);
+    }
+  }
 }
 
 /* photos */

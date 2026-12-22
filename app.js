@@ -1190,11 +1190,28 @@ function startChatList(){
   const cb = onValue(r, snap => {
     const v = snap.val() || {};
     HDB.set('c|' + me.uid, v);
-    const old = {}; Object.entries(chats).forEach(([k, c]) => old[k] = c.timestamp || 0);
+    const old = {}; Object.entries(chats).forEach(([k, c]) => old[k] = { timestamp: Number(c.timestamp) || 0, lastMessageId: c.lastMessageId || '' });
+    const chatRepairs = {};
+    Object.entries(v).forEach(([uid, meta]) => {
+      if (!meta || typeof meta !== 'object' || meta.senderUid !== uid) return;
+      const previous = old[uid], timestamp = Number(meta.timestamp) || 0;
+      const changed = previous
+        ? timestamp > previous.timestamp || (!!meta.lastMessageId && !!previous.lastMessageId && meta.lastMessageId !== previous.lastMessageId)
+        : Number(meta.unreadCount) > 0;
+      if (!changed) return;
+      // Incoming messages restore a deleted/hidden chat, and repair unread metadata
+      // from older clients. Only the recipient (this account) writes these fields.
+      if (meta.hidden) { meta.hidden = null; chatRepairs[`${RT_UC}/${me.uid}/${uid}/hidden`] = null; }
+      if (uid !== activeUid && !(Number(meta.unreadCount) > 0)) {
+        meta.unreadCount = 1;
+        chatRepairs[`${RT_UC}/${me.uid}/${uid}/unreadCount`] = 1;
+      }
+    });
+    if (Object.keys(chatRepairs).length) update(ref(db), chatRepairs).catch(err => console.warn('Incoming chat metadata repair failed', err));
     Object.keys(chats).forEach(k => delete chats[k]);
     Object.entries(v).forEach(([uid, meta]) => { if (meta && typeof meta === 'object') chats[uid] = meta; });
     const uids = Object.keys(chats);
-    if (chatsLoaded) uids.forEach(uid => { const c = chats[uid]; if (!c.hidden && c.senderUid !== me.uid && (c.timestamp || 0) > (old[uid] || 0) && c.text !== AI_SEED && uid !== activeUid) notifyMsg(uid, c); });
+    if (chatsLoaded) uids.forEach(uid => { const c = chats[uid]; if (!c.hidden && c.senderUid !== me.uid && (c.timestamp || 0) > (old[uid]?.timestamp || 0) && c.text !== AI_SEED && uid !== activeUid) notifyMsg(uid, c); });
     chatsLoaded = true; setTimeout(warmTopThreads, 2500);
     uids.forEach(uid => {   // live "typing…" per conversation
       if (typingWatch[uid]) return;

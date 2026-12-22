@@ -709,6 +709,7 @@
             ".validate": "newData.isNumber()"
           },
           "hidden": {
+            ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isBoolean()"
           },
           "clearedAt": {

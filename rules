@@ -8,9 +8,9 @@
       }
     },
     "$node": {
-  ".read": "$node.beginsWith('lmis_') && auth != null",
-  ".write": "$node.beginsWith('lmis_') && auth != null"
-},
+      ".read": "$node.beginsWith('lmis_') && auth != null",
+      ".write": "$node.beginsWith('lmis_') && auth != null"
+    },
     "subscriptions": {
       "$creator": {
         ".read": "auth != null && auth.uid === $creator",
@@ -229,6 +229,62 @@
         "$muid": {
           ".write": "auth != null && auth.uid === $muid && ((!newData.exists()) || (!data.exists() && newData.val() === 'member' && root.child('groups').child($gid).child('isPublic').val() === true))",
           ".validate": "newData.val() === 'member' || newData.val() === 'admin'"
+        }
+      }
+    },
+    "haba_groups": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$gid": {
+        ".write": "auth != null && (data.exists() ? data.child('ownerUid').val() === auth.uid : newData.child('ownerUid').val() === auth.uid)",
+        "ownerUid": {
+          ".validate": "!data.exists() || newData.val() === data.val()"
+        },
+        "memberCount": {
+          ".write": "auth != null && root.child('haba_groups').child($gid).child('ownerUid').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= (data.exists() ? data.val() : 0) + 100"
+        },
+        "lastText": {
+          ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "lastBy": {
+          ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
+          ".validate": "newData.val() === '' || newData.val() === auth.uid"
+        },
+        "lastAt": {
+          ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
+          ".validate": "newData.val() === now"
+        }
+      }
+    },
+    "haba_group_members": {
+      "$gid": {
+        ".read": "auth != null && (root.child('haba_group_members').child($gid).child(auth.uid).exists() || root.child('haba_groups').child($gid).child('ownerUid').val() === auth.uid)",
+        ".write": "auth != null && (root.child('haba_groups').child($gid).child('ownerUid').val() === auth.uid || newData.parent().parent().child('haba_groups').child($gid).child('ownerUid').val() === auth.uid)",
+        "$muid": {
+          ".write": "auth != null && auth.uid === $muid && ((!newData.exists()) || (!data.exists() && newData.val() === 'member' && root.child('haba_groups').child($gid).child('isPublic').val() === true))",
+          ".validate": "newData.val() === 'member' || newData.val() === 'admin'"
+        }
+      }
+    },
+    "haba_group_messages": {
+      "$gid": {
+        ".read": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
+        ".write": "auth != null && root.child('haba_groups').child($gid).child('ownerUid').val() === auth.uid",
+        "$mid": {
+          ".write": "auth != null && !data.exists() && root.child('haba_group_members').child($gid).child(auth.uid).exists() && newData.child('authorUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['text', 'authorUid', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 2000"
+        }
+      }
+    },
+    "haba_user_groups": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$gid": {
+          ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || newData.parent().parent().parent().child('haba_group_members').child($gid).child(auth.uid).exists())) || root.child('haba_groups').child($gid).child('ownerUid').val() === auth.uid || newData.parent().parent().parent().child('haba_groups').child($gid).child('ownerUid').val() === auth.uid)"
         }
       }
     },
@@ -600,6 +656,66 @@
           ".indexOn": [
             "createdAt"
           ]
+        }
+      }
+    },
+    "haba_dm_threads": {
+      "$threadId": {
+        ".read": "auth != null && ($threadId.beginsWith(auth.uid + '_') || $threadId.endsWith('_' + auth.uid))",
+        ".write": "auth != null && ($threadId.beginsWith(auth.uid + '_') || $threadId.endsWith('_' + auth.uid))",
+        "messages": {
+          ".indexOn": [
+            "createdAt"
+          ]
+        }
+      }
+    },
+    "haba_user_chats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$other": {
+          ".write": "auth != null && auth.uid === $uid",
+          "text": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isString()"
+          },
+          "timestamp": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isNumber()"
+          },
+          "senderUid": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isString()"
+          },
+          "unreadCount": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isNumber()"
+          },
+          "hidden": {
+            ".validate": "newData.isBoolean()"
+          },
+          "clearedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "pinned": {
+            ".validate": "newData.isNumber()"
+          },
+          "expiresAt": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isNumber()"
+          },
+          "keepText": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isString()"
+          },
+          "keepTs": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isNumber()"
+          },
+          "keepSender": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isString()"
+          }
         }
       }
     },

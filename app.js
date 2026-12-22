@@ -616,6 +616,7 @@ $('#btn-back-phone').onclick = () => { $('#phone-step2').classList.add('hidden')
 
 /* =============== SESSION =============== */
 onAuthStateChanged(auth, async user => {
+  $('#auth-loading').classList.add('hidden');
   if (!user) { teardown(); me = null; skinOK = false; refreshSkin(); $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
   me = user;
   if (pendingSignupProfile) {

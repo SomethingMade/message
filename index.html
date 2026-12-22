@@ -3622,7 +3622,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 (function () {
   var q = new URLSearchParams(location.search);
   if (q.get('preview') === '1' || q.get('demo') === '1') return;
-  import('./app.js?v=8').then(function () {
+  import('./app.js?v=9').then(function () {
     document.documentElement.classList.add('app-ready');
     var pe=document.getElementById('auth-err'); if(pe && pe.textContent==='Connecting to secure sign-in…') pe.textContent='';
     var pending=window.__waPendingAuth; window.__waPendingAuth=null; if(pending && document.getElementById(pending)) document.getElementById(pending).click();

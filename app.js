@@ -4,7 +4,8 @@ import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByC
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { getStorage, ref as sRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
-/* Same Firebase project as the main Haba app, so accounts, chats and contacts are shared. */
+/* Same Firebase project as the main Haba app: accounts, profiles and contacts are shared,
+   while this app uses its own separate chat nodes and its own separate E2EE keys. */
 const app = initializeApp({
   apiKey: "AIzaSyBQSPwpVbGrdCuOoyitAeWQHIeipj2MgIY",
   authDomain: "newstart-64c43.firebaseapp.com",
@@ -43,6 +44,28 @@ const linkify = h => String(h).replace(/(?:https?:\/\/|www\.)[^\s<]+|[a-z0-9][a-
   return `<a href="${href}" target="_blank" rel="noopener noreferrer">${u}</a>${tail}`;
 });
 const threadIdFor = (a, b) => [a, b].sort().join('_');
+
+/* =============== SEPARATE CHAT NODES & E2EE KEYS FOR THIS APP ===============
+   Direct chats, group chats and encryption keys live under their own dedicated nodes so they
+   never mix with user_chats / dm_threads (other pages) or users/<uid>/e2ee (main Haba app):
+     haba_user_chats/<uid>/<peerUid>   chat list entries, previews, unread counts, pins/hidden
+     haba_dm_threads/<tid>/...         1:1 messages, typing, readReceipts, disappearing settings
+     haba_groups/<id>                  group profiles & last-message summary
+     haba_group_messages/<id>/<key>    group messages
+     haba_group_members/<id>/<uid>     group membership roles
+     haba_user_groups/<uid>/<id>       groups a user belongs to
+     users/<uid>/habaE2ee/publicKey    this app's ECDH public key for <uid>
+     users/<uid>/habaE2ee/keyBackup    PIN-protected backup of this app's private key
+   Local private keys: IndexedDB "haba-chats-e2ee" (store "keys", entry "keypair-<uid>").
+   Offline chat/key cache: IndexedDB "haba-chats-cache". */
+const RT_UC = 'haba_user_chats';
+const RT_DM = 'haba_dm_threads';
+const RT_G = 'haba_groups';
+const RT_GM = 'haba_group_messages';
+const RT_GMEM = 'haba_group_members';
+const RT_UG = 'haba_user_groups';
+const pubKeyPath = uid => `users/${uid}/habaE2ee/publicKey`;
+const bakPath = uid => `users/${uid}/habaE2ee/keyBackup`;
 let toastT;
 function toast(msg, action){
   const t = $('#toast'), a = $('#toast-a');
@@ -106,11 +129,14 @@ function wallpaperSheet(){
 applyTheme();
 
 /* =====================================================================
-   END-TO-END ENCRYPTION — wire-compatible with the main Haba app.
+   END-TO-END ENCRYPTION — this app's own separate keys.
    ECDH P-256 -> AES-256-GCM, payload "⟦e2e1⟧<iv>:<cipher>[:<meta>]".
-   The private key lives only in this browser (IndexedDB). It is restored
-   from the user's own PIN backup. This app NEVER overwrites the public key
-   already published for an account, so it can't break the main app.
+   Keys are completely separate from users/<uid>/e2ee (the main Haba app's keys):
+     public keys  -> users/<uid>/habaE2ee/publicKey
+     PIN backups  -> users/<uid>/habaE2ee/keyBackup
+     local keys   -> IndexedDB "haba-chats-e2ee" (never reuses "haba-messenger-e2ee").
+   Each user gets a brand-new key pair generated for this app on first open here,
+   and can protect it with its own backup PIN (never touches the main app's key).
    ===================================================================== */
 const E2E_PREFIX = '\u27e6e2e1\u27e7';
 const UNREADABLE = '🔒 Unable to decrypt message';
@@ -119,7 +145,7 @@ let keyState = 'none';         // ready | locked | nobackup
 let backupState = 'unknown', freshKey = false;   // does a PIN backup exist for this account? (yes | no | unknown); freshKey = key was just created on this device
 const peerPub = {}, peerJwk = {}, shared = {};
 
-const idb = () => new Promise((res, rej) => { const r = indexedDB.open('haba-messenger-e2ee', 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('haba-chats-e2ee', 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const idbGet = k => idb().then(d => new Promise((res, rej) => { const q = d.transaction('keys').objectStore('keys').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }));
 const idbSet = (k, v) => idb().then(d => new Promise((res, rej) => { const t = d.transaction('keys', 'readwrite'); t.objectStore('keys').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }));
 const b2b64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s); };
@@ -133,7 +159,7 @@ async function initKeys(){
   const stored = await idbGet('keypair-' + uid).catch(() => null);
   let pubSnap;
   try {
-    const pubP = get(ref(db, `users/${uid}/e2ee/publicKey`));
+    const pubP = get(ref(db, pubKeyPath(uid)));
     pubSnap = (stored && stored.privateKey) ? await Promise.race([pubP, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))]) : await pubP;
   } catch (e) {
     if (stored && stored.privateKey && stored.publicKey) { kp = stored; keyState = 'ready'; return; }   // offline: use the key already on this device
@@ -148,10 +174,10 @@ async function initKeys(){
   if (!published) {   // brand-new account that has never used encryption: safe to create + publish
     const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
     await idbSet('keypair-' + uid, pair);
-    await set(ref(db, `users/${uid}/e2ee/publicKey`), await crypto.subtle.exportKey('jwk', pair.publicKey));
+    await set(ref(db, pubKeyPath(uid)), await crypto.subtle.exportKey('jwk', pair.publicKey));
     kp = pair; keyState = 'ready'; backupState = 'no'; freshKey = true; return;
   }
-  const bk = await get(ref(db, `users/${uid}/e2ee/keyBackup`));
+  const bk = await get(ref(db, bakPath(uid)));
   keyState = bk.exists() ? 'locked' : 'nobackup'; backupState = bk.exists() ? 'yes' : 'no';
 }
 /* ----- backup PIN: the private key, encrypted with a PIN-derived key (PBKDF2 → AES-GCM). Same format restoreFromPin() reads. ----- */
@@ -165,25 +191,25 @@ async function makeBackup(pin, privateKey){
 }
 async function saveBackup(pin){            // key is on this device: (re)create the PIN backup for it
   if (!kp) throw new Error('LOCKED');
-  await set(ref(db, `users/${me.uid}/e2ee/keyBackup`), await makeBackup(pin, kp.privateKey));
+  await set(ref(db, bakPath(me.uid)), await makeBackup(pin, kp.privateKey));
   backupState = 'yes';
 }
 async function resetKeys(pin){             // no key anywhere we can reach: new key pair + new backup, published together in one atomic write
   const uid = me.uid, pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
   const backup = await makeBackup(pin, pair.privateKey), pub = await crypto.subtle.exportKey('jwk', pair.publicKey);
-  await update(ref(db), { [`users/${uid}/e2ee/publicKey`]: pub, [`users/${uid}/e2ee/keyBackup`]: backup });
+  await update(ref(db), { [pubKeyPath(uid)]: pub, [bakPath(uid)]: backup });
   await idbSet('keypair-' + uid, pair);
   kp = pair; keyState = 'ready'; backupState = 'yes';
   Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
 }
 function checkBackup(){
   if (keyState !== 'ready' || backupState !== 'unknown' || !me) return;
-  get(ref(db, `users/${me.uid}/e2ee/keyBackup`)).then(b => { backupState = b.exists() ? 'yes' : 'no'; renderBanner(); renderSettings(); }).catch(() => {});
+  get(ref(db, bakPath(me.uid))).then(b => { backupState = b.exists() ? 'yes' : 'no'; renderBanner(); renderSettings(); }).catch(() => {});
 }
 
 async function restoreFromPin(pin){
   const uid = me.uid;
-  const bsnap = await get(ref(db, `users/${uid}/e2ee/keyBackup`));
+  const bsnap = await get(ref(db, bakPath(uid)));
   if (!bsnap.exists()) return 'nobackup';
   const b = bsnap.val();
   try {
@@ -194,7 +220,7 @@ async function restoreFromPin(pin){
     const privateKey = await crypto.subtle.importKey('jwk', privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
     const pubJwk = { ...privJwk }; delete pubJwk.d; pubJwk.key_ops = [];
     const publicKey = await crypto.subtle.importKey('jwk', pubJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []);
-    const pubSnap = await get(ref(db, `users/${uid}/e2ee/publicKey`));
+    const pubSnap = await get(ref(db, pubKeyPath(uid)));
     if (pubSnap.exists() && jwkId(pubSnap.val()) !== jwkId(pubJwk)) return 'mismatch';
     kp = { privateKey, publicKey };
     await idbSet('keypair-' + uid, kp);
@@ -211,7 +237,7 @@ async function getPeerPub(peer, fresh){
   if (!navigator.onLine) val = await HDB.get('p|' + peer);          // offline: public key cached earlier
   if (!val) {
     try {
-      const s = await get(ref(db, `users/${peer}/e2ee/publicKey`));
+      const s = await get(ref(db, pubKeyPath(peer)));
       if (!s.exists()) { peerPub[peer] = null; peerJwk[peer] = null; return null; }
       val = s.val(); HDB.set('p|' + peer, val);
     } catch (e) { val = await HDB.get('p|' + peer); if (!val) throw e; }
@@ -304,7 +330,7 @@ async function encFile(peer, blob){
 /* ---------- state ---------- */
 let me = null;
 const users = {};          // uid -> profile
-const chats = {};          // uid -> user_chats meta
+const chats = {};          // uid -> haba_user_chats meta
 const previews = {};       // uid -> decrypted preview text
 const prevSrc = {}, prevBusy = {};   // uid -> raw text the cached preview came from / refresh in flight
 /* Disappearing messages: when the chat's latest message has expired, the list shows the last message from before the timer
@@ -493,10 +519,10 @@ onAuthStateChanged(auth, async user => {
   else if (keyState === 'ready' && freshKey) { freshKey = false; promptCreatePin(); }   // brand-new account: offer a backup PIN right away
 });
 
-/* First login: put Haba AI in the chat list (same as the Haba app). Check-then-set, so a deleted entry isn't forced back. */
+/* First login: put Haba AI in this app's chat list (haba_user_chats). Check-then-set, so a deleted entry isn't forced back. */
 async function seedAI(){
   try {
-    const r = ref(db, `user_chats/${me.uid}/${AI_UID}`);
+    const r = ref(db, `${RT_UC}/${me.uid}/${AI_UID}`);
     if (!(await get(r)).exists()) await update(r, { text: AI_SEED, timestamp: Date.now(), unreadCount: 0 });
   } catch (e) { console.warn('seed Haba AI', e); }
 }
@@ -535,7 +561,7 @@ const HDB = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
     if (!window.indexedDB) return rej(new Error('no idb'));
-    const r = indexedDB.open('haba-messenger-cache', 1);
+    const r = indexedDB.open('haba-chats-cache', 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('blobs'); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
@@ -607,7 +633,7 @@ new MutationObserver(ms => ms.forEach(x => { if (x.type === 'attributes') hydrat
 /* =============== CONNECTION BANNER · OFFLINE OUTBOX · MEDIA PREFETCH =============== */
 let rtOn = false, warmed = false;
 const netOK = () => navigator.onLine && rtOn;
-const newKey = tid => push(ref(db, `dm_threads/${tid}/messages`)).key;
+const newKey = tid => push(ref(db, `${RT_DM}/${tid}/messages`)).key;
 const nb = document.createElement('div'); nb.id = 'netbar'; document.body.appendChild(nb);
 let nbT = null, nbBad = false;
 function netUI(){
@@ -698,7 +724,7 @@ async function warmTopThreads(){
   for (const u of top) {
     if (u === activeUid || !me) continue;
     try {
-      const tid = threadIdFor(me.uid, u), raw = (await get(query(ref(db, `dm_threads/${tid}/messages`), limitToLast(20)))).val();
+      const tid = threadIdFor(me.uid, u), raw = (await get(query(ref(db, `${RT_DM}/${tid}/messages`), limitToLast(20)))).val();
       if (!raw) continue;
       if (!(await HDB.get('m|' + tid))) saveThread(tid, raw); else prefetchMedia(raw);   // never shrink an existing cache
     } catch {}
@@ -780,7 +806,7 @@ const uAvatar = uid => { if (uid === AI_UID) return AI_AVATAR; const u = users[u
 
 /* =============== CHAT LIST =============== */
 function startChatList(){
-  const r = ref(db, `user_chats/${me.uid}`);
+  const r = ref(db, `${RT_UC}/${me.uid}`);
   const cb = onValue(r, snap => {
     const v = snap.val() || {};
     HDB.set('c|' + me.uid, v);
@@ -792,20 +818,20 @@ function startChatList(){
     chatsLoaded = true; setTimeout(warmTopThreads, 2500);
     uids.forEach(uid => {   // live "typing…" per conversation
       if (typingWatch[uid]) return;
-      const tr = ref(db, `dm_threads/${threadIdFor(me.uid, uid)}/typing/${uid}`);
+      const tr = ref(db, `${RT_DM}/${threadIdFor(me.uid, uid)}/typing/${uid}`);
       const tcb = onValue(tr, s => { const v = !!s.val(); if (typingMap[uid] !== v) { typingMap[uid] = v; renderChatList(); } });
       typingWatch[uid] = () => off(tr, 'value', tcb);
     });
     uids.forEach(uid => {   /* disappearing-messages timer per chat, so the list can show the timer badge on the avatar */
       if (uid === AI_UID || disWatch[uid]) return;
-      const dr = ref(db, `dm_threads/${threadIdFor(me.uid, uid)}/settings/disappearingSeconds`);
+      const dr = ref(db, `${RT_DM}/${threadIdFor(me.uid, uid)}/settings/disappearingSeconds`);
       const dcb = onValue(dr, s => { const v = s.val() || 0; if (disMap[uid] !== v) { disMap[uid] = v; renderChatList(); } }, () => {});
       disWatch[uid] = () => off(dr, 'value', dcb);
     });
     Promise.all(uids.map(loadUser)).then(renderChatList);
     uids.forEach(uid => refreshPreview(uid));
     renderChatList();
-  }, err => { $('#chatlist').innerHTML = `<div class="empty">Couldn’t load chats.<br>${esc(err.message)}</div>`; });
+  }, err => { const msg = String((err && (err.message || err.code)) || ''), perm = /permission[_ ]denied/i.test(msg); $('#chatlist').innerHTML = `<div class="empty">Couldn’t load chats.<br>${esc(msg)}${perm ? `<br><small style="font-size:12px;line-height:1.5">In Firebase Realtime Database rules, allow signed-in users to read and write <b>${RT_UC}</b> and <b>${RT_DM}</b> (and ${RT_G}, ${RT_GM}, ${RT_GMEM}, ${RT_UG} for groups).</small>` : ''}</div>`; });
   chatsUnsub = () => off(r, 'value', cb);
 }
 function fmtListTime(ts){
@@ -1098,7 +1124,7 @@ async function chatSheet(uid){
     ${uid === AI_UID || uid === me.uid ? '' : `<button type="button" class="sh hasic" id="cs-nick">${ic('pen')}<span>Edit name</span></button>`}
     ${uid === AI_UID ? '' : `<button type="button" class="sh hasic${''}" id="cs-block">${ic('ban')}<span>${bl ? 'Unblock' : 'Block'}</span></button>`}
     <button type="button" class="sh hasic danger" id="cs-del">${ic('out')}<span>Delete chat</span></button>`);
-  const base = `user_chats/${me.uid}/${uid}`;
+  const base = `${RT_UC}/${me.uid}/${uid}`;
   ov.querySelector('#cs-fav').onclick = () => { closeModal(); const on = toggleFav(uid); toast(on ? 'Added to Favourites' : 'Removed from Favourites'); };
   ov.querySelector('#cs-pin').onclick = () => { closeModal(); update(ref(db, base), { pinned: c.pinned ? null : Date.now() }).catch(() => toast('Couldn’t update')); };
   ov.querySelector('#cs-archive').onclick = () => { closeModal(); toggleArchive(uid, !arch); };
@@ -1362,7 +1388,7 @@ function closeThread(silent){
   if (rec) stopRec(false);
   vnStop(); muStop(); tSndStop();
   threadUnsubs.forEach(f => f()); threadUnsubs = [];
-  if (threadId && me && !silent) set(ref(db, `dm_threads/${threadId}/typing/${me.uid}`), false).catch(() => {});
+  if (threadId && me && !silent) set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false).catch(() => {});
   activeUid = null; threadId = null; rawMsgs = {}; replyTo = null; $('#composer').classList.remove('ai');
   closeChatSearch();
   $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false');
@@ -1390,18 +1416,18 @@ async function openThread(uid){
   const watch = (path, fn) => { const r = ref(db, path); const cb = onValue(r, s => { if (live()) fn(s); }); threadUnsubs.push(() => off(r, 'value', cb)); };
   $('#composer').classList.toggle('ai', uid === AI_UID);
   if (uid !== AI_UID) watch(`users/${uid}`, s => { if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); paintHeader(); } });
-  watch(`dm_threads/${tid}/readReceipts/${uid}`, s => { otherLastRead = s.val() || 0; paintTicks(); });
-  watch(`dm_threads/${tid}/typing/${uid}`, s => { otherTyping = !!s.val(); paintTyping(); });
-  watch(`dm_threads/${tid}/settings/disappearingSeconds`, s => { disappearing = s.val() || 0; paintDisap(); });
+  watch(`${RT_DM}/${tid}/readReceipts/${uid}`, s => { otherLastRead = s.val() || 0; paintTicks(); });
+  watch(`${RT_DM}/${tid}/typing/${uid}`, s => { otherTyping = !!s.val(); paintTyping(); });
+  watch(`${RT_DM}/${tid}/settings/disappearingSeconds`, s => { disappearing = s.val() || 0; paintDisap(); });
   watch(`blocks/${me.uid}/${uid}`, s => { iBlocked = s.val() === true; paintBlocked(); });
   watch(`blocks/${uid}/${me.uid}`, s => { theyBlocked = s.val() === true; paintBlocked(); });
-  const mq = query(ref(db, `dm_threads/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
+  const mq = query(ref(db, `${RT_DM}/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
   const mcb = onValue(mq, s => { if (!live()) return; rawMsgs = s.val() || {}; saveThread(tid, rawMsgs); renderMessages(); });
   msgUnsub = () => off(mq, 'value', mcb);
   threadUnsubs.push(() => msgUnsub && msgUnsub());
-  update(ref(db, `user_chats/${me.uid}/${uid}`), chats[uid]?.hidden ? { unreadCount: 0, hidden: null } : { unreadCount: 0 }).catch(() => {});
+  update(ref(db, `${RT_UC}/${me.uid}/${uid}`), chats[uid]?.hidden ? { unreadCount: 0, hidden: null } : { unreadCount: 0 }).catch(() => {});
   markRead();
-  onDisconnect(ref(db, `dm_threads/${tid}/typing/${me.uid}`)).set(false);
+  onDisconnect(ref(db, `${RT_DM}/${tid}/typing/${me.uid}`)).set(false);
   renderChatList();
 }
 function loadOlder(){
@@ -1409,14 +1435,14 @@ function loadOlder(){
   msgLimit += PAGE;
   if (msgUnsub) msgUnsub();
   const seq = openSeq, uid = activeUid, tid = threadId;
-  const q = query(ref(db, `dm_threads/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
+  const q = query(ref(db, `${RT_DM}/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
   const cb = onValue(q, s => { if (seq !== openSeq || activeUid !== uid || threadId !== tid) return; rawMsgs = s.val() || {}; saveThread(tid, rawMsgs); renderMessages(true); });
   msgUnsub = () => off(q, 'value', cb);
 }
 function markRead(){
   if (activeUid === AI_UID) return;
   if (!threadId || localStorage.getItem('hm-receipts') === 'off') return;
-  set(ref(db, `dm_threads/${threadId}/readReceipts/${me.uid}`), Date.now()).catch(() => {});
+  set(ref(db, `${RT_DM}/${threadId}/readReceipts/${me.uid}`), Date.now()).catch(() => {});
 }
 function paintHeader(){
   const u = users[activeUid] || {};
@@ -1534,10 +1560,10 @@ async function renderMessages(keepScroll){
 
   // anything new from them while the chat is open counts as read
   const latestIn = msgs.filter(m => m.senderUid !== me.uid).pop();
-  if (latestIn && document.visibilityState === 'visible') { markRead(); update(ref(db, `user_chats/${me.uid}/${uid}`), { unreadCount: 0 }).catch(() => {}); }
+  if (latestIn && document.visibilityState === 'visible') { markRead(); update(ref(db, `${RT_UC}/${me.uid}/${uid}`), { unreadCount: 0 }).catch(() => {}); }
   if (!$('#chat-searchbar').classList.contains('hidden') && $('#chat-search-input').value.trim()) runChatSearch(0, true);
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeUid) { markRead(); update(ref(db, `user_chats/${me.uid}/${activeUid}`), { unreadCount: 0 }).catch(() => {}); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeUid) { markRead(); update(ref(db, `${RT_UC}/${me.uid}/${activeUid}`), { unreadCount: 0 }).catch(() => {}); } });
 
 /* message long-press → reactions + actions; tap media → full-screen viewer */
 let msgLpT = null, msgLpX = 0, msgLpY = 0, msgLpFired = false;
@@ -1586,7 +1612,7 @@ function msgPopup(b){
   root.innerHTML = '<div class="rx-ov"><div class="rx-bar"></div><div class="rx-menu"></div></div>';
   const ov = root.firstElementChild, bar = ov.querySelector('.rx-bar'), menu = ov.querySelector('.rx-menu');
   const close = () => { root.innerHTML = ''; };
-  const react = emo => { close(); set(ref(db, `dm_threads/${threadId}/messages/${key}/reactions/${me.uid}`), emo === mine ? null : emo).catch(() => toast('Couldn’t react')); };
+  const react = emo => { close(); set(ref(db, `${RT_DM}/${threadId}/messages/${key}/reactions/${me.uid}`), emo === mine ? null : emo).catch(() => toast('Couldn’t react')); };
   const items = [['Reply', () => startReply(key)]];
   if (b.querySelector('.t')) items.push(['Copy text', () => navigator.clipboard.writeText(b.querySelector('.t:last-of-type')?.textContent || '').then(() => toast('Copied'))]);
   { const tEls = b.querySelectorAll('.t'), trText = tEls.length && !m.viewOnce ? tEls[tEls.length - 1].textContent.trim() : '';
@@ -1674,19 +1700,19 @@ function startReply(key){
 $('#reply-x').onclick = () => { replyTo = null; $('#replybar').classList.add('hidden'); };
 const DEL_PREVIEW = '🚫 This message was deleted';
 async function deleteMsg(key){
-  const base = `dm_threads/${threadId}/messages/${key}/`, u = {};
+  const base = `${RT_DM}/${threadId}/messages/${key}/`, u = {};
   ['text', 'mediaURL', 'mediaType', 'reactions', 'replyToMessage', 'fileName', 'fileSize', 'duration', 'editedAt', 'musicTitle', 'musicArtist', 'musicArt'].forEach(f => u[base + f] = null);
   u[base + 'waveform'] = null;
   u[base + 'deleted'] = true; u[base + 'deletedAt'] = Date.now();
   /* if this was the latest message, the chat-list preview (both sides) says it was deleted too */
   const peer = activeUid, dm = rawMsgs[key];
   if (peer && dm && Object.values(rawMsgs).every(x => !x || (x.createdAt || 0) <= (dm.createdAt || 0))) {
-    u[`user_chats/${me.uid}/${peer}/text`] = DEL_PREVIEW;
-    u[`user_chats/${peer}/${me.uid}/text`] = DEL_PREVIEW;
+    u[`${RT_UC}/${me.uid}/${peer}/text`] = DEL_PREVIEW;
+    u[`${RT_UC}/${peer}/${me.uid}/text`] = DEL_PREVIEW;
   }
   /* if this was the message the list falls back to after disappearing messages expire, the fallback goes empty */
   if (peer && dm && chats[peer] && chats[peer].keepTs && chats[peer].keepTs === dm.createdAt) {
-    [`user_chats/${me.uid}/${peer}`, `user_chats/${peer}/${me.uid}`].forEach(b => { u[b + '/keepText'] = ''; u[b + '/keepTs'] = null; u[b + '/keepSender'] = null; });
+    [`${RT_UC}/${me.uid}/${peer}`, `${RT_UC}/${peer}/${me.uid}`].forEach(b => { u[b + '/keepText'] = ''; u[b + '/keepTs'] = null; u[b + '/keepSender'] = null; });
   }
   try { await update(ref(db), u); } catch { toast('Couldn’t delete message'); }
 }
@@ -1700,8 +1726,8 @@ input.addEventListener('input', () => {
   /* Premium typing effect: the person typing hears its sound, looping until they pause or stop */
   const fx = tfxId(); if (fx !== 'default' && input.value.length) tSndStart(fx); else tSndStop();
   if (!threadId) return;
-  if (!typingOn) { typingOn = true; set(ref(db, `dm_threads/${threadId}/typing/${me.uid}`), true).catch(() => {}); }
-  clearTimeout(typingT); typingT = setTimeout(() => { tSndStop(); typingOn = false; if (threadId) set(ref(db, `dm_threads/${threadId}/typing/${me.uid}`), false).catch(() => {}); }, 2500);
+  if (!typingOn) { typingOn = true; set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), true).catch(() => {}); }
+  clearTimeout(typingT); typingT = setTimeout(() => { tSndStop(); typingOn = false; if (threadId) set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false).catch(() => {}); }, 2500);
 });
 input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && localStorage.getItem('hm-enter') !== 'off' && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); sendText(); } });
 $('#send').onclick = sendText;
@@ -1712,21 +1738,21 @@ function lockedGuard(err, retry){
 }
 async function pushMessage(peer, payload, previewEncrypted, fixedKey){
   const tid = threadIdFor(me.uid, peer);
-  const key = fixedKey || push(ref(db, `dm_threads/${tid}/messages`)).key;
+  const key = fixedKey || push(ref(db, `${RT_DM}/${tid}/messages`)).key;
   const ts = payload.createdAt;
   const u = {};
-  u[`dm_threads/${tid}/messages/${key}`] = payload;
+  u[`${RT_DM}/${tid}/messages/${key}`] = payload;
   // field-level writes so pinned / hidden / clearedAt on my own node are never wiped
-  u[`user_chats/${me.uid}/${peer}/text`] = previewEncrypted;
-  u[`user_chats/${me.uid}/${peer}/timestamp`] = ts;
-  u[`user_chats/${me.uid}/${peer}/unreadCount`] = 0;
-  u[`user_chats/${me.uid}/${peer}/senderUid`] = me.uid;
-  u[`user_chats/${peer}/${me.uid}/text`] = previewEncrypted;
-  u[`user_chats/${peer}/${me.uid}/timestamp`] = ts;
-  u[`user_chats/${peer}/${me.uid}/unreadCount`] = increment(1);
-  u[`user_chats/${peer}/${me.uid}/senderUid`] = me.uid;
+  u[`${RT_UC}/${me.uid}/${peer}/text`] = previewEncrypted;
+  u[`${RT_UC}/${me.uid}/${peer}/timestamp`] = ts;
+  u[`${RT_UC}/${me.uid}/${peer}/unreadCount`] = 0;
+  u[`${RT_UC}/${me.uid}/${peer}/senderUid`] = me.uid;
+  u[`${RT_UC}/${peer}/${me.uid}/text`] = previewEncrypted;
+  u[`${RT_UC}/${peer}/${me.uid}/timestamp`] = ts;
+  u[`${RT_UC}/${peer}/${me.uid}/unreadCount`] = increment(1);
+  u[`${RT_UC}/${peer}/${me.uid}/senderUid`] = me.uid;
   // disappearing messages: remember when the latest one expires, and the last permanent message to fall back to
-  const cur = chats[peer] || {}, sides = [`user_chats/${me.uid}/${peer}`, `user_chats/${peer}/${me.uid}`];
+  const cur = chats[peer] || {}, sides = [`${RT_UC}/${me.uid}/${peer}`, `${RT_UC}/${peer}/${me.uid}`];
   if (payload.expiresAt) {
     sides.forEach(b => { u[`${b}/expiresAt`] = payload.expiresAt; });
     if (!cur.expiresAt) sides.forEach(b => { u[`${b}/keepText`] = cur.text || ''; u[`${b}/keepTs`] = cur.timestamp || 0; u[`${b}/keepSender`] = cur.senderUid || ''; });
@@ -1752,7 +1778,7 @@ $('#dm-timer').onclick = () => openDisappearing();
 async function setDisappearing(secs){
   if (!threadId) return;
   try {
-    await set(ref(db, `dm_threads/${threadId}/settings/disappearingSeconds`), secs > 0 ? secs : null);
+    await set(ref(db, `${RT_DM}/${threadId}/settings/disappearingSeconds`), secs > 0 ? secs : null);
     disappearing = secs > 0 ? secs : 0; paintDisap();
     toast(secs > 0 ? 'Disappearing messages: ' + fmtTimer(secs) : 'Disappearing messages turned off');
   } catch (e) { toast('Couldn’t change the timer'); console.error(e); }
@@ -1782,7 +1808,7 @@ function schedExpiry(uid){
     // expired: drop my own copy for good (best effort); anyone's expired message is already hidden from view
     if (m.senderUid === me.uid && threadId && !expDone.has(k)) {
       expDone.add(k);
-      update(ref(db), { [`dm_threads/${threadId}/messages/${k}`]: null }).catch(() => expDone.delete(k));
+      update(ref(db), { [`${RT_DM}/${threadId}/messages/${k}`]: null }).catch(() => expDone.delete(k));
     }
   }
   if (next < Infinity) expT = setTimeout(() => { if (activeUid === uid) renderMessages(true); }, Math.min(next - now + 300, 2147483000));
@@ -1794,39 +1820,39 @@ async function replyPayload(peer){
   return r;
 }
 let aiBusy = false;
-/* Haba AI: messages go into the normal dm_thread, then habaAIChat answers and the reply is written back (same flow as the Haba app). */
+/* Haba AI: messages go into this app's haba_dm_threads thread (plaintext for AI, like before), then habaAIChat answers and the reply is written back. */
 async function sendToAI(text){
   if (aiBusy) return toast(`${AI_NAME} is still replying…`);
   if (!netOK()) return toast('You’re offline');
-  const uid = me.uid, tid = threadIdFor(uid, AI_UID), base = `user_chats/${uid}/${AI_UID}`;
+  const uid = me.uid, tid = threadIdFor(uid, AI_UID), base = `${RT_UC}/${uid}/${AI_UID}`;
   input.value = ''; autoGrow(); $('#reply-x').click();
   clearTimeout(typingT); typingOn = false;
   aiBusy = true;
-  const now = Date.now(), key = push(ref(db, `dm_threads/${tid}/messages`)).key;
+  const now = Date.now(), key = push(ref(db, `${RT_DM}/${tid}/messages`)).key;
   try {
     await update(ref(db), {
-      [`dm_threads/${tid}/messages/${key}`]: { text, senderUid: uid, createdAt: now },
+      [`${RT_DM}/${tid}/messages/${key}`]: { text, senderUid: uid, createdAt: now },
       [base + '/text']: text, [base + '/timestamp']: now, [base + '/unreadCount']: 0, [base + '/senderUid']: uid, [base + '/hidden']: null
     });
   } catch (e) { aiBusy = false; return toast('Message failed to send'); }
-  set(ref(db, `dm_threads/${tid}/typing/${AI_UID}`), true).catch(() => {});
+  set(ref(db, `${RT_DM}/${tid}/typing/${AI_UID}`), true).catch(() => {});
   try {
     const cleared = chats[AI_UID]?.clearedAt || 0;
-    const hs = await get(query(ref(db, `dm_threads/${tid}/messages`), orderByChild('createdAt'), limitToLast(30)));
+    const hs = await get(query(ref(db, `${RT_DM}/${tid}/messages`), orderByChild('createdAt'), limitToLast(30)));
     const conv = Object.values(hs.val() || {}).filter(m => (m.createdAt || 0) > cleared).sort((a, b) => a.createdAt - b.createdAt)
       .map(m => ({ role: m.senderUid === AI_UID ? 'assistant' : 'user', content: (typeof m.text === 'string' ? m.text : '').trim() })).filter(m => m.content);
     if (!conv.length || conv[conv.length - 1].role !== 'user') conv.push({ role: 'user', content: text });
     const res = await habaAIChatCallable({ messages: conv });
     const reply = res.data && res.data.text;
     if (!reply) throw new Error('Empty response');
-    const t2 = Date.now(), k2 = push(ref(db, `dm_threads/${tid}/messages`)).key;
+    const t2 = Date.now(), k2 = push(ref(db, `${RT_DM}/${tid}/messages`)).key;
     await update(ref(db), {
-      [`dm_threads/${tid}/messages/${k2}`]: { text: reply, senderUid: AI_UID, createdAt: t2 },
+      [`${RT_DM}/${tid}/messages/${k2}`]: { text: reply, senderUid: AI_UID, createdAt: t2 },
       [base + '/text']: reply, [base + '/timestamp']: t2, [base + '/senderUid']: AI_UID,
       [base + '/unreadCount']: activeUid === AI_UID ? 0 : increment(1)
     });
   } catch (e) { console.error('habaAIChat failed', e); toast(`Couldn’t reach ${AI_NAME} right now (${e.code || e.message || 'error'}). Try again.`); }
-  finally { aiBusy = false; set(ref(db, `dm_threads/${tid}/typing/${AI_UID}`), false).catch(() => {}); }
+  finally { aiBusy = false; set(ref(db, `${RT_DM}/${tid}/typing/${AI_UID}`), false).catch(() => {}); }
 }
 async function sendText(){
   const text = input.value.trim(); if (!text || !activeUid || iBlocked || theyBlocked) return;
@@ -1837,7 +1863,7 @@ async function sendText(){
     const payload = withExpiry({ text: enc, senderUid: me.uid, createdAt: Date.now() });
     const rp = await replyPayload(peer); if (rp) payload.replyToMessage = rp;
     input.value = ''; autoGrow(); $('#reply-x').click();
-    clearTimeout(typingT); typingOn = false; tSndStop(); set(ref(db, `dm_threads/${threadId}/typing/${me.uid}`), false).catch(() => {});
+    clearTimeout(typingT); typingOn = false; tSndStop(); set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false).catch(() => {});
     if (!netOK()) { await obAdd({ id: newKey(threadIdFor(me.uid, peer)), peer, tid: threadIdFor(me.uid, peer), kind: 'text', payload, preview: enc }); return; }
     await pushMessage(peer, payload, enc);
   } catch (e) { if (!lockedGuard(e, () => { if (activeUid === peer && input.value.trim()) sendText(); })) { toast('Message failed to send'); console.error(e); } }
@@ -3644,7 +3670,7 @@ async function sendStatusReply(peer, s, text){
   const enc = await encText(peer, text), qenc = await encText(peer, quoteRaw);
   const payload = { text: enc, senderUid: me.uid, createdAt: now, replyToMessage: { senderUid: peer, text: qenc } };
   if (online) {
-    try { const d = (await get(ref(db, `dm_threads/${tid}/settings/disappearingSeconds`))).val() || 0; if (d > 0) payload.expiresAt = now + d * 1000; } catch {}
+    try { const d = (await get(ref(db, `${RT_DM}/${tid}/settings/disappearingSeconds`))).val() || 0; if (d > 0) payload.expiresAt = now + d * 1000; } catch {}
     await pushMessage(peer, payload, enc);
   } else {
     await obAdd({ id: newKey(tid), peer, tid, kind: 'text', payload, preview: enc });   // queued; sends when back online
@@ -4046,14 +4072,14 @@ async function openGroups(){
 async function grLoad(){
   try {
     const [all, mine] = await Promise.all([
-      get(query(ref(db, 'groups'), orderByChild('createdAt'), limitToLast(100))),
-      get(ref(db, `userGroups/${me.uid}`))]);
+      get(query(ref(db, RT_G), orderByChild('createdAt'), limitToLast(100))),
+      get(ref(db, `${RT_UG}/${me.uid}`))]);
     grAll = {}; all.forEach(c => { grAll[c.key] = { id: c.key, ...c.val() }; });
     grMine = new Set(Object.keys(mine.val() || {}));
-    for (const id of grMine) if (!grAll[id]) { const s = await get(ref(db, `groups/${id}`)); if (s.exists()) grAll[id] = { id, ...s.val() }; }
+    for (const id of grMine) if (!grAll[id]) { const s = await get(ref(db, `${RT_G}/${id}`)); if (s.exists()) grAll[id] = { id, ...s.val() }; }
     { const rm = getGrRead(), t0 = Date.now(); let dirty = false; for (const id of grMine) if (!(id in rm)) { rm[id] = t0; dirty = true; } if (dirty) try { localStorage.setItem(grReadKey(), JSON.stringify(rm)); } catch {} }
     return true;
-  } catch { return false; }
+  } catch (e) { console.warn('haba groups load failed — check rules for ' + RT_G + ' / ' + RT_UG, e); return false; }
 }
 async function renderGroups(load){
   const body = $('#gr-body'), cur = grCur && grAll[grCur], inChat = !!(cur && grMine.has(grCur)), root = $('#groups');
@@ -4089,7 +4115,7 @@ function grPreview(g){
 async function grJoin(id){
   const g = grAll[id]; if (!g || grMine.has(id)) return;
   try {
-    await update(ref(db), { [`groupMembers/${id}/${me.uid}`]: 'member', [`userGroups/${me.uid}/${id}`]: true, [`groups/${id}/memberCount`]: increment(1) });
+    await update(ref(db), { [`${RT_GMEM}/${id}/${me.uid}`]: 'member', [`${RT_UG}/${me.uid}/${id}`]: true, [`${RT_G}/${id}/memberCount`]: increment(1) });
     grMine.add(id); g.memberCount = (g.memberCount || 0) + 1; toast('Joined ' + g.name); grCur = id; $('#gr-body').scrollTop = 0; renderGroups();
   } catch { toast('Couldn’t join group'); }
 }
@@ -4099,19 +4125,19 @@ function grEnterChat(){
   $('#groups').classList.add('chat'); document.body.classList.add('gr-chat'); $('#gr-composer').classList.remove('hidden');
   $('#gr-body').innerHTML = '<div id="gr-msgs"><div class="spin"></div></div>';
   grSub();
-  grUnsubs.push(onValue(ref(db, `groups/${id}`), s => {
+  grUnsubs.push(onValue(ref(db, `${RT_G}/${id}`), s => {
     if (grCur !== id) return;
     if (!s.exists()) { toast('This group was deleted'); grMine.delete(id); delete grAll[id]; grCur = null; renderGroups(); return; }
     grAll[id] = { id, ...s.val() }; $('#gr-title').textContent = grAll[id].name || 'Group'; grSub(); markGroupSeen(id, Date.now()); renderChatList();
   }));
-  grUnsubs.push(onValue(ref(db, `groupMembers/${id}`), s => {
+  grUnsubs.push(onValue(ref(db, `${RT_GMEM}/${id}`), s => {
     if (grCur !== id) return;
     grMembers = s.val() || {};
     if (s.exists() && !grMembers[me.uid]) { toast('You’re no longer in this group'); grMine.delete(id); grCur = null; renderGroups(true); return; }
     grSub(); Object.keys(grMembers).forEach(u => { if (!users[u]) loadUser(u).then(() => { if (grCur === id) grPaint(); }); });
   }, () => {}));
   let gf = true;
-  grUnsubs.push(onValue(query(ref(db, `groupMessages/${id}`), orderByKey(), limitToLast(150)), s => {
+  grUnsubs.push(onValue(query(ref(db, `${RT_GM}/${id}`), orderByKey(), limitToLast(150)), s => {
     if (grCur !== id) return;
     const l = []; s.forEach(c => { l.push({ id: c.key, ...c.val() }); });
     if (!gf) { const seen = new Set(grMsgs.map(m => m.id)); if (l.some(m => !seen.has(m.id) && m.authorUid && m.authorUid !== me.uid)) msgPing(true); }
@@ -4150,8 +4176,8 @@ async function grSend(){
   const inp = $('#gr-input'), text = inp.value.trim(), id = grCur; if (!text || !id) return;
   inp.value = ''; inp.style.height = 'auto';
   try {
-    const k = push(ref(db, `groupMessages/${id}`)).key;
-    await update(ref(db), { [`groupMessages/${id}/${k}`]: { text, authorUid: me.uid, createdAt: serverTimestamp() }, [`groups/${id}/lastText`]: text.slice(0, 80), [`groups/${id}/lastBy`]: me.uid, [`groups/${id}/lastAt`]: serverTimestamp() });
+    const k = push(ref(db, `${RT_GM}/${id}`)).key;
+    await update(ref(db), { [`${RT_GM}/${id}/${k}`]: { text, authorUid: me.uid, createdAt: serverTimestamp() }, [`${RT_G}/${id}/lastText`]: text.slice(0, 80), [`${RT_G}/${id}/lastBy`]: me.uid, [`${RT_G}/${id}/lastAt`]: serverTimestamp() });
     const sc = $('#gr-body'); sc.scrollTop = sc.scrollHeight;
   } catch { inp.value = text; toast('Couldn’t send message'); }
 }
@@ -4172,10 +4198,10 @@ async function grCreate(){
     const picked = [...ov.querySelectorAll('#gc-list input:checked')].map(i => i.value), isPublic = ov.querySelector('#gc-vis').value === 'public';
     const b = ov.querySelector('#gc-go'); b.disabled = true;
     try {
-      const id = push(ref(db, 'groups')).key, members = { [me.uid]: 'admin' }, up = {};
-      picked.forEach(u => { members[u] = 'member'; up[`userGroups/${u}/${id}`] = true; });
+      const id = push(ref(db, RT_G)).key, members = { [me.uid]: 'admin' }, up = {};
+      picked.forEach(u => { members[u] = 'member'; up[`${RT_UG}/${u}/${id}`] = true; });
       const g = { name, about: ov.querySelector('#gc-about').value.trim(), ownerUid: me.uid, isPublic, memberCount: picked.length + 1, lastText: '', lastBy: '', lastAt: serverTimestamp() };
-      await update(ref(db), { [`groups/${id}`]: { ...g, createdAt: serverTimestamp() }, [`groupMembers/${id}`]: members, [`userGroups/${me.uid}/${id}`]: true, ...up });
+      await update(ref(db), { [`${RT_G}/${id}`]: { ...g, createdAt: serverTimestamp() }, [`${RT_GMEM}/${id}`]: members, [`${RT_UG}/${me.uid}/${id}`]: true, ...up });
       grAll[id] = { id, ...g, createdAt: Date.now(), lastAt: Date.now() }; grMine.add(id); closeModal(); toast('Group created');
       if ($('#groups').classList.contains('hidden')) { renderChatList(); if (chatFilter === 'groups') openGroupFromChats(id); return; } grCur = id; renderGroups();
     } catch { b.disabled = false; toast('Couldn’t create group'); }
@@ -4190,13 +4216,13 @@ async function grInfo(){
   ov.querySelector('#gi-list').innerHTML = sorted.map(u => `<div class="grmem" data-uid="${esc(u)}"><div class="av sm" style="background-image:url('${cssUrl(uAvatar(u))}')"></div><div class="mid"><b>${esc(uName(u))}${vbadge(u)}</b>${grMembers[u] === 'admin' ? '<span>Admin</span>' : ''}</div>${admin && u !== me.uid && u !== g.ownerUid ? '<button class="rm" data-rm>Remove</button>' : ''}</div>`).join('');
   ov.querySelector('#gi-list').onclick = async e => {
     const b = e.target.closest('[data-rm]'); if (!b) return; const u = b.closest('.grmem').dataset.uid; b.disabled = true;
-    try { await update(ref(db), { [`groupMembers/${id}/${u}`]: null, [`userGroups/${u}/${id}`]: null, [`groups/${id}/memberCount`]: increment(-1) }); b.closest('.grmem').remove(); toast('Removed ' + uName(u)); }
+    try { await update(ref(db), { [`${RT_GMEM}/${id}/${u}`]: null, [`${RT_UG}/${u}/${id}`]: null, [`${RT_G}/${id}/memberCount`]: increment(-1) }); b.closest('.grmem').remove(); toast('Removed ' + uName(u)); }
     catch { b.disabled = false; toast('Couldn’t remove member'); }
   };
   const add = ov.querySelector('#gi-add'); if (add) add.onclick = () => grAddMembers(id);
   const leave = ov.querySelector('#gi-leave');
   if (leave) leave.onclick = async () => {
-    try { await update(ref(db), { [`groupMembers/${id}/${me.uid}`]: null, [`userGroups/${me.uid}/${id}`]: null, [`groups/${id}/memberCount`]: increment(-1) }); closeModal(); grMine.delete(id); grCur = null; toast('You left the group'); renderGroups(true); }
+    try { await update(ref(db), { [`${RT_GMEM}/${id}/${me.uid}`]: null, [`${RT_UG}/${me.uid}/${id}`]: null, [`${RT_G}/${id}/memberCount`]: increment(-1) }); closeModal(); grMine.delete(id); grCur = null; toast('You left the group'); renderGroups(true); }
     catch { toast('Couldn’t leave group'); }
   };
   const del = ov.querySelector('#gi-del');
@@ -4205,8 +4231,8 @@ async function grInfo(){
     c.querySelector('#gd-x').onclick = closeModal;
     c.querySelector('#gd-go').onclick = async () => {
       c.querySelector('#gd-go').disabled = true;
-      const up = { [`groups/${id}`]: null, [`groupMembers/${id}`]: null, [`groupMessages/${id}`]: null };
-      Object.keys(grMembers).forEach(u => { up[`userGroups/${u}/${id}`] = null; });
+      const up = { [`${RT_G}/${id}`]: null, [`${RT_GMEM}/${id}`]: null, [`${RT_GM}/${id}`]: null };
+      Object.keys(grMembers).forEach(u => { up[`${RT_UG}/${u}/${id}`] = null; });
       try { await update(ref(db), up); closeModal(); grMine.delete(id); delete grAll[id]; grCur = null; toast('Group deleted'); renderGroups(true); }
       catch { c.querySelector('#gd-go').disabled = false; toast('Couldn’t delete group'); }
     };
@@ -4218,8 +4244,8 @@ async function grAddMembers(id){
   ov.querySelector('#ga-list').innerHTML = grPickRows(ids);
   ov.querySelector('#ga-go').onclick = async () => {
     const picked = [...ov.querySelectorAll('#ga-list input:checked')].map(i => i.value); if (!picked.length) return toast('Pick at least one contact');
-    ov.querySelector('#ga-go').disabled = true; const up = { [`groups/${id}/memberCount`]: increment(picked.length) };
-    picked.forEach(u => { up[`groupMembers/${id}/${u}`] = 'member'; up[`userGroups/${u}/${id}`] = true; });
+    ov.querySelector('#ga-go').disabled = true; const up = { [`${RT_G}/${id}/memberCount`]: increment(picked.length) };
+    picked.forEach(u => { up[`${RT_GMEM}/${id}/${u}`] = 'member'; up[`${RT_UG}/${u}/${id}`] = true; });
     try { await update(ref(db), up); closeModal(); toast(picked.length === 1 ? 'Member added' : picked.length + ' members added'); }
     catch { ov.querySelector('#ga-go').disabled = false; toast('Couldn’t add members'); }
   };
@@ -4498,21 +4524,21 @@ function showE2EIntro(next, auto, label){
   const ov = modal(`<div class="grab"></div><h3>Your chats are end-to-end encrypted</h3><p class="sub">Here’s how it works, in 30 seconds.</p>${E2E_ART}
     <div class="pt"><i>1</i><div><b>Locked on your phone</b><span>Messages, photos and voice notes are scrambled with a key before they leave this device.</span></div></div>
     <div class="pt"><i>2</i><div><b>Only the two of you can open them</b><span>Your private key stays on this device, so only you and the person you’re chatting with can read the conversation.</span></div></div>
-    <div class="pt"><i>3</i><div><b>Your PIN brings your key to a new device</b><span>On a new phone or browser, enter the backup PIN you set in the Haba app. The PIN never leaves this device.</span></div></div>
+    <div class="pt"><i>3</i><div><b>Your PIN brings your key to a new device</b><span>On a new phone or browser, enter the backup PIN you created for encrypted chats in this app. The PIN never leaves this device.</span></div></div>
     <p class="fine">If a contact hasn’t turned on encryption yet, messages to them are sent without it.</p>
     <button class="btn" id="e2e-go">${label || (keyState === 'ready' ? 'Got it' : 'Unlock my chats')}</button><button class="btn ghost" id="e2e-skip" style="margin-top:8px">${next ? 'Not now' : 'Close'}</button>`);
   ov.firstElementChild.classList.add('e2e');
   ov.querySelector('#e2e-go').onclick = () => { if (next) next(); else closeModal(); };
   ov.querySelector('#e2e-skip').onclick = closeModal;
 }
-function introSeen(){ let seen = false; try { seen = localStorage.getItem('hm-e2ee-intro') === '1'; localStorage.setItem('hm-e2ee-intro', '1'); } catch {} return seen; }
+function introSeen(){ let seen = false; try { seen = localStorage.getItem('hm-e2ee-intro-sep') === '1'; localStorage.setItem('hm-e2ee-intro-sep', '1'); } catch {} return seen; }
 function promptUnlock(auto, retry){
   if (keyState === 'nobackup') return nobackupSheet(retry);
   if (!introSeen()) return showE2EIntro(() => unlockSheet(auto, retry), auto);   // first time: explain before asking for the PIN
   unlockSheet(auto, retry);
 }
 function unlockSheet(auto, retry){
-  const ov = modal(`<div class="grab"></div><h3>Unlock encrypted chats</h3><p style="color:var(--muted);margin:0 0 14px;text-align:center">${retry ? 'Enter your backup PIN and your message will send right after.' : 'Enter the backup PIN you set in the Haba app. It never leaves this device — it only unlocks your key here.'}</p><input class="field" id="pin" type="password" placeholder="Backup PIN" autocomplete="off" inputmode="text"><div class="err" id="pin-err"></div><button class="btn" id="pin-go">Unlock</button><button class="btn ghost" id="pin-skip" style="margin-top:8px">${auto ? 'Not now' : 'Cancel'}</button><button class="how" id="pin-forgot" style="color:var(--danger)">Forgot PIN?</button><button class="how" id="pin-how">How does encryption work?</button>`);
+  const ov = modal(`<div class="grab"></div><h3>Unlock encrypted chats</h3><p style="color:var(--muted);margin:0 0 14px;text-align:center">${retry ? 'Enter your backup PIN and your message will send right after.' : 'Enter your backup PIN for encrypted chats in this app. It never leaves this device — it only unlocks your key here.'}</p><input class="field" id="pin" type="password" placeholder="Backup PIN" autocomplete="off" inputmode="text"><div class="err" id="pin-err"></div><button class="btn" id="pin-go">Unlock</button><button class="btn ghost" id="pin-skip" style="margin-top:8px">${auto ? 'Not now' : 'Cancel'}</button><button class="how" id="pin-forgot" style="color:var(--danger)">Forgot PIN?</button><button class="how" id="pin-how">How does encryption work?</button>`);
   ov.firstElementChild.classList.add('e2e');
   const pin = ov.querySelector('#pin'); pin.focus();
   const go = async () => {
@@ -4564,10 +4590,10 @@ function createPinSheet(o){
 }
 /* no key on this device and no PIN backup on the account */
 function nobackupSheet(retry){
-  const ov = modal(`<div class="grab"></div><h3>No key backup found</h3><p class="sub" style="margin-bottom:12px">This account has encrypted chats, but no backup PIN was ever saved, and this browser doesn’t hold the key.</p>
-    <div class="pt"><i>A</i><div><b>Use the Haba app</b><span>If the Haba app is signed in on another device, open Settings → Privacy there and create a backup PIN, then sign in here again.</span></div></div>
-    <div class="pt"><i>B</i><div><b>Start fresh</b><span>Create a new key and a new backup PIN. You can send and receive encrypted messages again, but older encrypted messages stay unreadable.</span></div></div>
-    <button class="btn" id="nb-ok">I’ll use the Haba app</button><button class="btn ghost" id="nb-new" style="margin-top:8px;color:var(--danger)">Start fresh with a new key</button>`);
+  const ov = modal(`<div class="grab"></div><h3>No key backup found</h3><p class="sub" style="margin-bottom:12px">This account has encrypted chats in this app, but no backup PIN was saved for them, and this browser doesn’t hold the key.</p>
+    <div class="pt"><i>A</i><div><b>Create a new key here</b><span>Set a new backup PIN and this app will generate a brand-new encryption key for you right away.</span></div></div>
+    <div class="pt"><i>B</i><div><b>Other apps aren’t affected</b><span>This only replaces this app’s key under habaE2ee — keys and chats in the main Haba app stay untouched.</span></div></div>
+    <button class="btn" id="nb-new">Create a new key</button><button class="btn ghost" id="nb-ok" style="margin-top:8px">Close</button>`);
   ov.firstElementChild.classList.add('e2e');
   ov.querySelector('#nb-ok').onclick = closeModal;
   ov.querySelector('#nb-new').onclick = () => startFreshSheet(retry);
@@ -4576,7 +4602,7 @@ function nobackupSheet(retry){
 function startFreshSheet(retry){
   const c = modal(`<div class="grab"></div><h3>Forgot your PIN?</h3><p class="sub" style="margin-bottom:10px">You can set a new PIN, but it comes with a new encryption key. This can’t be undone.</p>
     <div class="pt"><i>!</i><div><b>Old encrypted messages stay locked</b><span>Messages encrypted with your previous key can never be read again, because the old PIN is the only way to open it.</span></div></div>
-    <div class="pt"><i>!</i><div><b>Other devices need the new PIN</b><span>Anywhere else you use Haba, you’ll unlock with the new backup PIN. Contacts may need to reopen their app before new messages reach you.</span></div></div>
+    <div class="pt"><i>!</i><div><b>Other devices need the new PIN</b><span>On your other devices using these chats, you’ll unlock with the new backup PIN. Contacts may need to reopen the app before new messages reach you.</span></div></div>
     <button class="btn" id="nf-go" style="margin-top:6px;background:var(--danger)">Create a new PIN</button><button class="btn ghost" id="nf-x" style="margin-top:8px">Cancel</button>`);
   c.firstElementChild.classList.add('e2e');
   c.querySelector('#nf-x').onclick = closeModal;
@@ -4594,4 +4620,4 @@ const inField = t => { const el = t && t.nodeType === 3 ? t.parentElement : t; r
 document.addEventListener('contextmenu', e => { if (!inField(e.target)) e.preventDefault(); });
 document.addEventListener('selectstart', e => { if (!inField(e.target)) e.preventDefault(); });
 document.addEventListener('dragstart', e => { if (!inField(e.target)) e.preventDefault(); });
-window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, `dm_threads/${threadId}/typing/${me.uid}`), false); });
+window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false); });

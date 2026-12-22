@@ -1181,6 +1181,7 @@
   });
 
   /* ---------- Initial state ---------- */
+  $('#auth-loading').classList.add('hidden');
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#nav-av').style.backgroundImage = `url('${AV.me}')`;
   applyPreviewWall();

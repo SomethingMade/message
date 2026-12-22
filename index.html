@@ -3949,6 +3949,11 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #settings .settings-gap { margin-left:0!important; margin-right:0!important; }
 #settings .srow { min-width:0; }
 </style>
+<style id="auth-session-bootstrap">
+#auth-loading { position:fixed; inset:0; z-index:11; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:var(--bg); color:var(--muted); font-size:14px; }
+#auth-loading.hidden { display:none!important; }
+#auth-loading .spin { width:26px; height:26px; margin:0; }
+</style>
 <style id="group-chat-wallpaper-parity">
 /* Give group conversations the same full-height wallpaper canvas as direct chats. */
 #groups.chat #gr-body { display:flex!important; flex-direction:column!important; background-color:var(--wa-bg,var(--chat-bg))!important; background-image:var(--wa-pattern,var(--wa-doodle))!important; background-size:340px 340px!important; }
@@ -3965,7 +3970,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 <script>try{if(localStorage.getItem('hm-lock'))document.getElementById('applock').classList.remove('hidden')}catch(e){}</script>
 
 <!-- ============ AUTH ============ -->
-<div id="auth">
+<div id="auth-loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span>Checking your Haba session…</span></div>
+<div id="auth" class="hidden">
   <main class="wa-auth-shell auth-device" aria-label="Haba sign in">
     <section class="auth-visual">
       <div class="auth-orb auth-orb-a" aria-hidden="true"></div>
@@ -4299,6 +4305,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   }).catch(function (err) {
     console.error('Could not start Messenger:', err);
     document.documentElement.classList.add('app-failed');
+    var loading = document.getElementById('auth-loading'); if (loading) loading.classList.add('hidden');
+    var auth = document.getElementById('auth'); if (auth) auth.classList.remove('hidden');
     var e = document.getElementById('auth-err');
     if (e && e.textContent === '') e.textContent = 'Sign-in service could not be reached. Check your connection and refresh, or explore the interface preview below.';
   });

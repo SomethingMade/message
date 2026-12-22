@@ -4813,14 +4813,55 @@ async function contactSheet(uid){
   ov.querySelector('#cc-block').onclick = () => { closeModal(); set(ref(db, `blocks/${me.uid}/${uid}`), bl ? null : true).then(() => { bl ? blockedIds.delete(uid) : blockedIds.add(uid); renderContacts(); toast(bl ? 'Unblocked' : 'Blocked'); }).catch(() => toast('Couldn’t update')); };
   ov.querySelector('#cc-rm').onclick = () => { closeModal(); set(ref(db, `contacts/${me.uid}/${uid}`), null).then(() => { contactIds = contactIds.filter(x => x !== uid); renderContacts(); toast('Contact removed'); }).catch(() => toast('Couldn’t remove contact')); };
 }
-/* =============== PHONEBOOK SYNC (Contact Picker API — same approach as Haba) =============== */
+/* =============== PHONEBOOK SYNC (native Contact Picker with wrapper-safe fallback) =============== */
 const contactPickerOK = 'contacts' in navigator && 'ContactsManager' in window;
-const phoneKey = raw => String(raw || '').replace(/\D/g, '').slice(-10);   // last 10 digits so local and +27… formats match
-async function syncPhoneContacts(){
-  if (!contactPickerOK) return void modal('<h3>Not supported here</h3><p style="color:var(--muted);line-height:1.45;margin:0">Phonebook sync works in Chrome on Android. On other browsers, use <b>New contact</b> to find people by @username.</p>');
-  let picked;
-  try { picked = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
-  catch (e) { if (e && e.name !== 'AbortError') toast('Couldn’t access your contacts'); return; }
+const phoneKey = raw => {
+  const digits = String(raw || '').replace(/\D/g, '');
+  // South African local numbers have a leading 0; E.164 +27 numbers omit it.
+  if (digits.length === 11 && digits.startsWith('27')) return '0' + digits.slice(2);
+  return digits.slice(-10);
+};
+function parseVCardContacts(text){
+  const unescape = s => String(s || '').replace(/\\[nN]/g, ' ').replace(/\\([,;:])/g, '$1').trim();
+  return String(text || '').replace(/\r?\n[ \t]/g, '').split(/BEGIN:VCARD/i).slice(1).map(card => {
+    const lines = card.split(/\r?\n/); let name = '', tel = [];
+    for (const line of lines) {
+      const p = line.match(/^(?:[\w-]+\.)?FN(?:;[^:]*)?:(.*)$/i);
+      const n = line.match(/^(?:[\w-]+\.)?N(?:;[^:]*)?:(.*)$/i);
+      const t = line.match(/^(?:[\w-]+\.)?TEL(?:;[^:]*)?:(.*)$/i);
+      if (!name && p) name = unescape(p[1]);
+      else if (!name && n) name = unescape(n[1].split(';').filter(Boolean).join(' '));
+      if (t) tel.push(unescape(t[1]).replace(/^tel:/i, '').split(';')[0]);
+    }
+    return { name: [name || 'Contact'], tel };
+  }).filter(c => c.tel.length);
+}
+function phonebookFallback(reason){
+  const ov = modal(`<h3>Sync phone contacts</h3><p style="color:var(--muted);line-height:1.45;margin:0 0 14px">${esc(reason || 'This app wrapper cannot open the phone contacts picker.') } Import a contacts file (.vcf) instead. The file stays on this device; Haba checks the selected phone numbers against accounts.</p><input id="sync-vcard" type="file" accept=".vcf,text/vcard" class="hidden"><button class="btn" id="sync-import">Import contacts file</button><div style="display:flex;gap:8px;align-items:center;margin-top:14px"><input class="field" id="sync-phone-number" type="tel" placeholder="Or enter a phone number" autocomplete="tel" style="margin:0;min-width:0"><button class="btn" id="sync-search-number" style="width:auto;flex:none;margin:0;padding:12px 16px">Find</button></div><button class="btn ghost" id="sync-cancel" style="margin-top:8px">Cancel</button>`);
+  const file = ov.querySelector('#sync-vcard');
+  ov.querySelector('#sync-import').onclick = () => file.click();
+  ov.querySelector('#sync-search-number').onclick = async () => {
+    const number = ov.querySelector('#sync-phone-number').value.trim();
+    if (phoneKey(number).length < 7) return toast('Enter a valid phone number');
+    closeModal(); await syncPhoneContacts([{ name: ['Phone contact'], tel: [number] }]);
+  };
+  ov.querySelector('#sync-cancel').onclick = closeModal;
+  file.onchange = async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    try {
+      const picked = parseVCardContacts(await f.text());
+      if (!picked.length) return toast('No phone numbers found in that contacts file');
+      closeModal(); await syncPhoneContacts(picked);
+    } catch (e) { console.warn('read contacts file', e); toast('Couldn’t read that contacts file'); }
+  };
+}
+async function syncPhoneContacts(pickedInput){
+  let picked = pickedInput;
+  if (!picked) {
+    if (!contactPickerOK) return void phonebookFallback('Direct contact access is unavailable in this browser wrapper.');
+    try { picked = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+    catch (e) { if (e && e.name !== 'AbortError') phonebookFallback('The wrapper denied access to your contacts. Import a contacts file instead.'); return; }
+  }
   if (!picked || !picked.length) return;
   const ov = modal('<h3>Contacts on Haba</h3><div id="sc-r"><div class="spin"></div></div>');
   const out = () => ov.querySelector('#sc-r');

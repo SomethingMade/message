@@ -2749,6 +2749,48 @@ function muFromMsg(m){
   const art = typeof m.musicArt === 'string' && MU_HOST.test(m.musicArt) ? m.musicArt : '';
   return { trackName: String(m.musicTitle || 'Unknown').slice(0, 120), artistName: String(m.musicArtist || '').slice(0, 120), artworkUrl: art, previewUrl: m.mediaURL, id: m.mediaURL, ms: 0 };
 }
+let musicIslandAudio = null, musicIslandDismissedAudio = null;
+function musicIslandShow(audio, track, source){
+  if (!audio) return;
+  if (musicIslandDismissedAudio && musicIslandDismissedAudio !== audio) musicIslandDismissedAudio = null;
+  if (musicIslandDismissedAudio === audio) return;
+  musicIslandAudio = audio;
+  const el = $('#music-island'), art = $('#mi-art');
+  $('#mi-source').textContent = source;
+  $('#mi-title').textContent = track.trackName || 'Now playing';
+  $('#mi-artist').textContent = track.artistName || 'Haba music';
+  art.style.backgroundImage = track.artworkUrl ? `url("${cssUrl(track.artworkUrl)}")` : '';
+  art.classList.toggle('has-art', !!track.artworkUrl);
+  el.classList.toggle('is-paused', audio.paused);
+  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume music' : 'Pause music');
+  $('#mi-toggle').title = audio.paused ? 'Resume' : 'Pause';
+  $('#mi-toggle .mi-pause').classList.toggle('hidden', audio.paused);
+  $('#mi-toggle .mi-play').classList.toggle('hidden', !audio.paused);
+  el.classList.remove('hidden');
+}
+function musicIslandUpdate(audio){
+  if (!audio || musicIslandAudio !== audio || musicIslandDismissedAudio === audio) return;
+  $('#music-island').classList.toggle('is-paused', audio.paused);
+  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume music' : 'Pause music');
+  $('#mi-toggle').title = audio.paused ? 'Resume' : 'Pause';
+  $('#mi-toggle .mi-pause').classList.toggle('hidden', audio.paused);
+  $('#mi-toggle .mi-play').classList.toggle('hidden', !audio.paused);
+}
+function musicIslandHide(audio, ended=false){
+  if (audio && musicIslandAudio !== audio) return;
+  $('#music-island').classList.add('hidden');
+  if (ended) { if (musicIslandDismissedAudio === audio) musicIslandDismissedAudio = null; musicIslandAudio = null; }
+}
+$('#mi-close').addEventListener('click', () => {
+  if (!musicIslandAudio) return;
+  musicIslandDismissedAudio = musicIslandAudio;
+  $('#music-island').classList.add('hidden');
+});
+$('#mi-toggle').addEventListener('click', () => {
+  const a = musicIslandAudio;
+  if (!a || a.ended) return;
+  if (a.paused) a.play().catch(() => {}); else a.pause();
+});
 const MU_ICONS = '<svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 const muHTML = (key, t) => `<div class="mu" data-mu="${esc(key)}"><div class="mu-art" ${mArt(t)}><button class="mu-play" aria-label="Play song preview">${MU_ICONS}</button></div><div class="mu-mid"><b>${esc(t.trackName)}</b><span>${esc(t.artistName)}</span><div class="mu-bar"><i></i></div><div class="mu-row"><span class="mu-time">0:30</span><span>${ic('music')} 30s preview</span></div></div></div>`;
 function muPaint(){
@@ -2759,7 +2801,7 @@ function muPaint(){
     el.querySelector('.mu-time').textContent = fmtDur(on && muAudio.currentTime > 0 ? muAudio.currentTime : dur);
   });
 }
-function muStop(){ if (muAudio) muAudio.pause(); muAudio = null; muKey = null; }
+function muStop(){ const a = muAudio; if (a) { a.pause(); musicIslandHide(a, true); } muAudio = null; muKey = null; }
 async function muToggle(key, frac){
   const t = muStore.get(key); if (!t) return;
   if (muKey === key && muAudio) {
@@ -2769,7 +2811,10 @@ async function muToggle(key, frac){
   }
   muStop(); vnStop(); stopMPrev(); vnPaint(); muKey = key;
   const a = muAudio = new Audio(t.previewUrl);
-  a.ontimeupdate = a.onplay = a.onpause = muPaint;
+  const msg = rawMsgs[key], sender = msg && msg.senderUid ? uName(msg.senderUid) : 'Direct message';
+  a.ontimeupdate = muPaint;
+  a.onplay = () => { muPaint(); musicIslandShow(a, t, `DIRECT MESSAGE · ${sender}`); };
+  a.onpause = () => { muPaint(); musicIslandUpdate(a); };
   a.onended = () => { if (muAudio === a) { muStop(); muPaint(); } };
   const fail = () => { if (muAudio === a) { toast('Couldn’t play song'); muStop(); muPaint(); } };
   a.onerror = fail;
@@ -4029,7 +4074,7 @@ $('#smd-post').onclick = async () => {
 /* ----- viewer ----- */
 let svAudio = null;
 function svDropVideo(){ const o = sv.video; if (!o) return; sv.video = null; o.onloadeddata = o.onerror = null; try { o.pause(); o.removeAttribute('src'); o.load(); } catch {} }
-function svStopMusic(){ if (svAudio) { svAudio.pause(); svAudio = null; } }
+function svStopMusic(){ if (svAudio) { const a = svAudio; a.pause(); musicIslandHide(a, true); svAudio = null; } }
 const sv = { list: [], ai: 0, uid: null, items: [], i: 0, elapsed: 0, dur: 5000, last: null, paused: false, loaded: false, raf: 0, video: null, vs: 0 };
 /* ---- Haba ads in statuses: a transparent sponsored card at the bottom of some statuses, picked at random ---- */
 let habaAds = [], habaAdsAt = 0, svAdGap = 1, svAdLast = '', svAdT = null;
@@ -4133,7 +4178,16 @@ function showItem(){
   $('#sv-views').classList.toggle('hidden', !mineNow); $('#sv-like').classList.toggle('hidden', mineNow); $('#sv-cm').classList.toggle('hidden', mineNow);
   paintStoryMeta(s);
   const mu = cleanMusic(s.music); $('#sv-music').classList.toggle('hidden', !mu);
-  if (mu) { $('#sv-music-t').textContent = mu.trackName + (mu.artistName ? ' · ' + mu.artistName : ''); svAudio = new Audio(mu.previewUrl); svAudio.loop = true; svAudio.volume = .9; if (sv.video) sv.video.muted = true; if (!sv.paused) svAudio.play().catch(() => {}); }
+  if (mu) {
+    $('#sv-music-t').textContent = mu.trackName + (mu.artistName ? ' · ' + mu.artistName : '');
+    const a = svAudio = new Audio(mu.previewUrl); a.loop = true; a.volume = .9;
+    const track = { trackName: mu.trackName, artistName: mu.artistName, artworkUrl: mu.artworkUrl || '' };
+    a.onplay = () => musicIslandShow(a, track, `STATUS · ${uName(sv.uid)}`);
+    a.onpause = () => musicIslandUpdate(a);
+    a.onerror = () => musicIslandHide(a, true);
+    if (sv.video) sv.video.muted = true;
+    if (!sv.paused) a.play().catch(() => musicIslandHide(a, true));
+  }
   if (!mineNow && !storySeen(s)) markViewed(sv.uid, s);
   const nx = sv.items[sv.i + 1]; if (nx && nx.type !== 'text' && nx.type !== 'video' && /^https:\/\//.test(nx.mediaURL || '')) { const p = new Image(); p.src = nx.mediaURL; }
   sv.raf = requestAnimationFrame(svLoop);

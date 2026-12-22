@@ -293,7 +293,7 @@
           "votes": {
             "$voterUid": {
               ".write": "auth != null && auth.uid === $voterUid && root.child('haba_group_members').child($gid).child(auth.uid).exists() && data.parent().parent().child('poll').exists()",
-              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() < data.parent().parent().child('poll').child('options').numChildren())"
+              ".validate": "!newData.exists() || (newData.isNumber() && ((newData.val() === 0 && data.parent().parent().child('poll').child('options').child('0').exists()) || (newData.val() === 1 && data.parent().parent().child('poll').child('options').child('1').exists()) || (newData.val() === 2 && data.parent().parent().child('poll').child('options').child('2').exists()) || (newData.val() === 3 && data.parent().parent().child('poll').child('options').child('3').exists())))"
             }
           },
           "rsvps": {

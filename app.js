@@ -403,7 +403,7 @@ const typingMap = {}, typingWatch = {}, disMap = {}, disWatch = {};   // uid -> 
 let chatsUnsub = null;
 let activeUid = null, threadId = null, msgLimit = PAGE, rawMsgs = {};
 let threadUnsubs = [], openSeq = 0;   // openSeq changes on every open/close, so a late callback from an older chat can tell it is stale
-let otherLastRead = 0, otherTyping = false, iBlocked = false, theyBlocked = false, disappearing = 0, catchupUnread = 0;
+let otherLastRead = 0, otherDelivered = 0, otherTyping = false, iBlocked = false, theyBlocked = false, disappearing = 0, catchupUnread = 0;
 let replyTo = null, renderTok = 0, firstLoad = true, msgUnsub = null, renderedKeys = new Set();
 
 /* =============== AUTH UI =============== */
@@ -1898,7 +1898,7 @@ async function openThread(uid){
   const seq = ++openSeq, tid = threadIdFor(me.uid, uid), live = () => seq === openSeq && activeUid === uid && threadId === tid;
   activeUid = uid; threadId = tid; msgLimit = PAGE; rawMsgs = {}; firstLoad = true; renderedKeys = new Set();
   catchupUnread = Math.max(0, Number(chats[uid]?.unreadCount) || 0);
-  otherLastRead = 0; otherTyping = false; iBlocked = false; theyBlocked = false; disappearing = 0; paintDisap(); replyTo = null;
+  otherLastRead = 0; otherDelivered = 0; otherTyping = false; iBlocked = false; theyBlocked = false; disappearing = 0; paintDisap(); replyTo = null;
   $('#placeholder').classList.add('hidden'); $('#thread').classList.remove('hidden'); $('#app').classList.add('chat-open');
   if (!chatHist) { history.pushState({ hmChat: 1 }, ''); chatHist = true; }   // device back closes the chat, not the app
   $('#msgs').innerHTML = '<div class="spin"></div>'; $('#input').value = ''; autoGrow(); $('#replybar').classList.add('hidden');
@@ -1914,12 +1914,13 @@ async function openThread(uid){
   $('#composer').classList.toggle('ai', uid === AI_UID);
   if (uid !== AI_UID) watch(`users/${uid}`, s => { if (s.exists()) { users[uid] = s.val(); userFresh.add(uid); privLoaded.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); paintHeader(); } });
   watch(`${RT_DM}/${tid}/readReceipts/${uid}`, s => { otherLastRead = s.val() || 0; paintTicks(); });
+  watch(`${RT_DM}/${tid}/deliveredReceipts/${uid}`, s => { otherDelivered = s.val() || 0; paintTicks(); });
   watch(`${RT_DM}/${tid}/typing/${uid}`, s => { otherTyping = !!s.val(); paintTyping(); });
   watch(`${RT_DM}/${tid}/settings/disappearingSeconds`, s => { disappearing = s.val() || 0; paintDisap(); });
   watch(`blocks/${me.uid}/${uid}`, s => { iBlocked = s.val() === true; paintBlocked(); });
   watch(`blocks/${uid}/${me.uid}`, s => { theyBlocked = s.val() === true; paintBlocked(); });
   const mq = query(ref(db, `${RT_DM}/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
-  const mcb = onValue(mq, s => { if (!live()) return; rawMsgs = s.val() || {}; saveThread(tid, rawMsgs); renderMessages(); });
+  const mcb = onValue(mq, s => { if (!live()) return; rawMsgs = s.val() || {}; saveThread(tid, rawMsgs); renderMessages(); markDelivered(rawMsgs); });
   msgUnsub = () => off(mq, 'value', mcb);
   threadUnsubs.push(() => msgUnsub && msgUnsub());
   update(ref(db, `${RT_UC}/${me.uid}/${uid}`), chats[uid]?.hidden ? { unreadCount: 0, hidden: null } : { unreadCount: 0 }).catch(() => {});
@@ -1935,6 +1936,16 @@ function loadOlder(){
   const q = query(ref(db, `${RT_DM}/${tid}/messages`), orderByChild('createdAt'), limitToLast(msgLimit));
   const cb = onValue(q, s => { if (seq !== openSeq || activeUid !== uid || threadId !== tid) return; rawMsgs = s.val() || {}; saveThread(tid, rawMsgs); renderMessages(true); });
   msgUnsub = () => off(q, 'value', cb);
+}
+function markDelivered(messages=rawMsgs){
+  if (!threadId || activeUid === AI_UID || !me) return;
+  const latest = Object.values(messages || {}).reduce((n, m) => {
+    if (!m || !m.senderUid || m.senderUid === me.uid || (m.expiresAt && m.expiresAt <= Date.now())) return n;
+    return Math.max(n, Number(m.createdAt) || 0);
+  }, 0);
+  if (!latest) return;
+  const r = ref(db, `${RT_DM}/${threadId}/deliveredReceipts/${me.uid}`);
+  runTransaction(r, current => (Number(current) || 0) >= latest ? undefined : latest).catch(() => {});
 }
 function markRead(){
   if (activeUid === AI_UID) return;
@@ -1966,9 +1977,11 @@ function paintTyping(still){
   else if (!otherTyping && t) t.remove();
 }
 function paintTicks(){
-  document.querySelectorAll('.b.out .tick').forEach(el => {
-    const seen = otherLastRead >= +el.dataset.ts;
-    el.classList.toggle('seen', seen); el.innerHTML = seen ? TICK_DOUBLE : TICK_SINGLE;
+  document.querySelectorAll('.b.out .tick[data-ts]').forEach(el => {
+    const ts = +el.dataset.ts, seen = otherLastRead >= ts, delivered = otherDelivered >= ts;
+    el.classList.toggle('seen', seen);
+    el.classList.toggle('mine-delivered', !seen && delivered);
+    el.innerHTML = seen || delivered ? TICK_DOUBLE : TICK_SINGLE;
   });
 }
 const CHAT_STARTERS = [
@@ -2046,7 +2059,8 @@ async function renderMessages(keepScroll){
     }
     if (m._t) inner += `<div class="t">${linkify(esc(m._t))}</div>`;
     { const tr = trStore.get(trKey(m.key)); if (tr) inner += `<div class="tr">${esc(tr.text)}<i>Translated to ${esc(trName(tr.lang))}</i></div>`; }
-    const ticks = m._pend ? `<span class="tick">${TICK_CLOCK}</span>` : out ? `<span class="tick ${otherLastRead >= m.createdAt ? 'seen' : ''}" data-ts="${m.createdAt}">${otherLastRead >= m.createdAt ? TICK_DOUBLE : TICK_SINGLE}</span>` : '';
+    const seen = otherLastRead >= m.createdAt, delivered = otherDelivered >= m.createdAt;
+    const ticks = m._pend ? `<span class="tick">${TICK_CLOCK}</span>` : out ? `<span class="tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}" data-ts="${m.createdAt}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>` : '';
     const rxl = m.reactions && typeof m.reactions === 'object' ? Object.values(m.reactions).filter(x => typeof x === 'string' && x) : [];
     let rxHTML = '';
     if (rxl.length) { const cnt = {}; rxl.forEach(x => cnt[x] = (cnt[x] || 0) + 1); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(''); rxHTML = `<div class="rx${typeof m.reactions[me.uid] === 'string' ? ' mine' : ''}">${esc(top)}${rxl.length > 1 ? ' ' + rxl.length : ''}</div>`; }

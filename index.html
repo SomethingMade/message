@@ -3822,6 +3822,119 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #gr-tools { flex:none; }
 </style>
 
+<style id="haba-settings-redesign">
+/* Settings refresh: calmer hierarchy, plum surfaces, clear grouped actions. */
+#settings {
+  background:var(--bg)!important;
+  color:var(--text)!important;
+}
+#settings .settings-top {
+  height:calc(62px + var(--sat))!important;
+  padding:var(--sat) 16px 0!important;
+  gap:12px!important;
+  background:color-mix(in srgb,var(--bg) 90%,transparent)!important;
+  border-bottom:1px solid var(--border)!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#settings .settings-top #set-back {
+  width:38px!important;height:38px!important;min-width:38px!important;
+  border-radius:13px!important;background:var(--surface)!important;
+  color:var(--primary)!important;border:1px solid var(--border)!important;
+}
+#settings .settings-top #set-back svg {stroke:currentColor!important;width:20px;height:20px}
+#settings .settings-top .stitle {font-size:19px!important;font-weight:700!important;letter-spacing:-.35px}
+#settings .body {
+  background:var(--bg)!important;
+  padding:0 0 calc(var(--nav-h) + 24px)!important;
+}
+#settings .wrap {width:100%;max-width:680px!important;margin:0 auto!important;padding:0 0 20px}
+#settings .settings-profile {
+  position:relative;overflow:hidden;
+  margin:16px 16px 25px!important;padding:17px!important;gap:14px!important;
+  border:1px solid var(--border)!important;border-bottom:1px solid var(--border)!important;
+  border-radius:22px!important;
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--primary) 15%,transparent),transparent 48%),var(--surface)!important;
+  box-shadow:0 8px 24px rgba(28,22,57,.08);
+}
+#settings .settings-profile .av {
+  width:62px!important;height:62px!important;flex:0 0 62px!important;
+  border:2px solid var(--primary)!important;
+  box-shadow:0 0 0 4px var(--chip-on-bg)!important;
+}
+#settings .settings-profile .sp-mid {min-width:0}
+#settings .settings-profile .sname {font-size:17px!important;font-weight:700!important;letter-spacing:-.25px!important;line-height:1.25}
+#settings .settings-profile .sabout {font-size:13px!important;margin-top:4px!important}
+#settings .settings-profile .suser {font-size:11.5px!important;margin-top:3px!important;letter-spacing:.01em}
+#settings .settings-profile>.icon {
+  width:36px!important;height:36px!important;flex:0 0 36px!important;
+  border-radius:12px!important;background:var(--chip-on-bg)!important;
+  color:var(--primary)!important;border:1px solid color-mix(in srgb,var(--primary) 20%,var(--border))!important;
+}
+#settings .settings-profile>.icon svg {width:17px;height:17px;stroke:currentColor!important}
+#settings .settings-label {
+  margin:23px 22px 9px!important;padding:0!important;
+  background:transparent!important;color:var(--muted)!important;
+  font-size:10.5px!important;font-weight:750!important;letter-spacing:.13em!important;
+  line-height:1.3;text-transform:uppercase;
+}
+#settings .settings-gap {height:6px!important;background:transparent!important;border:0!important;margin:0!important}
+#settings .srow:not(.prem) {
+  position:relative;box-sizing:border-box;min-width:0;min-height:62px!important;
+  margin:0 16px 6px!important;padding:10px 13px!important;gap:12px!important;
+  border:1px solid var(--border)!important;border-radius:16px!important;
+  background:var(--surface)!important;color:var(--text)!important;
+  box-shadow:0 2px 8px rgba(28,22,57,.035);
+  transition:background-color .16s,border-color .16s,transform .16s,box-shadow .16s;
+}
+#settings .srow:not(.prem):hover,#settings .srow:not(.prem):active {
+  background:var(--row-hover)!important;border-color:color-mix(in srgb,var(--primary) 22%,var(--border))!important;
+}
+#settings .srow:not(.prem):active {transform:scale(.992)}
+#settings .srow>svg {
+  box-sizing:border-box;width:37px!important;height:37px!important;flex:0 0 37px!important;
+  padding:9px;border-radius:12px;background:var(--chip-on-bg)!important;
+  color:var(--primary)!important;stroke:var(--primary)!important;stroke-width:1.9!important;
+}
+#settings .srow .st {min-width:0}
+#settings .srow .st b {font-size:13.5px!important;font-weight:650!important;line-height:1.25;color:var(--text)!important}
+#settings .srow .st span {font-size:11.7px!important;line-height:1.35;margin-top:3px!important;color:var(--muted)!important}
+#settings .srow .priv-right {display:flex;align-items:center;gap:3px;flex-shrink:0}
+#settings .srow .priv-right>span {font-size:11.5px!important;color:var(--muted)!important}
+#settings .srow .priv-right>svg {width:16px;height:16px;stroke:var(--muted)!important;flex:0 0 16px}
+#settings .srow .sw {
+  width:42px!important;height:24px!important;flex:0 0 42px!important;
+  background:var(--alt)!important;border:1px solid var(--border)!important;border-radius:99px!important;
+}
+#settings .srow .sw::after {top:2px!important;left:2px!important;width:18px!important;height:18px!important;background:var(--muted)!important}
+#settings .srow .sw.on {background:var(--primary)!important;border-color:var(--primary)!important}
+#settings .srow .sw.on::after {transform:translateX(18px)!important;background:#fff!important}
+#settings .srow.prem {
+  box-sizing:border-box;margin:0 16px 8px!important;padding:13px 14px!important;gap:12px!important;
+  border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border))!important;
+  border-radius:18px!important;
+  background:linear-gradient(120deg,var(--chip-on-bg),var(--surface) 78%)!important;
+  box-shadow:0 5px 18px rgba(72,57,146,.08);
+}
+#settings .srow.prem>svg {background:var(--primary)!important;color:#fff!important;stroke:#fff!important}
+#settings .srow.prem .st b {font-size:14px!important;font-weight:700!important}
+#settings .srow.prem .st span {font-size:11.5px!important}
+#settings .srow.prem .pbtn,#settings .srow.prem .pon {background:var(--primary)!important;color:#fff!important}
+#settings .srow.danger {border-color:color-mix(in srgb,var(--danger) 18%,var(--border))!important}
+#settings .srow.danger>svg {background:color-mix(in srgb,var(--danger) 10%,var(--surface))!important;color:var(--danger)!important;stroke:var(--danger)!important}
+#settings .srow.danger .st b {color:var(--danger)!important}
+@media(max-width:420px) {
+  #settings .settings-profile {margin:12px 13px 22px!important;padding:14px!important;gap:12px!important}
+  #settings .settings-profile .av {width:56px!important;height:56px!important;flex-basis:56px!important}
+  #settings .srow:not(.prem),#settings .srow.prem {margin-left:13px!important;margin-right:13px!important}
+  #settings .settings-label {margin-left:19px!important;margin-right:19px!important}
+  #settings .srow:not(.prem) {padding-left:11px!important;padding-right:11px!important;gap:10px!important}
+}
+@media(prefers-reduced-motion:reduce) {
+  #settings .srow:not(.prem) {transition:none!important}
+}
+
+</style>
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>

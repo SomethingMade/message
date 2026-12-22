@@ -3986,6 +3986,22 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #hero-strip .hs-pic {position:relative}
 #hero-strip .hs-video-badge {position:absolute;right:1px;bottom:1px;width:18px;height:18px;border:1px solid rgba(255,255,255,.8);border-radius:50%;display:grid;place-items:center;background:rgba(24,20,38,.8)}
 #hero-strip .hs-video-badge svg {width:10px;height:10px;fill:#fff;stroke:none}
+:root[data-theme="dark"] #thread>.bar,#thread>.bar,
+:root[data-theme="dark"] #groups>.bar,#groups>.bar,
+:root[data-theme="dark"] #groups.chat .bar,#groups.chat .bar {
+  background:var(--header-bg)!important;background-color:var(--header-bg)!important;background-image:none!important;
+  color:var(--text)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important;
+}
+:root[data-theme="dark"] #thread>.bar .icon,#thread>.bar .icon,
+:root[data-theme="dark"] #groups .bar .icon,#groups .bar .icon {
+  color:var(--text)!important;background-color:transparent!important;
+}
+:root[data-theme="dark"] #thread>.bar .icon svg,#thread>.bar .icon svg,
+:root[data-theme="dark"] #groups .bar .icon svg,#groups .bar .icon svg {
+  color:var(--text)!important;stroke:var(--text)!important;
+}
+#thread #th-name,#groups #gr-title,#groups #gr-head {color:var(--text)!important}
+#thread #th-status,#groups #gr-sub {color:var(--muted)!important}
 
 </style>
 </head>

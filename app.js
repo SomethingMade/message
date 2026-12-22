@@ -1435,15 +1435,14 @@ function renderChatListInner(){
     if (prevSrc[uid] !== eff) refreshPreview(uid);
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
     try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
-    let storyItems = [], sf = []; try { storyItems = uid === AI_UID ? [] : liveStories(uid); sf = storyItems.map(storySeen); } catch {}
-    const avData = storyAvatarData(uid, storyItems);
+    let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
     const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const receipt = listReceiptState[uid] || {}, seen = own && ownMeta.ts > 0 && (Number(receipt.read) || 0) >= ownMeta.ts, delivered = own && ownMeta.ts > 0 && (Number(receipt.delivered) || 0) >= ownMeta.ts;
     const tickHtml = `<span class="prev-tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>`;
     const prevText = pv ? (own ? tickHtml : '') + esc(pv) : '';
     const ringOn = sf.length > 0;
     return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
-      <div class="av${avData.hasStatus ? ' status-avatar' : ''}${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="${avData.style}">${avData.inner}${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
+      <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
       <div class="mid"><div class="top"><span class="name">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</span></div>
       <div class="prev">${typingMap[uid] ? '<span class="tp">typing…</span>' : `<span>${prevText}</span>`}</div></div>
       <div class="ci-end">${hasUn ? `<div class="badge">${c.unreadCount > 99 ? '99+' : c.unreadCount}</div>` : ''}<span class="time">${c.pinned ? PIN_SVG : ''}<span>${ts}</span></span></div></div>`;

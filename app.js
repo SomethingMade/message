@@ -386,13 +386,17 @@ async function refreshPreview(uid, force){
   const c = chats[uid]; if (!c) return;
   const t = chatEffText(c);
   if (!force && prevSrc[uid] === t) return;
-  if (prevBusy[uid] === t) return;
-  prevBusy[uid] = t;
+  if (!force && prevBusy[uid]?.text === t) return;
+  const request = { text: t };
+  prevBusy[uid] = request;
   try {
     const p = isE2E(t) ? await decText(uid, t) : (t || '');
+    // A forced refresh (notably after initKeys) supersedes any earlier attempt
+    // that may have rendered the temporary locked-key placeholder.
+    if (prevBusy[uid] !== request) return;
     prevSrc[uid] = t;
     if (previews[uid] !== p || force) { previews[uid] = p; renderChatList(); }
-  } finally { if (prevBusy[uid] === t) delete prevBusy[uid]; }
+  } finally { if (prevBusy[uid] === request) delete prevBusy[uid]; }
 }
 let chatExpT = null;
 const typingMap = {}, typingWatch = {}, disMap = {}, disWatch = {};   // uid -> is typing to me / listener unsubs
@@ -653,7 +657,7 @@ onAuthStateChanged(auth, async user => {
   renderBanner(); checkBackup();
   if (Object.keys(chats).length) {
     decCache.clear(); renderChatList(); if (activeUid) renderMessages(true);
-    Object.keys(chats).forEach(u => refreshPreview(u));
+    Object.keys(chats).forEach(u => refreshPreview(u, true));
   }
   startPrivacySync();
   startPresence();

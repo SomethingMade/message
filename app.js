@@ -622,6 +622,8 @@ onAuthStateChanged(auth, async user => {
   // An authenticated user should never be held on the login screen while optional profile,
   // theme, or wrapper storage work is running.
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  paintOwnHeader();
+  loadUser(user.uid).then(paintOwnHeader);
   if (pendingSignupProfile) {
     const profile = pendingSignupProfile;
     try { await ensureSignupProfile(user, profile); }
@@ -912,6 +914,14 @@ function loadUser(uid){
 const nicks = {};   // uid -> name I gave this contact (only I see it)
 const realName = uid => users[uid]?.name || users[uid]?.username || 'Haba user';
 const uName = uid => uid === AI_UID ? AI_NAME : uid === me?.uid ? 'You' : (nicks[uid] || realName(uid));
+function paintOwnHeader(){
+  const el = $('#own-header-name');
+  if (!el || !me) return;
+  const profile = users[me.uid] || {};
+  const username = String(profile.username || '').trim().replace(/^@+/, '');
+  el.textContent = username ? '@' + username : (profile.name || me.displayName || 'My Account');
+  el.title = el.textContent;
+}
 let nicksUnsub = null;
 const nickKey = () => 'hb_nick|' + (me && me.uid);
 function nickSaveLocal(){ try { localStorage.setItem(nickKey(), JSON.stringify(nicks)); } catch {} }
@@ -3350,6 +3360,7 @@ function editProfile(){
       await update(ref(db, `users/${me.uid}`), up);
       users[me.uid] = { ...(users[me.uid] || {}), ...up };
       if (!bio) delete users[me.uid].bio;
+      paintOwnHeader();
       closeModal(); renderSettings(); renderChatList(); toast('Profile updated');
     } catch (e) {
       console.error(e); btn.disabled = false; btn.textContent = 'Save';

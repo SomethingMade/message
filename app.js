@@ -1690,9 +1690,9 @@ async function removeFcmToken(uid){
   try { if (await isSupported()) await deleteToken(getMessaging(app)); } catch {}
   fcmRegistered = false;
 }
-function sysNotify(uid, txt){
+function sysNotify(uid){
   if (fcmRegistered || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
-  navigator.serviceWorker.ready.then(r => r.showNotification(uName(uid), { body: txt, icon: uAvatar(uid) || undefined, tag: 'dm-' + uid, renotify: true, vibrate: [70, 50, 70], data: { uid } })).catch(() => {});
+  navigator.serviceWorker.ready.then(r => r.showNotification('Haba Messenger', { body: 'You have a new message', icon: uAvatar(uid) || undefined, tag: 'dm-' + uid, renotify: true, vibrate: [70, 50, 70], data: { uid } })).catch(() => {});
 }
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
   const data = e.data || {};
@@ -1711,7 +1711,7 @@ async function notifyMsg(uid, c){
   await loadUser(uid);
   const txt = isE2E(c.text) ? await decText(uid, c.text) : (c.text || 'New message');
   if (!me || uid === activeUid || chatMuted(uid)) return;
-  sysNotify(uid, txt);
+  sysNotify(uid);
   notifUid = uid;
   $('#notif-av').style.backgroundImage = `url('${cssUrl(uAvatar(uid))}')`;
   $('#notif-name').innerHTML = esc(uName(uid)) + vbadge(uid);

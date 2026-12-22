@@ -3982,12 +3982,18 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 </style>
 <style id="chat-doodle-wallpaper-restore">
 /* Keep the doodle wallpaper visible behind direct and group conversation messages. */
-#main, #thread, #groups.chat #gr-body {
+:root:not([data-theme="dark"]) #main,
+:root:not([data-theme="dark"]) #thread,
+:root[data-theme="dark"] #main,
+:root[data-theme="dark"] #thread,
+#groups.chat #gr-body {
   background-color:var(--wa-bg,var(--chat-bg))!important;
   background-image:var(--wa-pattern,var(--wa-doodle))!important;
   background-size:280px 280px!important;
 }
-#msgs, #groups.chat #gr-msgs {
+:root:not([data-theme="dark"]) #msgs,
+:root[data-theme="dark"] #msgs,
+#groups.chat #gr-msgs {
   background-color:transparent!important;
   background-image:none!important;
 }

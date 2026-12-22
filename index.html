@@ -3473,6 +3473,9 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #bnav button.on[data-tab="chats"] svg .cln { stroke:var(--primary)!important; }
 :root[data-theme="dark"] #bnav .bn-pill,:root[data-theme="dark"] #rail-profile.rail-only { background:var(--sheet-bg)!important; }
 @media (min-width:761px) { #bnav { background:var(--rail-bg)!important; background-image:none!important; } }
+/* Keep the dark search container on the same surface as the chat sheet; avoid a black outer capsule behind the input. */
+:root[data-theme="dark"] #side .searchwrap { background:var(--sheet-bg)!important; background-image:none!important; border-radius:0!important; }
+:root[data-theme="dark"] #side .searchwrap input,:root[data-theme="dark"] #side .searchwrap input:focus { background:var(--input)!important; }
 .spin { border-top-color:var(--accent)!important; }
 
 </style>

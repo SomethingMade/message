@@ -33,7 +33,7 @@ const $ = s => document.querySelector(s);
 const AI_UID = "goza-ai-assistant";
 const AI_NAME = "Haba AI";
 const AI_SEED = "Tap to start chatting";
-const AI_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#00a884"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><path d="M48 20c2.2 13 9 20.8 22 23-13 2.2-19.8 10-22 23-2.2-13-9-20.8-22-23 13-2.2 19.8-10 22-23Z" fill="#fff"/><circle cx="72" cy="25" r="4.5" fill="#e9fffb"/><circle cx="24" cy="72" r="3.5" fill="#e9fffb"/></svg>`);
+const AI_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#00a884"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><path d="M48 20c2.2 13 9 20.8 22 23-13 2.2-19.8 10-22 23-2.2-13-9-20.8-22-23 13-2.2 19.8-10 22-23Z" fill="#777777"/><circle cx="72" cy="25" r="4.5" fill="#e9fffb"/><circle cx="24" cy="72" r="3.5" fill="#e9fffb"/></svg>`);
 const PAGE = 30;
 const DEFAULT_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#dfe5e7"/><circle cx="48" cy="35" r="16" fill="#9aa5ab"/><path d="M20 84c4-19 17-27 28-27s24 8 28 27" fill="#9aa5ab"/></svg>`);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -95,14 +95,14 @@ function applySkin(){
   ['--primary', '--inverse', '--accent', '--out-bg', '--out-text', '--seen', '--chat-bg'].forEach(v => st.removeProperty(v));
   if (!k) return;
   const dark = document.documentElement.dataset.theme === 'dark';
-  st.setProperty('--primary', k.c); st.setProperty('--inverse', '#fff'); st.setProperty('--accent', k.c);
-  st.setProperty('--out-bg', k.c); st.setProperty('--out-text', '#fff'); st.setProperty('--seen', k.seen);
+  st.setProperty('--primary', k.c); st.setProperty('--inverse', '#777777'); st.setProperty('--accent', k.c);
+  st.setProperty('--out-bg', k.c); st.setProperty('--out-text', '#777777'); st.setProperty('--seen', k.seen);
   st.setProperty('--chat-bg', dark ? k.bgD : k.bgL);
 }
 function applyTheme(){
   const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = pref;
-  document.querySelector('meta[name=theme-color]').content = '#000000';
+  document.querySelector('meta[name=theme-color]').content = '#ffffff';
   applySkin();
   applyWallpaper();
 }
@@ -1749,7 +1749,7 @@ $('#pill-add').onclick = e => {
 $('#btn-cam').onclick = () => $('#up-cam').click();
 
 /* ---------- Forest hero strip, Chats | Communities segments & search toggle ---------- */
-const HS_ADD_SVG = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+const HS_ADD_SVG = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#777777" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
 function renderHeroStrip(){
   const box = document.getElementById('hero-strip'); if (!box || !me) return;
   try {
@@ -3186,7 +3186,7 @@ function alBuild(){
   const c = lockCfg(), el = $('#applock'); if (!c || !el) return;
   const key = n => `<button type="button" data-k="${n}">${n}</button>`;
   el.innerHTML = `<div class="al-box">
-    <div class="al-logo"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#000"/><circle cx="48" cy="48" r="23" fill="none" stroke="#fff" stroke-width="4"/></svg></div>
+    <div class="al-logo"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#ffffff"/><circle cx="48" cy="48" r="23" fill="none" stroke="#777777" stroke-width="4"/></svg></div>
     <div class="al-title">Haba is locked</div><div class="al-sub" id="al-sub"></div><div class="al-dots" id="al-dots"></div>
     <div class="al-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key).join('')}
       ${c.bio ? `<button type="button" class="ghost" data-k="bio" aria-label="Unlock with fingerprint or face"><svg viewBox="0 0 24 24">${AL_FP}</svg></button>` : '<span></span>'}
@@ -3624,7 +3624,7 @@ async function unblockContact(uid){
 $('#fab').onclick = openContacts;
 /* =============== UPDATES (statuses — same stories/ data as Haba) =============== */
 const STORY_TTL = 24 * 3600e3;
-const TEXT_BGS = ['linear-gradient(135deg, #2E2E2E, #111111)', 'linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045)', 'linear-gradient(135deg, #0A84FF, #5E9CFF)', 'linear-gradient(135deg, #FF6B6B, #FFD93D)', 'linear-gradient(135deg, #2C3E50, #4CA1AF)', 'linear-gradient(135deg, #232526, #414345)', '#000000', 'linear-gradient(135deg, #11998E, #38EF7D)', 'linear-gradient(135deg, #8E2DE2, #4A00E0)', 'linear-gradient(135deg, #F7971E, #FFD200)', 'linear-gradient(135deg, #EB3349, #F45C43)', 'linear-gradient(135deg, #00C6FF, #0072FF)', 'linear-gradient(135deg, #FF9A9E, #FECFEF)', '#1B1B1F', '#FFB020'];
+const TEXT_BGS = ['linear-gradient(135deg, #2E2E2E, #111111)', 'linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045)', 'linear-gradient(135deg, #0A84FF, #5E9CFF)', 'linear-gradient(135deg, #FF6B6B, #FFD93D)', 'linear-gradient(135deg, #2C3E50, #4CA1AF)', 'linear-gradient(135deg, #232526, #414345)', '#ffffff', 'linear-gradient(135deg, #11998E, #38EF7D)', 'linear-gradient(135deg, #8E2DE2, #4A00E0)', 'linear-gradient(135deg, #F7971E, #FFD200)', 'linear-gradient(135deg, #EB3349, #F45C43)', 'linear-gradient(135deg, #00C6FF, #0072FF)', 'linear-gradient(135deg, #FF9A9E, #FECFEF)', '#1B1B1F', '#FFB020'];
 const STORY_FONTS = {
   sans: { n: 'Sans', f: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif', w: 700, c: 'none' },
   serif: { n: 'Serif', f: 'Georgia,"Times New Roman",Times,serif', w: 700, c: 'none' },
@@ -4108,7 +4108,7 @@ function showItem(){
   $('#sv-time').textContent = updAgo(s.createdAt);
   const cap = [s.sharedFrom && s.sharedFrom.name ? `Shared from ${s.sharedFrom.name}` : '', s.caption || ''].filter(Boolean).join('\n');
   $('#sv-cap').textContent = cap; $('#sv-cap').classList.toggle('hidden', !cap);
-  const stage = $('#sv-stage'); stage.innerHTML = ''; stage.style.background = '#000'; stage.classList.remove('shim');
+  const stage = $('#sv-stage'); stage.innerHTML = ''; stage.style.background = '#ffffff'; stage.classList.remove('shim');
   const done = () => { sv.loaded = true; stage.classList.remove('shim'); };
   const url = typeof s.mediaURL === 'string' && /^https:\/\//.test(s.mediaURL) ? s.mediaURL : '';
   if (s.type === 'text') {

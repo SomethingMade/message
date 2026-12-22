@@ -382,6 +382,10 @@ const prevSrc = {}, prevBusy = {};   // uid -> raw text the cached preview came 
 const chatExpired = c => !!(c && c.expiresAt && c.expiresAt <= Date.now());
 const keepGone = c => !c.keepText || (c.clearedAt && (c.keepTs || 0) <= c.clearedAt);   // fallback was deleted, or belongs to a conversation that was cleared
 const chatEffText = c => chatExpired(c) ? (keepGone(c) ? '' : c.keepText) : ((c && c.text) || '');
+const chatPreviewMeta = c => {
+  const exp = chatExpired(c), text = chatEffText(c);
+  return { own: (exp ? c?.keepSender : c?.senderUid) === me?.uid && (exp ? !!text : true), ts: Number(exp && text && c?.keepTs ? c.keepTs : c?.timestamp) || 0 };
+};
 async function refreshPreview(uid, force){
   const c = chats[uid]; if (!c) return;
   const t = chatEffText(c);
@@ -400,6 +404,7 @@ async function refreshPreview(uid, force){
 }
 let chatExpT = null;
 const typingMap = {}, typingWatch = {}, disMap = {}, disWatch = {};   // uid -> is typing to me / listener unsubs
+const listReceiptState = {}, listReceiptWatch = {};
 let chatsUnsub = null;
 let activeUid = null, threadId = null, msgLimit = PAGE, rawMsgs = {};
 let threadUnsubs = [], openSeq = 0;   // openSeq changes on every open/close, so a late callback from an older chat can tell it is stale
@@ -707,7 +712,7 @@ function teardown(){
   Object.keys(nicks).forEach(k => delete nicks[k]);
   closeThread(true);
   Object.keys(chats).forEach(k => delete chats[k]); Object.keys(previews).forEach(k => delete previews[k]); Object.keys(prevSrc).forEach(k => delete prevSrc[k]);
-  Object.values(typingWatch).forEach(f => f()); Object.keys(typingWatch).forEach(k => delete typingWatch[k]); Object.keys(typingMap).forEach(k => delete typingMap[k]); Object.values(disWatch).forEach(f => f()); Object.keys(disWatch).forEach(k => delete disWatch[k]); Object.keys(disMap).forEach(k => delete disMap[k]);
+  Object.values(typingWatch).forEach(f => f()); Object.keys(typingWatch).forEach(k => delete typingWatch[k]); Object.keys(typingMap).forEach(k => delete typingMap[k]); Object.values(disWatch).forEach(f => f()); Object.keys(disWatch).forEach(k => delete disWatch[k]); Object.keys(disMap).forEach(k => delete disMap[k]); Object.values(listReceiptWatch).forEach(f => f()); Object.keys(listReceiptWatch).forEach(k => delete listReceiptWatch[k]); Object.keys(listReceiptState).forEach(k => delete listReceiptState[k]);
   chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
@@ -1186,6 +1191,31 @@ function privacySheet(kind){
 }
 
 /* =============== CHAT LIST =============== */
+function paintListReceipt(uid){
+  const row = [...document.querySelectorAll('#chatlist .ci[data-uid]')].find(el => el.dataset.uid === uid);
+  const tick = row && row.querySelector('.prev-tick'); if (!tick) return;
+  const c = chats[uid], meta = chatPreviewMeta(c), receipt = listReceiptState[uid] || {};
+  const seen = meta.ts > 0 && (Number(receipt.read) || 0) >= meta.ts, delivered = meta.ts > 0 && (Number(receipt.delivered) || 0) >= meta.ts;
+  tick.classList.toggle('seen', seen);
+  tick.classList.toggle('mine-delivered', !seen && delivered);
+  tick.innerHTML = seen || delivered ? TICK_DOUBLE : TICK_SINGLE;
+}
+function syncListReceiptWatchers(uids){
+  if (!me) return;
+  const wanted = new Set(uids.filter(uid => { const meta = chatPreviewMeta(chats[uid]); return uid !== AI_UID && meta.own && meta.ts > 0; }));
+  Object.keys(listReceiptWatch).forEach(uid => {
+    if (wanted.has(uid)) return;
+    listReceiptWatch[uid](); delete listReceiptWatch[uid]; delete listReceiptState[uid];
+  });
+  wanted.forEach(uid => {
+    if (listReceiptWatch[uid]) return;
+    const tid = threadIdFor(me.uid, uid), state = listReceiptState[uid] = { read:0, delivered:0 };
+    const rr = ref(db, `${RT_DM}/${tid}/readReceipts/${uid}`), dr = ref(db, `${RT_DM}/${tid}/deliveredReceipts/${uid}`);
+    const rcb = onValue(rr, s => { state.read = Number(s.val()) || 0; paintListReceipt(uid); }, () => {});
+    const dcb = onValue(dr, s => { state.delivered = Number(s.val()) || 0; paintListReceipt(uid); }, () => {});
+    listReceiptWatch[uid] = () => { off(rr, 'value', rcb); off(dr, 'value', dcb); };
+  });
+}
 function startChatList(){
   const r = ref(db, `${RT_UC}/${me.uid}`);
   const cb = onValue(r, snap => {
@@ -1212,6 +1242,7 @@ function startChatList(){
     Object.keys(chats).forEach(k => delete chats[k]);
     Object.entries(v).forEach(([uid, meta]) => { if (meta && typeof meta === 'object') chats[uid] = meta; });
     const uids = Object.keys(chats);
+    syncListReceiptWatchers(uids);
     if (chatsLoaded) uids.forEach(uid => { const c = chats[uid]; if (!c.hidden && c.senderUid !== me.uid && (c.timestamp || 0) > (old[uid]?.timestamp || 0) && c.text !== AI_SEED && uid !== activeUid) notifyMsg(uid, c); });
     chatsLoaded = true; setTimeout(warmTopThreads, 2500);
     uids.forEach(uid => {   // live "typing…" per conversation
@@ -1400,14 +1431,16 @@ function renderChatListInner(){
 
   const dmHtml = it => {
     const { id: uid, c } = it;
-    const exp = chatExpired(c), eff = chatEffText(c);
-    const own = (exp ? c.keepSender : c.senderUid) === me.uid && (exp ? !!eff : true);
+    const exp = chatExpired(c), eff = chatEffText(c), ownMeta = chatPreviewMeta(c);
+    const own = ownMeta.own;
     if (prevSrc[uid] !== eff) refreshPreview(uid);
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
     try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
     let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
     const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
-    const prevText = pv ? (own ? '<span class="prev-tick">' + TICK_DOUBLE + '</span>' : '') + esc(pv) : '';
+    const receipt = listReceiptState[uid] || {}, seen = own && ownMeta.ts > 0 && (Number(receipt.read) || 0) >= ownMeta.ts, delivered = own && ownMeta.ts > 0 && (Number(receipt.delivered) || 0) >= ownMeta.ts;
+    const tickHtml = `<span class="prev-tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>`;
+    const prevText = pv ? (own ? tickHtml : '') + esc(pv) : '';
     const ringOn = sf.length > 0;
     return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
       <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
@@ -1777,8 +1810,10 @@ function renderHeroStrip(){
       let preview = avatar ? `background-image:url('${cssUrl(avatar)}')` : '';
       let mark = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
       if (latest.type === 'image' && latest.mediaURL) { preview = `background-image:url('${cssUrl(latest.mediaURL)}')`; mark = ''; }
+      else if (latest.type === 'video') { mark = ''; }
       else if (latest.type === 'text') { preview = `background:${safeBg(latest.bgColor)}`; mark = (latest.text || 'Aa').trim().slice(0, 2) || 'Aa'; }
-      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}</i></span><span class="hs-name">My status</span></button>`;
+      const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}${videoBadge}</i></span><span class="hs-name">My status</span></button>`;
     }
     html += uids.map(uid => {
       let nm = uid, av = '', first = uid;
@@ -1940,7 +1975,7 @@ function loadOlder(){
 function markDelivered(messages=rawMsgs){
   if (!threadId || activeUid === AI_UID || !me) return;
   const latest = Object.values(messages || {}).reduce((n, m) => {
-    if (!m || !m.senderUid || m.senderUid === me.uid || (m.expiresAt && m.expiresAt <= Date.now())) return n;
+    if (!m || !m.senderUid || (m.senderUid === me.uid && activeUid !== me.uid) || (m.expiresAt && m.expiresAt <= Date.now())) return n;
     return Math.max(n, Number(m.createdAt) || 0);
   }, 0);
   if (!latest) return;
@@ -2277,6 +2312,7 @@ async function pushMessage(peer, payload, previewEncrypted, fixedKey){
   const ts = payload.createdAt;
   const u = {};
   u[`${RT_DM}/${tid}/messages/${key}`] = payload;
+  if (peer === me.uid) u[`${RT_DM}/${tid}/deliveredReceipts/${me.uid}`] = ts;
   // field-level writes so pinned / hidden / clearedAt on my own node are never wiped
   u[`${RT_UC}/${me.uid}/${peer}/text`] = previewEncrypted;
   u[`${RT_UC}/${me.uid}/${peer}/timestamp`] = ts;

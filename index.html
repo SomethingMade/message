@@ -3975,6 +3975,10 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   #music-island #mi-title {font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce) {#music-island{animation:none}}
+#side .seg-btn {gap:7px}
+#side .seg-btn svg {width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
+#side .seg-btn.on svg {opacity:1}
+#side .seg-btn span {line-height:1}
 
 </style>
 </head>
@@ -4108,8 +4112,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
     <div class="side-sheet" id="side-sheet">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="seg-track" id="seg-track" role="tablist" aria-label="Chats or Communities">
-        <button type="button" class="seg-btn on" id="seg-chats" role="tab" aria-selected="true">Chats</button>
-        <button type="button" class="seg-btn" id="seg-comm" role="tab" aria-selected="false">Communities</button>
+        <button type="button" class="seg-btn on" id="seg-chats" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1.1L3.5 20l1.1-4.4A8.5 8.5 0 1 1 20.5 11.5Z"/></svg><span>Chats</span></button>
+        <button type="button" class="seg-btn" id="seg-comm" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1a5.5 5.5 0 0 1 11 0v1z"/><path d="M16 5.3a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4v.6H17"/></svg><span>Communities</span></button>
       </div>
       <div class="searchwrap">
         <svg class="wa-s-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>

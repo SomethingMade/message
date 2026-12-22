@@ -860,7 +860,7 @@
     },
     "stories": {
       "$uid": {
-        ".read": "auth != null",
+        ".read": "auth != null && ($uid === auth.uid || !root.child('users').child($uid).child('privacy').child('status').exists() || root.child('users').child($uid).child('privacy').child('status').val() === 'everyone' || (root.child('users').child($uid).child('privacy').child('status').val() === 'contacts' && (root.child('contacts').child($uid).child(auth.uid).val() === true || root.child('users').child($uid).child('privacyAllow').child('status').child(auth.uid).val() === true)))",
         ".write": "auth != null && auth.uid === $uid",
         "$sk": {
           ".write": "auth != null && !newData.exists() && data.child('createdAt').val() < now - 86400000",

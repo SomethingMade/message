@@ -266,6 +266,10 @@
         "lastAt": {
           ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
           ".validate": "newData.val() === now"
+        },
+        "lastMessageId": {
+          ".write": "auth != null && root.child('haba_group_members').child($gid).child(auth.uid).exists()",
+          ".validate": "newData.isString()"
         }
       }
     },
@@ -693,6 +697,10 @@
             ".validate": "newData.isNumber()"
           },
           "senderUid": {
+            ".write": "auth != null && auth.uid === $other",
+            ".validate": "newData.isString()"
+          },
+          "lastMessageId": {
             ".write": "auth != null && auth.uid === $other",
             ".validate": "newData.isString()"
           },

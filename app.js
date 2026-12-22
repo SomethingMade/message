@@ -930,10 +930,14 @@ const uName = uid => uid === AI_UID ? AI_NAME : uid === me?.uid ? 'You' : (nicks
 function paintOwnHeader(){
   const el = $('#own-header-name');
   if (!el || !me) return;
+  const label = el.querySelector('.own-header-label'), badge = el.querySelector('.own-header-badge');
+  if (!label || !badge) return;
   const profile = users[me.uid] || {};
   const username = String(profile.username || '').trim().replace(/^@+/, '');
-  el.textContent = username ? '@' + username : (profile.name || me.displayName || 'My Account');
-  el.title = el.textContent;
+  label.textContent = username ? '@' + username : (profile.name || me.displayName || 'My Account');
+  badge.innerHTML = vbadge(me.uid);
+  badge.classList.toggle('hidden', !badge.innerHTML);
+  el.title = label.textContent;
 }
 let nicksUnsub = null;
 const nickKey = () => 'hb_nick|' + (me && me.uid);
@@ -2922,6 +2926,7 @@ async function premiumCheck(){
     if (s.exists()) {
       stopPremiumWatch();
       users[me.uid] = { ...(users[me.uid] || {}), paidVerifiedAt: s.val() };
+      paintOwnHeader();
       closeModal(); toast('Welcome to Haba Premium'); skinGate(); renderSettings(); renderChatList(); if (typeof pgCur !== 'undefined' && pgCur) { pgViewId = null; renderPages(); }
       return true;
     }

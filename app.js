@@ -4443,12 +4443,73 @@ function grPaint(forceBottom){
     prev = m.authorUid;
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
-    h += `<div class="b ${mine ? 'out' : 'in'}">${name}<div class="t">${linkify(esc(m.text))}</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
+    if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
+    h += `<div class="b ${mine ? 'out' : 'in'}" data-key="${esc(m.id)}">${name}<div class="t">${linkify(esc(m.text || ''))}</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
   });
   box.classList.toggle('noav', localStorage.getItem('hm-bav') !== 'on');
   box.innerHTML = h;
   if (forceBottom && (near || sc.scrollTop === 0)) sc.scrollTop = sc.scrollHeight;
 }
+let grMsgLpT = null, grMsgLpX = 0, grMsgLpY = 0;
+function grMsgPopup(b){
+  const id = grCur, key = b && b.dataset.key, m = grMsgs.find(x => x.id === key);
+  if (!id || !m || m.deleted) return;
+  const root = $('#rx-root');
+  root.innerHTML = '<div class="rx-ov"><div class="rx-menu"></div></div>';
+  const ov = root.firstElementChild, menu = ov.querySelector('.rx-menu');
+  const close = () => { root.innerHTML = ''; };
+  const items = [];
+  if (m.text) items.push(['Copy text', () => navigator.clipboard.writeText(m.text).then(() => toast('Copied')).catch(() => toast('Couldn’t copy text'))]);
+  if (m.authorUid === me.uid) items.push(['Delete for everyone', () => grDeleteMsg(id, key), true]);
+  if (!items.length) { close(); return; }
+  items.forEach(([label, fn, danger]) => {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+    if (danger) button.className = 'danger';
+    button.onclick = () => { close(); fn(); }; menu.appendChild(button);
+  });
+  const rect = b.getBoundingClientRect();
+  const clamp = (x, w) => Math.max(8, Math.min(x, innerWidth - w - 8));
+  const place = () => {
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    let top = rect.bottom + 8;
+    if (top + h > innerHeight - 8) top = Math.max(8, rect.top - h - 8);
+    menu.style.left = clamp(rect.left + (rect.width - w) / 2, w) + 'px';
+    menu.style.top = top + 'px';
+  };
+  place();
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+}
+async function grDeleteMsg(id, key){
+  const m = grMsgs.find(x => x.id === key);
+  if (!m || m.authorUid !== me.uid || m.deleted) return;
+  const updates = {
+    [`${RT_GM}/${id}/${key}/text`]: null,
+    [`${RT_GM}/${id}/${key}/deleted`]: true,
+    [`${RT_GM}/${id}/${key}/deletedAt`]: Date.now()
+  };
+  const latest = grMsgs.reduce((a, x) => !a || (x.createdAt || 0) > (a.createdAt || 0) ? x : a, null);
+  if (latest && latest.id === key) updates[`${RT_G}/${id}/lastText`] = DEL_PREVIEW;
+  try { await update(ref(db), updates); }
+  catch { toast('Couldn’t delete message'); }
+}
+(() => {
+  const box = $('#gr-body');
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('#gr-msgs .b[data-key]');
+    if (!b || e.button > 0 || e.target.closest('a,button,input,textarea,video,audio')) return;
+    grMsgLpX = e.clientX; grMsgLpY = e.clientY; clearTimeout(grMsgLpT);
+    grMsgLpT = setTimeout(() => { navigator.vibrate && navigator.vibrate(15); grMsgPopup(b); }, 420);
+  });
+  box.addEventListener('pointermove', e => {
+    if (Math.abs(e.clientX - grMsgLpX) > 8 || Math.abs(e.clientY - grMsgLpY) > 8) clearTimeout(grMsgLpT);
+  });
+  ['pointerup', 'pointercancel'].forEach(type => box.addEventListener(type, () => clearTimeout(grMsgLpT)));
+  box.addEventListener('contextmenu', e => {
+    const b = e.target.closest('#gr-msgs .b[data-key]');
+    if (b) { e.preventDefault(); clearTimeout(grMsgLpT); grMsgPopup(b); }
+  });
+})();
+
 async function grSend(){
   const inp = $('#gr-input'), text = inp.value.trim(), id = grCur; if (!text || !id) return;
   inp.value = ''; inp.style.height = 'auto';
@@ -4611,7 +4672,7 @@ syncNav();
 (() => {
   const ORDER = ['chats', 'updates', 'pages', 'settings'];
   let sx = 0, sy = 0, st = 0, ok = false;
-  const blocked = t => !t || t.closest('input,textarea,select,#pills,#pg-tabs,#gr-tabs,#groups.chat,#msgs,#thread,#sv,#stx,#smd,#viewer,#modal-root,#menu,#notif');
+  const blocked = t => !t || t.closest('input,textarea,select,#pills,#pg-tabs,#gr-tabs,#groups.chat,#msgs,#thread,#updates,#up-list,#sv,#stx,#smd,#viewer,#modal-root,#menu,#notif');
   document.addEventListener('touchstart', e => {
     const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
     ok = e.touches.length === 1 && !blocked(e.target) && !$('#modal-root').firstElementChild && getComputedStyle($('#bnav')).display !== 'none' && ORDER.includes(navCur());

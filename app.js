@@ -1267,7 +1267,7 @@ function fmtListTime(ts){
   if (!ts) return '';
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
   const n = new Date();
-  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const y = new Date(n); y.setDate(n.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
@@ -1277,8 +1277,7 @@ function fmtRowTime(ts){
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
   const n = new Date();
   if (d.toDateString() === n.toDateString()) {
-    const h24 = d.getHours(), h12 = h24 % 12 || 12;
-    return String(h12).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (h24 < 12 ? 'am' : 'pm');
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   const y = new Date(n); y.setDate(n.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
@@ -2037,7 +2036,7 @@ const dayLabel = ts => {
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
 };
-const fmtTime = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const fmtTime = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
 async function renderMessages(keepScroll){
@@ -2460,6 +2459,7 @@ $('#btn-attach').onclick = () => {
 
 /* ---------- custom stickers (stored on this device, per account) ---------- */
 const STK_MAX = 120;
+const MAX_STICKER_BYTES = 10 * 1048576;
 const stkDB = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
@@ -2471,6 +2471,7 @@ const stkDB = (() => {
   const tx = (mode, fn) => open().then(d => new Promise((res, rej) => { const t = d.transaction('st', mode); const q = fn(t.objectStore('st')); t.oncomplete = () => res(q && 'result' in q ? q.result : undefined); t.onerror = t.onabort = () => rej(t.error); }));
   return {
     list: uid => tx('readonly', s => s.getAll(IDBKeyRange.bound(uid + '|', uid + '|\uffff'))).then(a => (a || []).sort((x, y) => y.t - x.t)),
+    get: (uid, id) => tx('readonly', s => s.get(uid + '|' + id)),
     add: (uid, blob) => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return tx('readwrite', s => s.put({ id, t: Date.now(), blob }, uid + '|' + id)).then(() => id); },
     del: (uid, id) => tx('readwrite', s => s.delete(uid + '|' + id))
   };
@@ -2508,7 +2509,7 @@ function openStickerEditor(file){
     ov.querySelector('#sc-x').onclick = done;
     ov.querySelector('#sc-save').onclick = () => {
       cv.toBlob(async b0 => {
-        const go = async b => { try { if (await saveSticker(b)) { toast('Sticker saved'); done(); emoShow('stk'); } } catch (e) { toast('Couldn’t save sticker'); console.error(e); } };
+        const go = async b => { try { if (await saveSticker(b)) { toast('Sticker saved'); done(); if (typeof grCur !== 'undefined' && grCur && !$('#groups').classList.contains('hidden')) grOpenStickerPanel(); else emoShow('stk'); } } catch (e) { toast('Couldn’t save sticker'); console.error(e); } };
         if (b0 && b0.type === 'image/webp') return go(b0);
         cv.toBlob(b => b ? go(b) : toast('Couldn’t save sticker'), 'image/png');
       }, 'image/webp', .92);
@@ -2516,7 +2517,17 @@ function openStickerEditor(file){
   };
   img.src = url;
 }
-$('#stk-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openStickerEditor(f); });
+$('#stk-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > MAX_STICKER_BYTES) return toast('Sticker is too large (max 10 MB)');
+  // Keep animated GIFs intact instead of drawing a single frame into the sticker editor.
+  if (f.type === 'image/gif') {
+    try { if (await saveSticker(f)) { toast('Animated sticker saved'); emoShow('stk'); } }
+    catch (err) { toast('Couldn’t save sticker'); console.error(err); }
+    return;
+  }
+  openStickerEditor(f);
+});
 
 /* WhatsApp-style emoji and sticker panel, opened from the smiley inside the input capsule. */
 (() => {
@@ -2565,7 +2576,8 @@ $('#stk-file').addEventListener('change', e => { const f = e.target.files[0]; e.
     if (sk) {
       const x = stkList.find(v => v.id === sk.dataset.s); if (!x || !activeUid || iBlocked || theyBlocked) return;
       const type = x.blob.type || 'image/webp';
-      sendMediaFile(new File([x.blob], 'sticker.' + (type.includes('png') ? 'png' : 'webp'), { type }), activeUid, threadId, '', true);
+      const ext = type.includes('gif') ? 'gif' : type.includes('png') ? 'png' : 'webp';
+      sendMediaFile(new File([x.blob], 'sticker.' + ext, { type }), activeUid, threadId, '', true);
       closePanel(); return;
     }
     const k = e.target.closest('button[data-e]'); if (!k) return;
@@ -4836,7 +4848,9 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    let content = `<div class="t">${linkify(esc(m.text || ''))}</div>`;
+    let content = m.sticker && m.mediaURL
+      ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
+      : `<div class="t">${linkify(esc(m.text || ''))}</div>`;
     if (m.poll && Array.isArray(m.poll.options)) {
       const votes = m.votes && typeof m.votes === 'object' ? m.votes : {}, total = Object.keys(votes).length;
       content = `<div class="gr-poll"><b class="gr-poll-q">${esc(m.poll.question || 'Poll')}</b>${m.poll.options.map((option, oi) => {
@@ -4846,10 +4860,10 @@ function grPaint(forceBottom){
     } else if (m.event && typeof m.event === 'object') {
       const when = Number(m.event.startsAt), rsvps = m.rsvps && typeof m.rsvps === 'object' ? m.rsvps : {};
       const response = rsvps[me.uid] || '';
-      const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Time not set';
+      const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }) : 'Time not set';
       content = `<div class="gr-event"><b>${esc(m.event.title || 'Group event')}</b><span>${esc(label)}</span>${m.event.location ? `<span>📍 ${esc(m.event.location)}</span>` : ''}<div class="gr-rsvp">${[['yes','Going'],['maybe','Maybe'],['no','Can’t go']].map(([v,t]) => `<button type="button" class="${response === v ? 'chosen' : ''}" data-rsvp="${v}" data-msg="${esc(m.id)}">${t}</button>`).join('')}</div><small>${Object.values(rsvps).filter(v => v === 'yes').length} going</small></div>`;
     }
-    h += `<div class="b ${mine ? 'out' : 'in'}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
+    h += `<div class="b ${mine ? 'out' : 'in'}${m.sticker && m.mediaURL ? ' gr-sticker-msg' : ''}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
   });
   box.classList.toggle('noav', localStorage.getItem('hm-bav') !== 'on');
   box.innerHTML = h;
@@ -5037,6 +5051,52 @@ $('#gr-head').onclick = () => { if (grCur && grMine.has(grCur)) grInfo(); };
 $('#gr-tabs').onclick = e => { const b = e.target.closest('.pill'); if (b) { grTab = b.dataset.t; renderGroups(); } };
 $('#gr-send').onclick = () => { grSend(); $('#gr-input').focus(); };
 $('#gr-tools').onclick = openGroupTools;
+const grStickerPanel = $('#gr-sticker-panel');
+let grStickerUrls = [];
+function grCloseStickerPanel(){ grStickerPanel.classList.add('hidden'); grStickerUrls.forEach(URL.revokeObjectURL); grStickerUrls = []; }
+async function grOpenStickerPanel(){
+  grCloseStickerPanel();
+  let list = []; try { list = await stkDB.list(me.uid); } catch {}
+  if (!list.length) {
+    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
+  } else {
+    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
+      const url = URL.createObjectURL(x.blob); grStickerUrls.push(url);
+      return `<button type="button" data-gr-stk="${esc(x.id)}" title="Send sticker"><img src="${url}" alt="Sticker"></button>`;
+    }).join('');
+  }
+  grStickerPanel.classList.remove('hidden');
+}
+$('#gr-sticker-btn').onclick = grOpenStickerPanel;
+grStickerPanel.addEventListener('click', async e => {
+  const add = e.target.closest('[data-gr-stk-add]');
+  if (add) { grCloseStickerPanel(); $('#gr-stk-file').click(); return; }
+  const b = e.target.closest('[data-gr-stk]'); if (!b) return;
+  const item = await stkDB.get(me.uid, b.dataset.grStk).catch(() => null);
+  if (item?.blob) await grSendSticker(item.blob);
+});
+$('#gr-stk-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) return toast('Choose an image or animated GIF');
+  if (file.size > MAX_STICKER_BYTES) return toast('Sticker is too large (max 10 MB)');
+  if (file.type === 'image/gif') {
+    try { if (await saveSticker(file)) { toast('Animated sticker saved'); await grOpenStickerPanel(); } }
+    catch (err) { toast('Couldn’t save sticker'); console.error(err); }
+  } else openStickerEditor(file);
+});
+async function grSendSticker(blob){
+  const id = grCur; if (!id || !grMine.has(id)) return;
+  if (blob.size > 10 * 1048576) return toast('Sticker is too large (max 10 MB)');
+  grCloseStickerPanel();
+  try {
+    const mime = blob.type || 'image/webp', ext = mime.includes('gif') ? 'gif' : mime.includes('png') ? 'png' : 'webp';
+    const path = `dm_media/group_${id}/${Date.now()}_sticker.${ext}`;
+    const snap = await uploadBytes(sRef(storage, path), blob, { contentType: mime });
+    const url = await getDownloadURL(snap.ref);
+    await grPostSpecial(id, { sticker: true, mediaType: 'image', mediaURL: url }, '🏷️ Sticker');
+  } catch (err) { toast('Couldn’t send sticker'); console.error(err); }
+}
+document.addEventListener('pointerdown', e => { if (!grStickerPanel.classList.contains('hidden') && !e.target.closest('#gr-sticker-panel,#gr-sticker-btn')) grCloseStickerPanel(); });
 $('#gr-input').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 130) + 'px'; });
 $('#gr-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); grSend(); } });
 $('#gr-input').addEventListener('focus', () => setTimeout(() => { const b = $('#gr-body'); b.scrollTop = b.scrollHeight; }, 300));

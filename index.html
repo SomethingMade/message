@@ -3801,6 +3801,148 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 }
 </style>
 
+<style id="auth-reference-redesign">
+#auth.hidden { display:none!important; }
+#auth {
+  position: fixed!important; inset: 0!important; z-index: 10!important;
+  display: flex!important; align-items: center!important; justify-content: center!important;
+  overflow: auto!important; padding: 24px!important;
+  background: radial-gradient(ellipse at 50% 4%, #ffffff 0, #f2fbf6 52%, #eaf5ef 100%)!important;
+  color: #171717!important;
+}
+#auth .wa-auth-shell.auth-device {
+  position: relative!important; z-index: 1!important; display: flex!important; flex-direction: column!important;
+  width: min(430px,100%)!important; max-width: 430px!important; height: min(840px,calc(100dvh - 48px))!important;
+  min-height: 680px!important; margin: 0 auto!important; overflow: hidden!important;
+  border: 1px solid rgba(12,26,18,.1)!important; border-radius: 34px!important; background: #fff!important;
+  box-shadow: 0 28px 80px rgba(13,35,24,.18), 0 3px 12px rgba(13,35,24,.08)!important;
+}
+#auth .auth-visual {
+  position: relative!important; display: flex!important; flex: 0 0 43%!important; min-height: 330px!important;
+  flex-direction: column!important; align-items: center!important; justify-content: flex-end!important;
+  overflow: hidden!important; padding: 16px 24px 27px!important; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 48%, #242424 0, #111 47%, #050505 100%)!important; color: #fff!important;
+}
+#auth .auth-visual::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%); pointer-events:none; }
+#auth .auth-brand { position:absolute!important; z-index:2!important; top:22px!important; left:22px!important; display:flex!important; align-items:center!important; gap:9px!important; color:#fff!important; font-size:13px!important; font-weight:700!important; letter-spacing:.02em!important; }
+#auth .auth-brand-mark { display:grid!important; place-items:center!important; width:28px!important; height:28px!important; color:#fff!important; }
+#auth .auth-brand-mark svg { display:block!important; width:100%!important; height:100%!important; }
+#auth .auth-orb { position:absolute!important; z-index:1!important; width:17px!important; height:17px!important; border-radius:50%!important; pointer-events:none!important; }
+#auth .auth-orb-a { top:54px!important; right:28px!important; background:#baf4c9!important; }
+#auth .auth-orb-b { left:21px!important; top:132px!important; width:11px!important; height:11px!important; background:#e4bef2!important; }
+#auth .auth-orb-c { right:22px!important; bottom:91px!important; width:8px!important; height:8px!important; background:#ffe49d!important; }
+#auth .auth-people { position:relative!important; z-index:2!important; display:block!important; width:min(300px,92%)!important; height:auto!important; flex:none!important; margin:24px auto 2px!important; overflow:visible!important; filter:drop-shadow(0 9px 18px rgba(0,0,0,.27)); }
+#auth .auth-hero-title { position:relative!important; z-index:2!important; max-width:350px!important; margin:0!important; color:#fff!important; text-align:center!important; font-family:inherit!important; font-size:clamp(30px,8vw,38px)!important; font-weight:760!important; line-height:1.02!important; letter-spacing:-1.25px!important; text-transform:none!important; }
+#auth .auth-form-panel {
+  position:relative!important; z-index:3!important; display:flex!important; flex:1 1 auto!important; min-height:0!important;
+  flex-direction:column!important; justify-content:flex-start!important; gap:0!important; overflow-y:auto!important; overscroll-behavior:contain;
+  margin-top:-24px!important; padding:19px 25px 17px!important; border-radius:31px 31px 0 0!important;
+  background:#fff!important; color:#171717!important; box-shadow:0 -5px 18px rgba(0,0,0,.045)!important;
+  scrollbar-width:thin;
+}
+#auth .auth-mode-switch { display:flex!important; justify-content:center!important; align-items:center!important; gap:5px!important; min-height:22px!important; margin:0 auto 10px!important; color:#6c6c72!important; font-size:12px!important; letter-spacing:0!important; text-align:center!important; }
+#auth .auth-mode-switch button { padding:2px 3px!important; color:#111!important; font-size:12.5px!important; font-weight:750!important; text-decoration:underline!important; text-underline-offset:3px!important; }
+#auth .auth-methods { display:flex!important; width:max-content!important; max-width:100%!important; gap:4px!important; margin:0 auto 13px!important; padding:3px!important; border:0!important; border-radius:999px!important; background:#f0f0f2!important; }
+#auth .auth-methods button { min-width:88px!important; min-height:32px!important; padding:6px 15px!important; border-radius:999px!important; background:transparent!important; color:#66666d!important; font-size:12px!important; font-weight:650!important; letter-spacing:.01em!important; }
+#auth .auth-methods button.on { background:#000!important; color:#fff!important; box-shadow:0 2px 6px rgba(0,0,0,.16)!important; }
+#auth #signup-name-wrap { margin:0!important; }
+#auth .auth-fields { position:relative!important; z-index:2!important; width:100%!important; max-width:none!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; color:#171717!important; }
+#auth .auth-fields #pane-mfa { display:none!important; }
+#auth.mfa .auth-mode-switch, #auth.mfa .auth-methods, #auth.mfa #signup-name-wrap, #auth.mfa .or, #auth.mfa .social, #auth.mfa .auth-preview, #auth.mfa .legal { display:none!important; }
+#auth.mfa .auth-fields #pane-email, #auth.mfa .auth-fields #pane-phone { display:none!important; }
+#auth.mfa .auth-fields #pane-mfa { display:block!important; }
+#auth .auth-form-panel .field {
+  display:block!important; box-sizing:border-box!important; width:100%!important; min-width:0!important; height:48px!important; min-height:48px!important;
+  margin:0 0 9px!important; padding:0 15px!important; border:1px solid #e5e5e8!important; border-radius:12px!important;
+  background:#f2f2f4!important; color:#171717!important; font-family:inherit!important; font-size:14px!important; letter-spacing:0!important;
+  box-shadow:none!important; outline:none!important; transition:border-color .16s,background .16s,box-shadow .16s!important;
+}
+#auth .auth-form-panel .field::placeholder { color:#99999f!important; opacity:1!important; }
+#auth .auth-form-panel .field:focus { border-color:#111!important; background:#fff!important; box-shadow:0 0 0 3px rgba(0,0,0,.08)!important; }
+#auth .auth-phone-row { display:flex!important; align-items:stretch!important; gap:8px!important; width:100%!important; }
+#auth .auth-country { display:flex!important; flex:0 0 91px!important; align-items:center!important; gap:4px!important; height:48px!important; box-sizing:border-box!important; padding:0 8px!important; border:1px solid #e5e5e8!important; border-radius:12px!important; background:#f2f2f4!important; }
+#auth .auth-country span { flex:none!important; font-size:13px!important; }
+#auth .auth-country .field { flex:1!important; width:100%!important; height:42px!important; min-height:42px!important; margin:0!important; padding:0 1px!important; border:0!important; border-radius:6px!important; background:transparent!important; font-size:12px!important; text-align:center!important; }
+#auth .auth-phone-row > #phone { flex:1!important; width:1px!important; }
+#auth .auth-password { position:relative!important; }
+#auth .auth-password .field { padding-right:50px!important; }
+#auth #password-toggle { position:absolute!important; top:0!important; right:5px!important; display:grid!important; place-items:center!important; width:40px!important; height:48px!important; border-radius:10px!important; color:#77777d!important; }
+#auth #password-toggle svg { width:18px!important; height:18px!important; fill:none!important; stroke:currentColor!important; stroke-width:1.8!important; stroke-linecap:round!important; stroke-linejoin:round!important; }
+#auth .auth-fields .btn:not(.ghost) {
+  display:flex!important; align-items:center!important; justify-content:center!important; width:100%!important; min-height:48px!important; margin:8px 0 0!important; padding:12px 18px!important;
+  border:1px solid #000!important; border-radius:13px!important; background:#000!important; color:#fff!important;
+  font-family:inherit!important; font-size:13px!important; font-weight:750!important; letter-spacing:.03em!important; text-transform:none!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.12)!important; transition:transform .14s,background .14s,box-shadow .14s!important;
+}
+#auth .auth-fields .btn:not(.ghost):hover { background:#242424!important; filter:none!important; }
+#auth .auth-fields .btn:not(.ghost):active { transform:translateY(1px) scale(.99)!important; }
+#auth .auth-fields .btn:not(.ghost):disabled { opacity:.48!important; }
+#auth .auth-fields .btn.ghost { display:block!important; width:max-content!important; min-height:26px!important; margin:2px 0 0 auto!important; padding:4px 0!important; border:0!important; background:transparent!important; color:#626269!important; font-size:11.5px!important; font-weight:600!important; letter-spacing:0!important; text-decoration:underline!important; text-underline-offset:2px!important; }
+#auth .auth-fields .btn.ghost:hover { background:transparent!important; color:#111!important; }
+#auth .auth-form-panel .btn.ghost.hidden { display:none!important; }
+#auth .or { display:flex!important; align-items:center!important; gap:11px!important; margin:12px 0 8px!important; color:#96969c!important; font-size:10px!important; font-weight:650!important; letter-spacing:.05em!important; text-transform:lowercase!important; }
+#auth .or::before,#auth .or::after { content:""!important; flex:1!important; height:1px!important; background:#e8e8eb!important; }
+#auth .social { display:flex!important; align-items:center!important; justify-content:center!important; gap:10px!important; margin:0!important; }
+#auth .soc, #auth .soc.fb, #auth .soc.xx { display:grid!important; place-items:center!important; width:38px!important; height:38px!important; border:1px solid #e4e4e8!important; border-radius:50%!important; background:#fff!important; color:#171717!important; box-shadow:none!important; }
+#auth .soc.fb { color:#1877f2!important; }
+#auth .soc svg { width:18px!important; height:18px!important; }
+#auth .soc.fb svg { width:20px!important; height:20px!important; }
+#auth .soc:hover { background:#f4f4f5!important; transform:translateY(-1px)!important; }
+#auth .err { min-height:0!important; margin:5px 0 0!important; color:#b42318!important; font-size:11px!important; line-height:1.35!important; text-align:center!important; }
+#auth .wa-preview-cta { display:flex!important; align-items:center!important; gap:9px!important; margin:8px 0 0!important; padding:8px 10px!important; border:1px solid #e8e8eb!important; border-radius:12px!important; background:#fafafa!important; color:#171717!important; text-decoration:none!important; }
+#auth .wa-preview-cta:hover { background:#f4f4f5!important; border-color:#d4d4d8!important; }
+#auth .wa-preview-cta > .wa-pi { display:grid!important; place-items:center!important; width:29px!important; height:29px!important; flex:none!important; border-radius:9px!important; background:#000!important; color:#fff!important; }
+#auth .wa-preview-cta > .wa-pi svg { width:16px!important; height:16px!important; stroke:#fff!important; }
+#auth .wa-preview-cta .wa-pc-txt { flex:1!important; min-width:0!important; }
+#auth .wa-preview-cta b { display:block!important; color:#171717!important; font-size:11px!important; font-weight:700!important; }
+#auth .wa-preview-cta small { display:block!important; margin-top:1px!important; color:#77777e!important; font-size:10px!important; line-height:1.25!important; }
+#auth .wa-preview-cta .wa-arrow { width:14px!important; color:#77777e!important; stroke:#77777e!important; }
+#auth .legal { display:flex!important; justify-content:center!important; align-items:center!important; gap:5px!important; margin:9px 0 0!important; color:#93939a!important; font-size:9px!important; letter-spacing:.01em!important; text-align:center!important; }
+#auth .legal svg { width:12px!important; height:12px!important; color:currentColor!important; stroke:currentColor!important; }
+#auth .mfa-t { margin:3px 0 6px!important; color:#171717!important; text-align:center!important; font-size:15px!important; font-weight:750!important; }
+#auth .mfa-s { margin:0 0 12px!important; color:#77777e!important; text-align:center!important; font-size:12px!important; }
+#auth .mfa-s b { color:#171717!important; }
+:root[data-theme="dark"] #auth { background:radial-gradient(ellipse at 50% 4%,#18221c 0,#0d1511 100%)!important; }
+@media (max-width: 760px) {
+  #auth { align-items:stretch!important; padding:0!important; background:#000!important; }
+  #auth .wa-auth-shell.auth-device { width:100%!important; max-width:none!important; height:100dvh!important; min-height:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; }
+  #auth .auth-visual { flex-basis:43%!important; min-height:315px!important; padding:15px 20px 27px!important; }
+  #auth .auth-brand { top:calc(17px + env(safe-area-inset-top))!important; left:21px!important; }
+  #auth .auth-people { width:min(286px,88%)!important; margin-top:35px!important; }
+  #auth .auth-hero-title { font-size:clamp(30px,8vw,38px)!important; }
+  #auth .auth-form-panel { padding:18px 24px calc(16px + env(safe-area-inset-bottom))!important; }
+}
+@media (max-width: 380px) {
+  #auth .auth-form-panel { padding-left:18px!important; padding-right:18px!important; }
+  #auth .auth-visual { min-height:290px!important; }
+  #auth .auth-people { width:min(250px,85%)!important; }
+  #auth .auth-hero-title { font-size:30px!important; }
+}
+@media (max-height: 730px) and (min-width: 761px) {
+  #auth { padding:8px!important; }
+  #auth .wa-auth-shell.auth-device { height:calc(100dvh - 16px)!important; min-height:0!important; }
+  #auth .auth-visual { min-height:265px!important; }
+  #auth .auth-people { width:260px!important; }
+}
+:root[data-theme="dark"] #auth .wa-auth-shell.auth-device { background:#fff!important; border-color:rgba(12,26,18,.1)!important; box-shadow:0 28px 80px rgba(0,0,0,.36),0 3px 12px rgba(0,0,0,.2)!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel.auth-form-panel { background:#fff!important; color:#171717!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel.auth-form-panel .field { background:#f2f2f4!important; border-color:#e5e5e8!important; color:#171717!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel.auth-form-panel .field:focus { background:#fff!important; border-color:#111!important; }
+:root[data-theme="dark"] #auth .auth-methods { background:#f0f0f2!important; }
+:root[data-theme="dark"] #auth .auth-methods button { color:#66666d!important; }
+:root[data-theme="dark"] #auth .auth-methods button.on { background:#000!important; color:#fff!important; border-color:transparent!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel.auth-form-panel .btn:not(.ghost) { background:#000!important; border-color:#000!important; color:#fff!important; }
+:root[data-theme="dark"] #auth .wa-auth-panel.auth-form-panel .btn.ghost { color:#626269!important; }
+:root[data-theme="dark"] #auth .auth-form-panel .soc, :root[data-theme="dark"] #auth .auth-form-panel .soc.fb, :root[data-theme="dark"] #auth .auth-form-panel .soc.xx { background:#fff!important; border-color:#e4e4e8!important; color:#171717!important; }
+:root[data-theme="dark"] #auth .auth-form-panel .soc.fb { color:#1877f2!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta { background:#fafafa!important; border-color:#e8e8eb!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta:hover { background:#f4f4f5!important; border-color:#d4d4d8!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta b { color:#171717!important; }
+:root[data-theme="dark"] #auth .wa-preview-cta small, :root[data-theme="dark"] #auth .wa-preview-cta .wa-arrow { color:#77777e!important; stroke:#77777e!important; }
+:root[data-theme="dark"] #auth .legal, :root[data-theme="dark"] #auth .auth-mode-switch { color:#77777e!important; }
+@media (prefers-reduced-motion:reduce) { #auth .auth-people { filter:none!important; } #auth .auth-fields .btn { transition:none!important; } }
+</style>
+
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>
@@ -3808,45 +3950,86 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 
 <!-- ============ AUTH ============ -->
 <div id="auth">
-  <div class="wa-auth-shell">
-    <div class="wa-auth-brand">
-      <div class="wa-brand-top"><span class="wa-logo-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
-      <div class="wa-auth-copy">
-        <h1>Your people,<br>all in one place.</h1>
-        <p>A private space to stay close, share moments, and pick up wherever you left off.</p>
+  <main class="wa-auth-shell auth-device" aria-label="Haba sign in">
+    <section class="auth-visual">
+      <div class="auth-orb auth-orb-a" aria-hidden="true"></div>
+      <div class="auth-orb auth-orb-b" aria-hidden="true"></div>
+      <div class="auth-orb auth-orb-c" aria-hidden="true"></div>
+      <div class="auth-brand">
+        <span class="auth-brand-mark" aria-hidden="true"><svg viewBox="585 393 365 365"><path fill="currentColor" fill-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span>
+        <span>Haba Messenger</span>
       </div>
-      <ul class="wa-points">
-        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>End-to-end encrypted conversations</span></li>
-        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Voice notes, photos, groups and status updates</span></li>
-        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span>Pick up your chats on web or mobile</span></li>
-      </ul>
-      <div class="wa-auth-foot"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Private by design. Secured by Haba.</span></div>
-    </div>
-    <div class="wa-auth-panel">
-      <div class="wa-mobile-brand"><span class="wa-logo-mark mobile-brand-mark"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span>Haba Messenger</span></div>
-      <div class="headline">
-        <h1>Welcome to Haba</h1>
-        <p>Sign in with your phone number or email to continue.</p>
-      </div>
-      <div class="card">
-        <div class="tabs" role="tablist" aria-label="Sign-in method"><button type="button" id="tab-email" role="tab">Email</button><button type="button" id="tab-phone" class="on" role="tab">Phone</button></div>
+      <svg class="auth-people" viewBox="0 0 340 230" role="img" aria-label="Three friendly Haba avatars">
+        <defs>
+          <clipPath id="auth-avatar-one"><circle cx="101" cy="84" r="54"/></clipPath>
+          <clipPath id="auth-avatar-two"><circle cx="239" cy="84" r="54"/></clipPath>
+          <clipPath id="auth-avatar-three"><circle cx="170" cy="157" r="49"/></clipPath>
+        </defs>
+        <circle cx="101" cy="84" r="58" fill="#f8cbd5"/>
+        <g clip-path="url(#auth-avatar-one)">
+          <path d="M57 145c5-29 21-39 44-39s40 10 45 39" fill="#66c8bb"/>
+          <rect x="91" y="101" width="20" height="23" rx="9" fill="#d99a7e"/>
+          <ellipse cx="101" cy="82" rx="28" ry="34" fill="#f0b89f"/>
+          <path d="M74 83c-7-28 5-51 29-52 24-1 38 16 31 45-7-4-10-15-12-22-12 9-26 13-45 12z" fill="#50382f"/>
+          <path d="M80 62c7-21 25-27 40-18 7 4 12 12 13 22-15-6-27-14-34-22-4 10-10 16-19 18Z" fill="#67473b"/>
+          <ellipse cx="91" cy="84" rx="3" ry="4" fill="#32241f"/><ellipse cx="112" cy="84" rx="3" ry="4" fill="#32241f"/>
+          <path d="M94 99q7 6 14 0" fill="none" stroke="#9d564f" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="83" cy="92" r="5" fill="#e8968d" opacity=".55"/><circle cx="120" cy="92" r="5" fill="#e8968d" opacity=".55"/>
+        </g>
+        <circle cx="239" cy="84" r="58" fill="#cceef1"/>
+        <g clip-path="url(#auth-avatar-two)">
+          <path d="M193 145c4-29 21-40 46-40s41 11 46 40" fill="#83c4e2"/>
+          <rect x="229" y="101" width="20" height="24" rx="9" fill="#d69b78"/>
+          <ellipse cx="239" cy="83" rx="27" ry="33" fill="#eab28e"/>
+          <path d="M211 77c0-26 14-39 31-39 19 0 30 16 25 40-10-6-16-12-20-20-7 10-19 17-36 19Z" fill="#493329"/>
+          <path d="M205 55q34-31 69 1l-3 17q-33-8-64 0z" fill="#f2ae36"/>
+          <path d="M205 59q34-31 69 1" fill="none" stroke="#d98a22" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="229" cy="84" rx="3" ry="4" fill="#30231f"/><ellipse cx="249" cy="84" rx="3" ry="4" fill="#30231f"/>
+          <path d="M232 98q7 5 14 0" fill="none" stroke="#984f43" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <circle cx="170" cy="157" r="52" fill="#c8f0d1"/>
+        <g clip-path="url(#auth-avatar-three)">
+          <path d="M125 215c5-28 21-39 45-39s40 11 45 39" fill="#f0a51f"/>
+          <rect x="160" y="166" width="20" height="21" rx="9" fill="#d59b7e"/>
+          <ellipse cx="170" cy="151" rx="25" ry="30" fill="#f0b99c"/>
+          <path d="M144 150c-2-24 8-43 27-44 20-1 32 15 27 40-7-7-12-16-14-24-10 11-22 17-40 18z" fill="#39271f"/>
+          <path d="M148 139q7-29 27-29 20 1 25 27-13-4-22-14-10 12-30 16Z" fill="#52382c"/>
+          <ellipse cx="161" cy="153" rx="2.8" ry="3.7" fill="#30231f"/><ellipse cx="179" cy="153" rx="2.8" ry="3.7" fill="#30231f"/>
+          <path d="M164 167q6 5 12 0" fill="none" stroke="#a6554d" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <g transform="rotate(-8 170 120)">
+          <rect x="127" y="101" width="86" height="39" rx="20" fill="#55565b"/>
+          <text x="170" y="127" text-anchor="middle" fill="#fff" font-size="18" font-weight="700" font-family="system-ui,sans-serif">Haba</text>
+        </g>
+        <circle cx="31" cy="42" r="8" fill="#f0c4fa"/><circle cx="310" cy="30" r="10" fill="#baf4c9"/>
+        <circle cx="17" cy="161" r="9" fill="#c8f3f5"/><circle cx="324" cy="166" r="5" fill="#ffe59b"/>
+        <circle cx="294" cy="68" r="4" fill="#c7f3cd"/><circle cx="50" cy="110" r="3" fill="#fff"/>
+      </svg>
+      <h1 id="auth-hero-title" class="auth-hero-title">Let’s get you<br>signed in!</h1>
+    </section>
+    <section class="wa-auth-panel auth-form-panel" aria-label="Sign in or sign up">
+      <div class="auth-mode-switch"><span id="auth-mode-copy">You don’t have an account yet?</span><button type="button" id="auth-mode-toggle">Sign Up</button></div>
+      <div class="tabs auth-methods" role="tablist" aria-label="Sign-in method"><button type="button" id="tab-phone" class="on" role="tab" aria-selected="true">Phone</button><button type="button" id="tab-email" role="tab" aria-selected="false">Email</button></div>
+      <div id="signup-name-wrap" class="hidden"><input class="field" id="signup-name" type="text" placeholder="Your name" autocomplete="name" maxlength="60"></div>
+      <div class="card auth-fields">
         <div id="pane-email" class="hidden">
           <input class="field" id="email" type="email" placeholder="Email address" autocomplete="username">
-          <input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password">
-          <button type="button" class="btn" id="btn-email">Log in</button>
+          <div class="auth-password"><input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password"><button type="button" id="password-toggle" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div id="password-confirm-wrap" class="hidden"><input class="field" id="password-confirm" type="password" placeholder="Confirm password" autocomplete="new-password"></div>
+          <button type="button" class="btn" id="btn-email">Sign In</button>
           <button type="button" class="btn ghost" id="btn-reset">Forgot password?</button>
         </div>
         <div id="pane-phone">
           <div id="phone-step1">
-            <div class="row">
-              <input class="field" id="cc" value="+27" inputmode="tel" aria-label="Country code">
+            <div class="row auth-phone-row">
+              <label class="auth-country"><span aria-hidden="true">🇿🇦</span><input class="field" id="cc" value="+27" inputmode="tel" aria-label="Country code"></label>
               <input class="field" id="phone" type="tel" placeholder="Phone number" inputmode="tel" autocomplete="tel-national">
             </div>
             <button type="button" class="btn" id="btn-sendcode">Send SMS code</button>
           </div>
           <div id="phone-step2" class="hidden">
             <input class="field" id="code" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code">
-            <button type="button" class="btn" id="btn-verify">Verify &amp; log in</button>
+            <button type="button" class="btn" id="btn-verify">Verify &amp; Sign In</button>
             <button type="button" class="btn ghost" id="btn-back-phone">Use a different number</button>
           </div>
         </div>
@@ -3854,28 +4037,20 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
           <p class="mfa-t">Two-step verification</p>
           <p class="mfa-s">Enter the 6-digit code we sent to <b id="mfa-to"></b></p>
           <input class="field" id="mfa-code" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
-          <button type="button" class="btn" id="btn-mfa">Verify &amp; log in</button>
-          <button type="button" class="btn ghost" id="btn-mfa-back">Back to log in</button>
+          <button type="button" class="btn" id="btn-mfa">Verify &amp; Sign In</button>
+          <button type="button" class="btn ghost" id="btn-mfa-back">Back to sign in</button>
         </div>
-        <div class="or"><span>or continue with</span></div>
-        <div class="social">
-          <button type="button" class="soc fb" id="btn-fb" aria-label="Continue with Facebook" title="Continue with Facebook">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg>
-          </button>
-          <button type="button" class="soc xx" id="btn-x" aria-label="Continue with X" title="Continue with X">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-          </button>
-        </div>
-        <div class="err" id="auth-err" role="status" aria-live="polite"></div>
-        <a class="wa-preview-cta" href="?preview=1">
-          <span class="wa-pi"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-          <span class="wa-pc-txt"><b>Explore interactive preview</b><small>Try chats, status and channels — no account needed</small></span>
-          <svg class="wa-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-        </a>
       </div>
-      <p class="legal"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>End-to-end encrypted &middot; Haba Messenger</span></p>
-    </div>
-  </div>
+      <div class="or"><span>or continue with</span></div>
+      <div class="social">
+        <button type="button" class="soc fb" id="btn-fb" aria-label="Continue with Facebook" title="Continue with Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.69.24 2.69.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg></button>
+        <button type="button" class="soc xx" id="btn-x" aria-label="Continue with X" title="Continue with X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></button>
+      </div>
+      <div class="err" id="auth-err" role="status" aria-live="polite"></div>
+      <a class="wa-preview-cta auth-preview" href="?preview=1"><span class="wa-pi"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="wa-pc-txt"><b>Explore the preview</b><small>Try Haba before creating an account</small></span><svg class="wa-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a>
+      <p class="legal"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Private by design · Haba Messenger</span></p>
+    </section>
+  </main>
 </div>
 
 <!-- ============ APP ============ -->

@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGenerator, getMultiFactorResolver, sendEmailVerification, RecaptchaVerifier, PhoneAuthProvider, updatePhoneNumber, signInWithPhoneNumber, signInWithEmailAndPassword, sendPasswordResetEmail, FacebookAuthProvider, TwitterAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGenerator, getMultiFactorResolver, sendEmailVerification, RecaptchaVerifier, PhoneAuthProvider, updatePhoneNumber, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, FacebookAuthProvider, TwitterAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByChild, orderByKey, limitToLast, limitToFirst, startAt, endAt, increment, onDisconnect, serverTimestamp, remove, orderByValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { getStorage, ref as sRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
@@ -413,7 +413,8 @@ const smsErr = e => { const c = e && e.code; return ({
 })[c] || null; };
 const authErr = m => $('#auth-err').textContent = m || '';
 const nice = e => smsErr(e) || (e && e.code ? ({
-  'auth/invalid-credential':'Wrong email or password.', 'auth/user-not-found':'No Haba account with that email — create one in the Haba app first.',
+  'auth/invalid-credential':'Wrong email or password.', 'auth/user-not-found':'No account found with that email. Choose Sign Up to create one.',
+  'auth/email-already-in-use':'An account already uses that email. Choose Sign In instead.', 'auth/weak-password':'Choose a password with at least 6 characters.',
   'auth/wrong-password':'Wrong email or password.', 'auth/invalid-email':'That email address looks invalid.',
   'auth/too-many-requests':'Too many attempts. Try again in a bit.', 'auth/invalid-phone-number':'That phone number looks invalid.',
   'auth/invalid-verification-code':'That code is wrong.', 'auth/code-expired':'Code expired — request a new one.',
@@ -423,8 +424,45 @@ const nice = e => smsErr(e) || (e && e.code ? ({
   'auth/network-request-failed':'No connection. Check your internet and try again.', 'auth/invalid-verification-code':'That code isn’t right. Check it and try again.', 'auth/code-expired':'That code has expired. Go back and sign in again.', 'auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.'
 }[e.code] || e.message.replace('Firebase: ', '')) : ((e && e.message) || 'Something went wrong.'));
 
-$('#tab-email').onclick = () => { $('#tab-email').classList.add('on'); $('#tab-phone').classList.remove('on'); $('#pane-email').classList.remove('hidden'); $('#pane-phone').classList.add('hidden'); authErr(); };
-$('#tab-phone').onclick = () => { $('#tab-phone').classList.add('on'); $('#tab-email').classList.remove('on'); $('#pane-phone').classList.remove('hidden'); $('#pane-email').classList.add('hidden'); authErr(); };
+let authMode = 'signin', pendingSignupProfile = null;
+function setAuthMode(mode){
+  authMode = mode === 'signup' ? 'signup' : 'signin';
+  const signingUp = authMode === 'signup';
+  $('#auth').classList.toggle('signup', signingUp);
+  $('#auth-mode-copy').textContent = signingUp ? 'Already have an account?' : 'You don’t have an account yet?';
+  $('#auth-mode-toggle').textContent = signingUp ? 'Sign In' : 'Sign Up';
+  $('#auth-hero-title').innerHTML = signingUp ? 'Join your people<br>today!' : 'Let’s get you<br>signed in!';
+  if (!signingUp) pendingSignupProfile = null;
+  $('#signup-name-wrap').classList.toggle('hidden', !signingUp);
+  $('#password-confirm-wrap').classList.toggle('hidden', !signingUp);
+  $('#btn-email').textContent = signingUp ? 'Create Account' : 'Sign In';
+  $('#btn-reset').classList.toggle('hidden', signingUp);
+  $('#btn-verify').textContent = signingUp ? 'Create Account' : 'Verify & Sign In';
+  $('#signup-name').required = signingUp;
+  $('#password-confirm').required = signingUp;
+  authErr();
+}
+setAuthMode('signin');
+$('#auth-mode-toggle').onclick = () => {
+  if (!$('#phone-step2').classList.contains('hidden')) { authErr('Finish phone verification or choose a different number first.'); return; }
+  setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
+  $('#signup-name').value = '';
+};
+$('#tab-email').onclick = () => {
+  $('#tab-email').classList.add('on'); $('#tab-email').setAttribute('aria-selected','true');
+  $('#tab-phone').classList.remove('on'); $('#tab-phone').setAttribute('aria-selected','false');
+  $('#pane-email').classList.remove('hidden'); $('#pane-phone').classList.add('hidden'); authErr();
+};
+$('#tab-phone').onclick = () => {
+  $('#tab-phone').classList.add('on'); $('#tab-phone').setAttribute('aria-selected','true');
+  $('#tab-email').classList.remove('on'); $('#tab-email').setAttribute('aria-selected','false');
+  $('#pane-phone').classList.remove('hidden'); $('#pane-email').classList.add('hidden'); authErr();
+};
+$('#password-toggle').onclick = () => {
+  const input = $('#password'), show = input.type === 'password'; input.type = show ? 'text' : 'password';
+  $('#password-toggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  $('#password-toggle').title = show ? 'Hide password' : 'Show password';
+};
 
 /* ----- two-step verification at sign-in (SMS code) ----- */
 let mfaPending = null;
@@ -451,8 +489,38 @@ async function mfaVerify(){
 $('#btn-mfa').onclick = mfaVerify;
 $('#mfa-code').addEventListener('keydown', e => { if (e.key === 'Enter') mfaVerify(); });
 let pendingFb = null;   /* Facebook credential waiting to be linked to an existing account */
+async function ensureSignupProfile(user, profile){
+  if (!user || !profile) return;
+  const r = ref(db, `users/${user.uid}`);
+  if ((await get(r)).exists()) return;
+  await set(r, {
+    name: profile.name || user.displayName || 'Haba user',
+    email: user.email || '', phoneNumber: user.phoneNumber || '', photoURL: user.photoURL || '',
+    createdAt: Date.now(), provider: profile.provider || 'email'
+  });
+}
+async function emailSignup(email, pw){
+  const name = $('#signup-name').value.trim(), confirm = $('#password-confirm').value;
+  if (!name) return authErr('Enter your name.');
+  if (!email || !pw) return authErr('Enter your email and password.');
+  if (pw.length < 6) return authErr('Choose a password with at least 6 characters.');
+  if (pw !== confirm) return authErr('Your passwords don’t match.');
+  const profile = { name, provider: 'email' }; pendingSignupProfile = profile;
+  $('#btn-email').disabled = $('#auth-mode-toggle').disabled = true; authErr();
+  try {
+    const cr = await createUserWithEmailAndPassword(auth, email, pw);
+    try { await ensureSignupProfile(cr.user, profile); } catch (e) { console.warn('signup profile', e); }
+    if (pendingSignupProfile === profile) pendingSignupProfile = null;
+  } catch (e) {
+    if (pendingSignupProfile === profile) pendingSignupProfile = null;
+    authErr(nice(e));
+  } finally {
+    $('#btn-email').disabled = $('#auth-mode-toggle').disabled = false;
+  }
+}
 async function emailLogin(){
   const email = $('#email').value.trim(), pw = $('#password').value;
+  if (authMode === 'signup') return emailSignup(email, pw);
   if (!email || !pw) return authErr('Enter your email and password.');
   $('#btn-email').disabled = true; authErr();
   try {
@@ -468,6 +536,7 @@ async function emailLogin(){
 }
 $('#btn-email').onclick = emailLogin;
 $('#password').addEventListener('keydown', e => { if (e.key === 'Enter') emailLogin(); });
+$('#password-confirm').addEventListener('keydown', e => { if (e.key === 'Enter' && authMode === 'signup') emailLogin(); });
 $('#btn-reset').onclick = async () => {
   const email = $('#email').value.trim(); if (!email) return authErr('Enter your email above first.');
   try { await sendPasswordResetEmail(auth, email); authErr(''); toast('Password reset email sent'); } catch (e) { authErr(nice(e)); }
@@ -486,6 +555,7 @@ async function socialEnsureProfile(user, provider){
 }
 getRedirectResult(auth).then(r => { if (r && r.user) socialEnsureProfile(r.user, (r.providerId || '').indexOf('twitter') >= 0 ? 'x' : 'facebook'); }).catch(e => { if (e && e.code) authErr(nice(e)); });
 async function socialLogin(btn, provider, kind){
+  if (pendingSignupProfile) return authErr('Finish creating your account first.');
   const label = kind === 'x' ? 'X' : 'Facebook';
   authErr(''); $('#btn-fb').disabled = $('#btn-x').disabled = true;
   try {
@@ -519,28 +589,41 @@ function getVerifier(){
   return verifier;
 }
 $('#btn-sendcode').onclick = async () => {
+  const signupName = authMode === 'signup' ? $('#signup-name').value.trim() : '';
+  if (authMode === 'signup' && !signupName) return authErr('Enter your name.');
   let cc = $('#cc').value.trim(), num = $('#phone').value.trim().replace(/[\s()-]/g, '');
   if (!cc.startsWith('+')) cc = '+' + cc;
   if (num.startsWith('0')) num = num.slice(1);
   if (num.startsWith('+')) { cc = ''; }
   if (!num) return authErr('Enter your phone number.');
+  if (authMode === 'signup') pendingSignupProfile = { name: signupName, provider: 'phone' };
   $('#btn-sendcode').disabled = true; authErr();
   try { confirmation = await signInWithPhoneNumber(auth, cc + num, getVerifier()); $('#phone-step1').classList.add('hidden'); $('#phone-step2').classList.remove('hidden'); $('#code').focus(); }
-  catch (e) { authErr(nice(e)); }
+  catch (e) { if (authMode === 'signup') pendingSignupProfile = null; authErr(nice(e)); }
   $('#btn-sendcode').disabled = false;
 };
 $('#btn-verify').onclick = async () => {
   const code = $('#code').value.trim(); if (!code || !confirmation) return;
   $('#btn-verify').disabled = true; authErr();
-  try { await confirmation.confirm(code); } catch (e) { authErr(nice(e)); }
+  const profile = authMode === 'signup' ? pendingSignupProfile : null;
+  try {
+    const cr = await confirmation.confirm(code);
+    if (profile) { try { await ensureSignupProfile(cr.user, profile); } catch (e) { console.warn('phone signup profile', e); } if (pendingSignupProfile === profile) pendingSignupProfile = null; }
+  } catch (e) { authErr(nice(e)); }
   $('#btn-verify').disabled = false;
 };
-$('#btn-back-phone').onclick = () => { $('#phone-step2').classList.add('hidden'); $('#phone-step1').classList.remove('hidden'); $('#code').value = ''; authErr(); };
+$('#btn-back-phone').onclick = () => { $('#phone-step2').classList.add('hidden'); $('#phone-step1').classList.remove('hidden'); $('#code').value = ''; if (authMode === 'signup') pendingSignupProfile = null; authErr(); };
 
 /* =============== SESSION =============== */
 onAuthStateChanged(auth, async user => {
   if (!user) { teardown(); me = null; skinOK = false; refreshSkin(); $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
   me = user;
+  if (pendingSignupProfile) {
+    const profile = pendingSignupProfile;
+    try { await ensureSignupProfile(user, profile); }
+    catch (e) { console.warn('new-account profile setup', e); }
+    if (pendingSignupProfile === profile) pendingSignupProfile = null;
+  }
   skinOK = localStorage.getItem('hm-skinok:' + user.uid) === '1'; refreshSkin(); skinGate();
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   $('#chatlist').innerHTML = '<div class="spin"></div>';
@@ -1546,7 +1629,17 @@ function renderHeroStrip(){
       }
     });
     const sl = box.scrollLeft;
+    const mine = liveStories(me.uid);
     let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${HS_ADD_SVG}</button>`;
+    if (mine.length) {
+      const latest = mine[mine.length - 1];
+      const avatar = String(uAvatar(me.uid) || '');
+      let preview = avatar ? `background-image:url('${cssUrl(avatar)}')` : '';
+      let mark = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
+      if (latest.type === 'image' && latest.mediaURL) { preview = `background-image:url('${cssUrl(latest.mediaURL)}')`; mark = ''; }
+      else if (latest.type === 'text') { preview = `background:${safeBg(latest.bgColor)}`; mark = (latest.text || 'Aa').trim().slice(0, 2) || 'Aa'; }
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}</i></span><span class="hs-name">My status</span></button>`;
+    }
     html += uids.map(uid => {
       let nm = uid, av = '', first = uid;
       try { nm = String(uName(uid) || uid); } catch {}
@@ -1556,7 +1649,8 @@ function renderHeroStrip(){
       const bgStyle = url ? (/^url\(/.test(url) || url.startsWith('linear-gradient') ? `background-image:${url}` : `background-image:url('${url}')`) : '';
       return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${bgStyle}">${!url ? esc((first[0] || '?').toUpperCase()) : ''}</i></span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
-    const sig = uids.join(',') + '|' + html.length + ':' + uids.length;
+    const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
+    const sig = uids.join(',') + '|' + mineSig + '|' + html.length + ':' + uids.length;
     if (box.dataset.sig !== sig || !box.firstElementChild) {
       box.dataset.sig = sig;
       box.innerHTML = html;
@@ -1609,7 +1703,7 @@ function closeSideSearch(reset){
   if (hsBox) hsBox.addEventListener('click', e => {
     if (e.target.closest('[data-hs-add]')) {
       e.stopPropagation();
-      try { openTextComposer(); } catch {}
+      try { addStatusSheet(); } catch { toast('Couldn’t open status options'); }
       return;
     }
     const it = e.target.closest('[data-hs-uid]');

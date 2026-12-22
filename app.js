@@ -1466,7 +1466,7 @@ $('#chatlist').addEventListener('click', e => {
   if (ci.dataset.gid) return openGroupFromChats(ci.dataset.gid);
   if (!ci.dataset.uid) return;
   if (target?.closest('.av.hasst')) return openStoryFor(ci.dataset.uid);   // avatar with a status ring → watch it
-  openThread(ci.dataset.uid);
+  goChat(ci.dataset.uid);
 }, { capture: true });
 $('#filter').addEventListener('input', () => { archiveView = false; chatFilter = 'all'; renderChatList(); });
 $('#filter').addEventListener('search', () => { archiveView = false; if (!$('#filter').value.trim()) chatFilter = 'all'; renderChatList(); });

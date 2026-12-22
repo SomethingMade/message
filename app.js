@@ -619,14 +619,19 @@ onAuthStateChanged(auth, async user => {
   $('#auth-loading').classList.add('hidden');
   if (!user) { teardown(); me = null; skinOK = false; refreshSkin(); $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
   me = user;
+  // An authenticated user should never be held on the login screen while optional profile,
+  // theme, or wrapper storage work is running.
+  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   if (pendingSignupProfile) {
     const profile = pendingSignupProfile;
     try { await ensureSignupProfile(user, profile); }
     catch (e) { console.warn('new-account profile setup', e); }
     if (pendingSignupProfile === profile) pendingSignupProfile = null;
   }
-  skinOK = localStorage.getItem('hm-skinok:' + user.uid) === '1'; refreshSkin(); skinGate();
-  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  try { skinOK = localStorage.getItem('hm-skinok:' + user.uid) === '1'; }
+  catch { skinOK = false; }
+  try { refreshSkin(); skinGate(); }
+  catch (e) { console.warn('optional skin setup', e); }
   $('#chatlist').innerHTML = '<div class="spin"></div>';
   paintCached();                                   // chat list from the offline DB right away, before keys/network
   try { await initKeys(); } catch (e) { console.warn('key init', e); keyState = 'locked'; }

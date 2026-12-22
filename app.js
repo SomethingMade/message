@@ -1515,6 +1515,23 @@ $('#chatlist').addEventListener('contextmenu', e => {
   cl.addEventListener('pointermove', e => { if (Math.abs(e.clientX - lpX) > 8 || Math.abs(e.clientY - lpY) > 8) clearTimeout(lpT); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cl.addEventListener(t, () => clearTimeout(lpT)));
 })();
+function chatMuted(uid, at = Date.now()){
+  const until = Number(chats[uid]?.mutedUntil) || 0;
+  return until === -1 || until > at;
+}
+function openChatMuteSheet(uid){
+  const choices = [['1 hour', 3600000], ['8 hours', 28800000], ['1 day', 86400000], ['Always', -1]];
+  const ov = modal(`<h3>Mute notifications</h3><p style="color:var(--muted);margin:0 0 10px;font-size:13.5px">Messages still arrive and remain unread; only alerts from this chat are muted.</p>${choices.map(([label, value]) => `<button type="button" class="sh" data-mute="${value}">${label}</button>`).join('')}${chatMuted(uid) ? '<button type="button" class="sh" data-mute="0">Unmute</button>' : ''}<button type="button" class="btn ghost" id="mute-cancel" style="margin-top:8px;width:100%">Cancel</button>`);
+  ov.querySelector('#mute-cancel').onclick = closeModal;
+  ov.querySelectorAll('[data-mute]').forEach(button => button.onclick = async () => {
+    const choice = Number(button.dataset.mute), until = choice === 0 ? null : choice === -1 ? -1 : Date.now() + choice;
+    try {
+      await update(ref(db, `${RT_UC}/${me.uid}/${uid}`), { mutedUntil: until });
+      if (chats[uid]) chats[uid].mutedUntil = until;
+      closeModal(); renderChatList(); toast(until ? 'Chat notifications muted' : 'Chat notifications on');
+    } catch { toast('Couldn’t update notification settings'); }
+  });
+}
 async function chatSheet(uid){
   await loadUser(uid);
   if (!me) return;
@@ -1525,6 +1542,7 @@ async function chatSheet(uid){
     ${rowBtn('cs-pin', 'pin', c.pinned ? 'Unpin chat' : 'Pin chat')}
     <button type="button" class="sh hasic" id="cs-fav"><svg viewBox="0 0 24 24" style="width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>${getFavs().includes(uid) ? 'Remove from favourites' : 'Add to favourites'}</span></button>
     ${rowBtn('cs-archive', 'archive', arch ? 'Unarchive chat' : 'Archive chat')}
+    ${rowBtn('cs-mute', 'bell', chatMuted(uid) ? 'Change notification mute' : 'Mute notifications')}
     <button type="button" class="sh hasic" id="cs-unread">${ic('bell')}<span>${c.unreadCount > 0 ? 'Mark as read' : 'Mark as unread'}</span></button>
     ${rowBtn('cs-info', 'user', 'View contact')}
     ${uid === AI_UID || uid === me.uid ? '' : `<button type="button" class="sh hasic" id="cs-nick">${ic('pen')}<span>Edit name</span></button>`}
@@ -1534,6 +1552,7 @@ async function chatSheet(uid){
   ov.querySelector('#cs-fav').onclick = () => { closeModal(); const on = toggleFav(uid); toast(on ? 'Added to Favourites' : 'Removed from Favourites'); };
   ov.querySelector('#cs-pin').onclick = () => { closeModal(); update(ref(db, base), { pinned: c.pinned ? null : Date.now() }).catch(() => toast('Couldn’t update')); };
   ov.querySelector('#cs-archive').onclick = () => { closeModal(); toggleArchive(uid, !arch); };
+  ov.querySelector('#cs-mute').onclick = () => { closeModal(); openChatMuteSheet(uid); };
   ov.querySelector('#cs-unread').onclick = () => { closeModal(); update(ref(db, base), { unreadCount: c.unreadCount > 0 ? 0 : Math.max(1, c.unreadCount || 0) }).catch(() => toast('Couldn’t update')); };
   ov.querySelector('#cs-info').onclick = () => { closeModal(); showProfile(uid); };
   const csn = ov.querySelector('#cs-nick'); if (csn) csn.onclick = () => { closeModal(); editNickname(uid); };
@@ -1686,11 +1705,12 @@ const sysNotifSub = () => !('Notification' in window) ? 'Not supported on this d
 let notifT = null, notifUid = null, chatsLoaded = false;
 const hideNotif = () => { const n = $('#notif'); n.classList.remove('show'); n.style.transform = ''; clearTimeout(notifT); };
 async function notifyMsg(uid, c){
-  if (me && uid !== activeUid) msgPing();
-  if (localStorage.getItem('hm-notif') === 'off') return;
+  const muted = chatMuted(uid);
+  if (me && uid !== activeUid && !muted) msgPing();
+  if (muted || localStorage.getItem('hm-notif') === 'off') return;
   await loadUser(uid);
   const txt = isE2E(c.text) ? await decText(uid, c.text) : (c.text || 'New message');
-  if (!me || uid === activeUid) return;
+  if (!me || uid === activeUid || chatMuted(uid)) return;
   sysNotify(uid, txt);
   notifUid = uid;
   $('#notif-av').style.backgroundImage = `url('${cssUrl(uAvatar(uid))}')`;

@@ -712,6 +712,10 @@
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isBoolean()"
           },
+          "mutedUntil": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || newData.isNumber()"
+          },
           "clearedAt": {
             ".validate": "newData.isNumber()"
           },

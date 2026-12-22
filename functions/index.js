@@ -51,6 +51,8 @@ exports.notifyDirectMessage = onValueWritten(
     if (!after.lastMessageId || after.lastMessageId === before.lastMessageId) return;
     // On the sender's own chat-list row senderUid equals recipientUid; notify only the other account.
     if (after.senderUid !== peerUid || recipientUid === peerUid || peerUid === AI_UID) return;
+    const mutedUntil = Number(after.mutedUntil) || 0;
+    if (mutedUntil === -1 || mutedUntil > Date.now()) return;
     await sendToUser(recipientUid, { uid: peerUid });
   }
 );

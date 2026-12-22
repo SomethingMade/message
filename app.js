@@ -1435,14 +1435,15 @@ function renderChatListInner(){
     if (prevSrc[uid] !== eff) refreshPreview(uid);
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
     try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
-    let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
+    let storyItems = [], sf = []; try { storyItems = uid === AI_UID ? [] : liveStories(uid); sf = storyItems.map(storySeen); } catch {}
+    const avData = storyAvatarData(uid, storyItems);
     const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const receipt = listReceiptState[uid] || {}, seen = own && ownMeta.ts > 0 && (Number(receipt.read) || 0) >= ownMeta.ts, delivered = own && ownMeta.ts > 0 && (Number(receipt.delivered) || 0) >= ownMeta.ts;
     const tickHtml = `<span class="prev-tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>`;
     const prevText = pv ? (own ? tickHtml : '') + esc(pv) : '';
     const ringOn = sf.length > 0;
     return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
-      <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
+      <div class="av${avData.hasStatus ? ' status-avatar' : ''}${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="${avData.style}">${avData.inner}${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
       <div class="mid"><div class="top"><span class="name">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</span></div>
       <div class="prev">${typingMap[uid] ? '<span class="tp">typing…</span>' : `<span>${prevText}</span>`}</div></div>
       <div class="ci-end">${hasUn ? `<div class="badge">${c.unreadCount > 99 ? '99+' : c.unreadCount}</div>` : ''}<span class="time">${c.pinned ? PIN_SVG : ''}<span>${ts}</span></span></div></div>`;
@@ -1815,16 +1816,16 @@ function renderHeroStrip(){
       html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}${videoBadge}</i></span><span class="hs-name">My status</span></button>`;
     }
     html += uids.map(uid => {
-      let nm = uid, av = '', first = uid;
+      let nm = uid, first = uid;
       try { nm = String(uName(uid) || uid); } catch {}
-      try { av = String(uAvatar(uid) || ''); } catch {}
       first = (nm || uid).trim().split(/\s+/)[0] || nm;
-      const url = av ? cssUrl(av) : '';
-      const bgStyle = url ? (/^url\(/.test(url) || url.startsWith('linear-gradient') ? `background-image:${url}` : `background-image:url('${url}')`) : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${bgStyle}">${!url ? esc((first[0] || '?').toUpperCase()) : ''}</i></span><span class="hs-name">${esc(first)}</span></button>`;
+      const avData = storyAvatarData(uid);
+      const fallback = !avData.hasStatus && !uAvatar(uid) ? esc((first[0] || '?').toUpperCase()) : '';
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${avData.style}">${avData.inner || fallback}</i></span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
-    const sig = uids.join(',') + '|' + mineSig + '|' + html.length + ':' + uids.length;
+    const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');
+    const sig = uids.join(',') + '|' + mineSig + '|' + othersSig + '|' + html.length + ':' + uids.length;
     if (box.dataset.sig !== sig || !box.firstElementChild) {
       box.dataset.sig = sig;
       box.innerHTML = html;
@@ -3755,6 +3756,14 @@ const stories = {}, storyWatch = {};
 let storyAuthors = {}, storiesUnsub = null, updatesHist = false, svHist = false, upRaf = 0;
 const updSeenKey = () => 'hm-upd-seen:' + (me ? me.uid : '');
 const liveStories = uid => (uid !== (me && me.uid) && !canSeeStatus(uid)) ? [] : Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
+const storyAvatarData = (uid, list = liveStories(uid)) => {
+  const latest = list[list.length - 1];
+  if (!latest) return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: false };
+  if (latest.type === 'image' && latest.mediaURL) return { style: `background-image:url('${cssUrl(latest.mediaURL)}')`, inner: '', hasStatus: true };
+  if (latest.type === 'text') return { style: `background:${safeBg(latest.bgColor)}`, inner: `<span class="status-avatar-text">${esc(Array.from(String(latest.text || 'Aa').trim()).slice(0, 2).join('') || 'Aa')}</span>`, hasStatus: true };
+  if (latest.type === 'video') return { style: 'background:var(--input)', inner: '<svg class="status-avatar-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', hasStatus: true };
+  return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: true };
+};
 const storySeen = s => !!(s.views && me && s.views[me.uid]);
 const updatesOpen = () => !$('#updates').classList.contains('hidden');
 function updAgo(ts){
@@ -3826,9 +3835,10 @@ function renderUpdates(){
   const rows = Object.keys(stories).filter(u => u !== me.uid && u !== AI_UID).map(uid => { const it = liveStories(uid); return it.length ? { uid, it, last: it[it.length - 1].createdAt, seen: it.every(storySeen) } : null; }).filter(Boolean);
   const order = (a, b) => known(b.uid) - known(a.uid) || b.last - a.last;
   const fresh = rows.filter(r => !r.seen).sort(order), seen = rows.filter(r => r.seen).sort(order);
-  const row = r => `<div class="crow urow" data-uid="${esc(r.uid)}"><div class="ring">${ringSvg(r.it.map(storySeen))}<div class="av" style="background-image:url('${cssUrl(uAvatar(r.uid))}')"></div></div><div class="mid"><b>${esc(uName(r.uid))}${vbadge(r.uid)}</b><span>${updAgo(r.last)}</span></div></div>`;
+  const row = r => { const av = storyAvatarData(r.uid, r.it); return `<div class="crow urow" data-uid="${esc(r.uid)}"><div class="ring">${ringSvg(r.it.map(storySeen))}<div class="av status-avatar" style="${av.style}">${av.inner}</div></div><div class="mid"><b>${esc(uName(r.uid))}${vbadge(r.uid)}</b><span>${updAgo(r.last)}</span></div></div>`; };
+  const myAv = storyAvatarData(me.uid, mine);
   const own = mine.length
-    ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
+    ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av status-avatar" style="${myAv.style}">${myAv.inner}</div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
     : `<div class="crow urow" data-act="add"><div class="ring"><div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div><span class="plus">+</span></div><div class="mid"><b>My status</b><span>Tap to add status update</span></div></div>`;
   const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}#t=0.1" muted preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
   $('#up-list').innerHTML = upq.map(jobRow).join('') + own

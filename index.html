@@ -3949,6 +3949,15 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #settings .settings-gap { margin-left:0!important; margin-right:0!important; }
 #settings .srow { min-width:0; }
 </style>
+<style id="group-chat-wallpaper-parity">
+/* Give group conversations the same full-height wallpaper canvas as direct chats. */
+#groups.chat #gr-body { display:flex!important; flex-direction:column!important; background-color:var(--wa-bg,var(--chat-bg))!important; background-image:var(--wa-pattern,var(--wa-doodle))!important; background-size:340px 340px!important; }
+#groups.chat #gr-msgs { flex:1 0 auto!important; min-height:100%!important; background:transparent!important; background-color:transparent!important; background-image:none!important; }
+#groups.chat #gr-msgs .b.in { background-color:var(--in-bg)!important; color:var(--in-text)!important; }
+#groups.chat #gr-msgs .b.out { background-color:var(--out-bg)!important; color:var(--out-text)!important; }
+:root:not([data-theme="dark"]) #groups.chat #gr-body { background-color:var(--wa-bg,#f2f2f4)!important; background-image:var(--wa-pattern,var(--wa-doodle))!important; }
+:root[data-theme="dark"] #groups.chat #gr-body { background-color:var(--wa-bg,#000000)!important; background-image:var(--wa-pattern,var(--wa-doodle))!important; }
+</style>
 
 </head>
 <body>

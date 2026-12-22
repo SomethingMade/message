@@ -700,6 +700,7 @@ function applyMyPresence(){
   }
 }
 function teardown(){
+  vnStop(); muStop();
   obQ = []; warmed = false; netUI();
   if (chatsUnsub) { chatsUnsub(); chatsUnsub = null; }
   if (nicksUnsub) { nicksUnsub(); nicksUnsub = null; }
@@ -1881,7 +1882,7 @@ window.addEventListener('popstate', () => {
 function closeThread(silent){
   openSeq++;
   if (rec) stopRec(false);
-  vnStop(); muStop(); tSndStop();
+  tSndStop();
   threadUnsubs.forEach(f => f()); threadUnsubs = [];
   if (threadId && me && !silent) set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false).catch(() => {});
   activeUid = null; threadId = null; rawMsgs = {}; replyTo = null; $('#composer').classList.remove('ai');
@@ -2722,7 +2723,7 @@ function vnPaint(){
     el.querySelector('.vn-spd').textContent = vnRate + '×';
   });
 }
-function vnStop(){ vnTok++; if (vnAudio) vnAudio.pause(); vnAudio = null; vnKey = null; }
+function vnStop(){ const a = vnAudio; vnTok++; if (a) { a.pause(); musicIslandHide(a, true); } vnAudio = null; vnKey = null; }
 async function vnToggle(key, frac){
   const m = rawMsgs[key]; if (!m) return;
   if (vnKey === key && vnAudio) {
@@ -2734,8 +2735,12 @@ async function vnToggle(key, frac){
   try {
     const src = await mediaSrc(m, activeUid); if (vnKey !== key || tok !== vnTok) return;
     const a = vnAudio = new Audio(src); a.playbackRate = vnRate;
-    a.ontimeupdate = a.onplay = a.onpause = vnPaint;
-    a.onended = () => { vnStop(); vnPaint(); };
+    const sender = m.senderUid ? uName(m.senderUid) : 'Direct message';
+    const voiceTrack = { trackName:'Voice message', artistName:m.duration ? fmtDur(m.duration) + ' voice note' : 'Voice note', artworkUrl:'', kind:'voice' };
+    a.ontimeupdate = vnPaint;
+    a.onplay = () => { vnPaint(); musicIslandShow(a, voiceTrack, `VOICE NOTE · ${sender}`); };
+    a.onpause = () => { vnPaint(); musicIslandUpdate(a); };
+    a.onended = () => { if (vnAudio === a) { vnStop(); vnPaint(); } };
     if (frac != null) a.addEventListener('loadedmetadata', () => { const d = vnDur(m); if (d) a.currentTime = frac * d; }, { once: true });
     await a.play(); vnPaint();
   } catch { toast('Couldn’t play voice message'); vnStop(); vnPaint(); }
@@ -2761,8 +2766,9 @@ function musicIslandShow(audio, track, source){
   $('#mi-artist').textContent = track.artistName || 'Haba music';
   art.style.backgroundImage = track.artworkUrl ? `url("${cssUrl(track.artworkUrl)}")` : '';
   art.classList.toggle('has-art', !!track.artworkUrl);
+  art.classList.toggle('is-voice', track.kind === 'voice');
   el.classList.toggle('is-paused', audio.paused);
-  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume music' : 'Pause music');
+  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume playback' : 'Pause playback');
   $('#mi-toggle').title = audio.paused ? 'Resume' : 'Pause';
   $('#mi-toggle .mi-pause').classList.toggle('hidden', audio.paused);
   $('#mi-toggle .mi-play').classList.toggle('hidden', !audio.paused);
@@ -2771,7 +2777,7 @@ function musicIslandShow(audio, track, source){
 function musicIslandUpdate(audio){
   if (!audio || musicIslandAudio !== audio || musicIslandDismissedAudio === audio) return;
   $('#music-island').classList.toggle('is-paused', audio.paused);
-  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume music' : 'Pause music');
+  $('#mi-toggle').setAttribute('aria-label', audio.paused ? 'Resume playback' : 'Pause playback');
   $('#mi-toggle').title = audio.paused ? 'Resume' : 'Pause';
   $('#mi-toggle .mi-pause').classList.toggle('hidden', audio.paused);
   $('#mi-toggle .mi-play').classList.toggle('hidden', !audio.paused);

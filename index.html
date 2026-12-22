@@ -3954,6 +3954,9 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 }
 #music-island .mi-art svg {width:23px;height:23px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #music-island .mi-art.has-art svg {display:none}
+#music-island .mi-art .mi-voice {display:none}
+#music-island .mi-art.is-voice .mi-music {display:none}
+#music-island .mi-art.is-voice .mi-voice {display:block}
 #music-island .mi-copy {flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 #music-island #mi-source {font-size:9px;line-height:1.1;font-weight:750;letter-spacing:.12em;color:#b8aaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #music-island #mi-title {font-size:13px;font-weight:700;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4252,10 +4255,10 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 <div id="notif"><div class="av sm" id="notif-av"></div><div class="nmid"><b id="notif-name"></b><span id="notif-text"></span></div></div>
 <div id="toast"><span id="toast-t"></span><button id="toast-a" class="hidden"></button></div>
 <div id="music-island" class="hidden" role="status" aria-live="polite" aria-label="Music player">
-  <div class="mi-art" id="mi-art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+  <div class="mi-art" id="mi-art"><svg class="mi-music" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><svg class="mi-voice" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></div>
   <div class="mi-copy"><span id="mi-source">NOW PLAYING</span><b id="mi-title"></b><small id="mi-artist"></small></div>
-  <button type="button" id="mi-toggle" aria-label="Pause music" title="Pause"><svg class="mi-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg><svg class="mi-play hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-  <button type="button" id="mi-close" aria-label="Dismiss music player" title="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+  <button type="button" id="mi-toggle" aria-label="Pause playback" title="Pause"><svg class="mi-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg><svg class="mi-play hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+  <button type="button" id="mi-close" aria-label="Dismiss player" title="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
 </div>
 <div id="modal-root"></div>
 

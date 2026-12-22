@@ -1267,7 +1267,7 @@ function fmtListTime(ts){
   if (!ts) return '';
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
   const n = new Date();
-  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const y = new Date(n); y.setDate(n.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
@@ -1277,8 +1277,7 @@ function fmtRowTime(ts){
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
   const n = new Date();
   if (d.toDateString() === n.toDateString()) {
-    const h24 = d.getHours(), h12 = h24 % 12 || 12;
-    return String(h12).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (h24 < 12 ? 'am' : 'pm');
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   const y = new Date(n); y.setDate(n.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
@@ -1436,14 +1435,15 @@ function renderChatListInner(){
     if (prevSrc[uid] !== eff) refreshPreview(uid);
     const pv = prevSrc[uid] === eff ? (previews[uid] ?? '') : (exp ? '' : (previews[uid] ?? (isE2E(eff) ? '…' : eff)));
     try { if (storyAuthors[uid]) watchAuthor(uid); } catch {}
-    let sf = []; try { sf = uid === AI_UID ? [] : liveStories(uid).map(storySeen); } catch {}
+    let storyItems = [], sf = []; try { storyItems = uid === AI_UID ? [] : liveStories(uid); sf = storyItems.map(storySeen); } catch {}
+    const avData = storyAvatarData(uid, storyItems);
     const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const receipt = listReceiptState[uid] || {}, seen = own && ownMeta.ts > 0 && (Number(receipt.read) || 0) >= ownMeta.ts, delivered = own && ownMeta.ts > 0 && (Number(receipt.delivered) || 0) >= ownMeta.ts;
     const tickHtml = `<span class="prev-tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>`;
     const prevText = pv ? (own ? tickHtml : '') + esc(pv) : '';
     const ringOn = sf.length > 0;
     return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
-      <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
+      <div class="av${avData.hasStatus ? ' status-avatar' : ''}${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="${avData.style}">${avData.inner}${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>
       <div class="mid"><div class="top"><span class="name">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</span></div>
       <div class="prev">${typingMap[uid] ? '<span class="tp">typing…</span>' : `<span>${prevText}</span>`}</div></div>
       <div class="ci-end">${hasUn ? `<div class="badge">${c.unreadCount > 99 ? '99+' : c.unreadCount}</div>` : ''}<span class="time">${c.pinned ? PIN_SVG : ''}<span>${ts}</span></span></div></div>`;
@@ -1816,16 +1816,16 @@ function renderHeroStrip(){
       html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}${videoBadge}</i></span><span class="hs-name">My status</span></button>`;
     }
     html += uids.map(uid => {
-      let nm = uid, av = '', first = uid;
+      let nm = uid, first = uid;
       try { nm = String(uName(uid) || uid); } catch {}
-      try { av = String(uAvatar(uid) || ''); } catch {}
       first = (nm || uid).trim().split(/\s+/)[0] || nm;
-      const url = av ? cssUrl(av) : '';
-      const bgStyle = url ? (/^url\(/.test(url) || url.startsWith('linear-gradient') ? `background-image:${url}` : `background-image:url('${url}')`) : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${bgStyle}">${!url ? esc((first[0] || '?').toUpperCase()) : ''}</i></span><span class="hs-name">${esc(first)}</span></button>`;
+      const avData = storyAvatarData(uid);
+      const fallback = !avData.hasStatus && !uAvatar(uid) ? esc((first[0] || '?').toUpperCase()) : '';
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${avData.style}">${avData.inner || fallback}</i></span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
-    const sig = uids.join(',') + '|' + mineSig + '|' + html.length + ':' + uids.length;
+    const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');
+    const sig = uids.join(',') + '|' + mineSig + '|' + othersSig + '|' + html.length + ':' + uids.length;
     if (box.dataset.sig !== sig || !box.firstElementChild) {
       box.dataset.sig = sig;
       box.innerHTML = html;
@@ -2037,7 +2037,7 @@ const dayLabel = ts => {
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
 };
-const fmtTime = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const fmtTime = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
 async function renderMessages(keepScroll){
@@ -2460,6 +2460,7 @@ $('#btn-attach').onclick = () => {
 
 /* ---------- custom stickers (stored on this device, per account) ---------- */
 const STK_MAX = 120;
+const MAX_STICKER_BYTES = 10 * 1048576;
 const stkDB = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = new Promise((res, rej) => {
@@ -2471,6 +2472,7 @@ const stkDB = (() => {
   const tx = (mode, fn) => open().then(d => new Promise((res, rej) => { const t = d.transaction('st', mode); const q = fn(t.objectStore('st')); t.oncomplete = () => res(q && 'result' in q ? q.result : undefined); t.onerror = t.onabort = () => rej(t.error); }));
   return {
     list: uid => tx('readonly', s => s.getAll(IDBKeyRange.bound(uid + '|', uid + '|\uffff'))).then(a => (a || []).sort((x, y) => y.t - x.t)),
+    get: (uid, id) => tx('readonly', s => s.get(uid + '|' + id)),
     add: (uid, blob) => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return tx('readwrite', s => s.put({ id, t: Date.now(), blob }, uid + '|' + id)).then(() => id); },
     del: (uid, id) => tx('readwrite', s => s.delete(uid + '|' + id))
   };
@@ -2508,7 +2510,7 @@ function openStickerEditor(file){
     ov.querySelector('#sc-x').onclick = done;
     ov.querySelector('#sc-save').onclick = () => {
       cv.toBlob(async b0 => {
-        const go = async b => { try { if (await saveSticker(b)) { toast('Sticker saved'); done(); emoShow('stk'); } } catch (e) { toast('Couldn’t save sticker'); console.error(e); } };
+        const go = async b => { try { if (await saveSticker(b)) { toast('Sticker saved'); done(); if (typeof grCur !== 'undefined' && grCur && !$('#groups').classList.contains('hidden')) grOpenStickerPanel(); else emoShow('stk'); } } catch (e) { toast('Couldn’t save sticker'); console.error(e); } };
         if (b0 && b0.type === 'image/webp') return go(b0);
         cv.toBlob(b => b ? go(b) : toast('Couldn’t save sticker'), 'image/png');
       }, 'image/webp', .92);
@@ -2516,7 +2518,17 @@ function openStickerEditor(file){
   };
   img.src = url;
 }
-$('#stk-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openStickerEditor(f); });
+$('#stk-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > MAX_STICKER_BYTES) return toast('Sticker is too large (max 10 MB)');
+  // Keep animated GIFs intact instead of drawing a single frame into the sticker editor.
+  if (f.type === 'image/gif') {
+    try { if (await saveSticker(f)) { toast('Animated sticker saved'); emoShow('stk'); } }
+    catch (err) { toast('Couldn’t save sticker'); console.error(err); }
+    return;
+  }
+  openStickerEditor(f);
+});
 
 /* WhatsApp-style emoji and sticker panel, opened from the smiley inside the input capsule. */
 (() => {
@@ -2565,7 +2577,8 @@ $('#stk-file').addEventListener('change', e => { const f = e.target.files[0]; e.
     if (sk) {
       const x = stkList.find(v => v.id === sk.dataset.s); if (!x || !activeUid || iBlocked || theyBlocked) return;
       const type = x.blob.type || 'image/webp';
-      sendMediaFile(new File([x.blob], 'sticker.' + (type.includes('png') ? 'png' : 'webp'), { type }), activeUid, threadId, '', true);
+      const ext = type.includes('gif') ? 'gif' : type.includes('png') ? 'png' : 'webp';
+      sendMediaFile(new File([x.blob], 'sticker.' + ext, { type }), activeUid, threadId, '', true);
       closePanel(); return;
     }
     const k = e.target.closest('button[data-e]'); if (!k) return;
@@ -3743,6 +3756,14 @@ const stories = {}, storyWatch = {};
 let storyAuthors = {}, storiesUnsub = null, updatesHist = false, svHist = false, upRaf = 0;
 const updSeenKey = () => 'hm-upd-seen:' + (me ? me.uid : '');
 const liveStories = uid => (uid !== (me && me.uid) && !canSeeStatus(uid)) ? [] : Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
+const storyAvatarData = (uid, list = liveStories(uid)) => {
+  const latest = list[list.length - 1];
+  if (!latest) return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: false };
+  if (latest.type === 'image' && latest.mediaURL) return { style: `background-image:url('${cssUrl(latest.mediaURL)}')`, inner: '', hasStatus: true };
+  if (latest.type === 'text') return { style: `background:${safeBg(latest.bgColor)}`, inner: `<span class="status-avatar-text">${esc(Array.from(String(latest.text || 'Aa').trim()).slice(0, 2).join('') || 'Aa')}</span>`, hasStatus: true };
+  if (latest.type === 'video') return { style: 'background:var(--input)', inner: '<svg class="status-avatar-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', hasStatus: true };
+  return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: true };
+};
 const storySeen = s => !!(s.views && me && s.views[me.uid]);
 const updatesOpen = () => !$('#updates').classList.contains('hidden');
 function updAgo(ts){
@@ -3814,9 +3835,10 @@ function renderUpdates(){
   const rows = Object.keys(stories).filter(u => u !== me.uid && u !== AI_UID).map(uid => { const it = liveStories(uid); return it.length ? { uid, it, last: it[it.length - 1].createdAt, seen: it.every(storySeen) } : null; }).filter(Boolean);
   const order = (a, b) => known(b.uid) - known(a.uid) || b.last - a.last;
   const fresh = rows.filter(r => !r.seen).sort(order), seen = rows.filter(r => r.seen).sort(order);
-  const row = r => `<div class="crow urow" data-uid="${esc(r.uid)}"><div class="ring">${ringSvg(r.it.map(storySeen))}<div class="av" style="background-image:url('${cssUrl(uAvatar(r.uid))}')"></div></div><div class="mid"><b>${esc(uName(r.uid))}${vbadge(r.uid)}</b><span>${updAgo(r.last)}</span></div></div>`;
+  const row = r => { const av = storyAvatarData(r.uid, r.it); return `<div class="crow urow" data-uid="${esc(r.uid)}"><div class="ring">${ringSvg(r.it.map(storySeen))}<div class="av status-avatar" style="${av.style}">${av.inner}</div></div><div class="mid"><b>${esc(uName(r.uid))}${vbadge(r.uid)}</b><span>${updAgo(r.last)}</span></div></div>`; };
+  const myAv = storyAvatarData(me.uid, mine);
   const own = mine.length
-    ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
+    ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av status-avatar" style="${myAv.style}">${myAv.inner}</div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
     : `<div class="crow urow" data-act="add"><div class="ring"><div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div><span class="plus">+</span></div><div class="mid"><b>My status</b><span>Tap to add status update</span></div></div>`;
   const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}#t=0.1" muted preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
   $('#up-list').innerHTML = upq.map(jobRow).join('') + own
@@ -4836,7 +4858,9 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    let content = `<div class="t">${linkify(esc(m.text || ''))}</div>`;
+    let content = m.sticker && m.mediaURL
+      ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
+      : `<div class="t">${linkify(esc(m.text || ''))}</div>`;
     if (m.poll && Array.isArray(m.poll.options)) {
       const votes = m.votes && typeof m.votes === 'object' ? m.votes : {}, total = Object.keys(votes).length;
       content = `<div class="gr-poll"><b class="gr-poll-q">${esc(m.poll.question || 'Poll')}</b>${m.poll.options.map((option, oi) => {
@@ -4846,10 +4870,10 @@ function grPaint(forceBottom){
     } else if (m.event && typeof m.event === 'object') {
       const when = Number(m.event.startsAt), rsvps = m.rsvps && typeof m.rsvps === 'object' ? m.rsvps : {};
       const response = rsvps[me.uid] || '';
-      const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Time not set';
+      const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }) : 'Time not set';
       content = `<div class="gr-event"><b>${esc(m.event.title || 'Group event')}</b><span>${esc(label)}</span>${m.event.location ? `<span>📍 ${esc(m.event.location)}</span>` : ''}<div class="gr-rsvp">${[['yes','Going'],['maybe','Maybe'],['no','Can’t go']].map(([v,t]) => `<button type="button" class="${response === v ? 'chosen' : ''}" data-rsvp="${v}" data-msg="${esc(m.id)}">${t}</button>`).join('')}</div><small>${Object.values(rsvps).filter(v => v === 'yes').length} going</small></div>`;
     }
-    h += `<div class="b ${mine ? 'out' : 'in'}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
+    h += `<div class="b ${mine ? 'out' : 'in'}${m.sticker && m.mediaURL ? ' gr-sticker-msg' : ''}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
   });
   box.classList.toggle('noav', localStorage.getItem('hm-bav') !== 'on');
   box.innerHTML = h;
@@ -5037,6 +5061,52 @@ $('#gr-head').onclick = () => { if (grCur && grMine.has(grCur)) grInfo(); };
 $('#gr-tabs').onclick = e => { const b = e.target.closest('.pill'); if (b) { grTab = b.dataset.t; renderGroups(); } };
 $('#gr-send').onclick = () => { grSend(); $('#gr-input').focus(); };
 $('#gr-tools').onclick = openGroupTools;
+const grStickerPanel = $('#gr-sticker-panel');
+let grStickerUrls = [];
+function grCloseStickerPanel(){ grStickerPanel.classList.add('hidden'); grStickerUrls.forEach(URL.revokeObjectURL); grStickerUrls = []; }
+async function grOpenStickerPanel(){
+  grCloseStickerPanel();
+  let list = []; try { list = await stkDB.list(me.uid); } catch {}
+  if (!list.length) {
+    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
+  } else {
+    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
+      const url = URL.createObjectURL(x.blob); grStickerUrls.push(url);
+      return `<button type="button" data-gr-stk="${esc(x.id)}" title="Send sticker"><img src="${url}" alt="Sticker"></button>`;
+    }).join('');
+  }
+  grStickerPanel.classList.remove('hidden');
+}
+$('#gr-sticker-btn').onclick = grOpenStickerPanel;
+grStickerPanel.addEventListener('click', async e => {
+  const add = e.target.closest('[data-gr-stk-add]');
+  if (add) { grCloseStickerPanel(); $('#gr-stk-file').click(); return; }
+  const b = e.target.closest('[data-gr-stk]'); if (!b) return;
+  const item = await stkDB.get(me.uid, b.dataset.grStk).catch(() => null);
+  if (item?.blob) await grSendSticker(item.blob);
+});
+$('#gr-stk-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) return toast('Choose an image or animated GIF');
+  if (file.size > MAX_STICKER_BYTES) return toast('Sticker is too large (max 10 MB)');
+  if (file.type === 'image/gif') {
+    try { if (await saveSticker(file)) { toast('Animated sticker saved'); await grOpenStickerPanel(); } }
+    catch (err) { toast('Couldn’t save sticker'); console.error(err); }
+  } else openStickerEditor(file);
+});
+async function grSendSticker(blob){
+  const id = grCur; if (!id || !grMine.has(id)) return;
+  if (blob.size > 10 * 1048576) return toast('Sticker is too large (max 10 MB)');
+  grCloseStickerPanel();
+  try {
+    const mime = blob.type || 'image/webp', ext = mime.includes('gif') ? 'gif' : mime.includes('png') ? 'png' : 'webp';
+    const path = `dm_media/group_${id}/${Date.now()}_sticker.${ext}`;
+    const snap = await uploadBytes(sRef(storage, path), blob, { contentType: mime });
+    const url = await getDownloadURL(snap.ref);
+    await grPostSpecial(id, { sticker: true, mediaType: 'image', mediaURL: url }, '🏷️ Sticker');
+  } catch (err) { toast('Couldn’t send sticker'); console.error(err); }
+}
+document.addEventListener('pointerdown', e => { if (!grStickerPanel.classList.contains('hidden') && !e.target.closest('#gr-sticker-panel,#gr-sticker-btn')) grCloseStickerPanel(); });
 $('#gr-input').addEventListener('input', e => { const t = e.target; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 130) + 'px'; });
 $('#gr-input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)) { e.preventDefault(); grSend(); } });
 $('#gr-input').addEventListener('focus', () => setTimeout(() => { const b = $('#gr-body'); b.scrollTop = b.scrollHeight; }, 300));

@@ -34,6 +34,15 @@
         ".write": "auth.uid === $uid"
       }
     },
+    "haba_fcm_tokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$tokenHash": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['token','updatedAt']) && newData.child('token').isString() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
     "users": {
       ".read": "auth != null",
       ".indexOn": [

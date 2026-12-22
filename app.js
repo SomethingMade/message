@@ -3,6 +3,7 @@ import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGene
 import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByChild, orderByKey, limitToLast, limitToFirst, startAt, endAt, increment, onDisconnect, serverTimestamp, remove, orderByValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { getStorage, ref as sRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+import { getMessaging, getToken, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
 
 /* Same Firebase project as the main Haba app: accounts, profiles and contacts are shared,
    while this app uses its own separate chat nodes and its own separate E2EE keys. */
@@ -24,6 +25,9 @@ const habaAIChatCallable = httpsCallable(fnClient, 'habaAIChat');
 /* Back from Yoco: ?verified=success|cancelled|failed. Capture it now, then clean the address bar. */
 const PREM_RETURN = new URLSearchParams(location.search).get('verified');
 if (PREM_RETURN) { try { history.replaceState(null, '', location.pathname + location.hash); } catch {} }
+const fcmLaunchParams = new URLSearchParams(location.search);
+const FCM_LAUNCH_UID = fcmLaunchParams.get('openUid') || '';
+const FCM_LAUNCH_GROUP = fcmLaunchParams.get('openGroup') || '';
 
 const $ = s => document.querySelector(s);
 const AI_UID = "goza-ai-assistant";
@@ -624,6 +628,15 @@ onAuthStateChanged(auth, async user => {
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
   paintOwnHeader();
   loadUser(user.uid).then(paintOwnHeader);
+  syncFcmToken(user);
+  if (FCM_LAUNCH_UID || FCM_LAUNCH_GROUP) {
+    try {
+      const url = new URL(location.href); url.searchParams.delete('openUid'); url.searchParams.delete('openGroup');
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    } catch {}
+    if (FCM_LAUNCH_GROUP) openGroupFromChats(FCM_LAUNCH_GROUP);
+    else openThread(FCM_LAUNCH_UID);
+  }
   if (pendingSignupProfile) {
     const profile = pendingSignupProfile;
     try { await ensureSignupProfile(user, profile); }
@@ -1428,7 +1441,12 @@ function renderGroupList(el, q){
   if (!q) h += act('disc', 'Discover groups', 'Find public groups to join', '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', 'var(--input)');
   el.innerHTML = h;
 }
-function openGroupFromChats(id){
+async function openGroupFromChats(id){
+  if (!me || !id) return;
+  if (!grMine.has(id) || !grAll[id]) {
+    try { grLoaded = await grLoad(); } catch { grLoaded = false; }
+  }
+  if (!grMine.has(id) || !grAll[id]) return;
   grFromChats = true; grCur = id;
   if (!groupsHist) { history.pushState({ hmGroups: 1 }, ''); groupsHist = true; }
   $('#groups').classList.remove('hidden'); renderGroups();
@@ -1572,12 +1590,68 @@ function msgPing(soft){
   }
   if (localStorage.getItem('hm-vib') !== 'off' && navigator.vibrate) { try { navigator.vibrate(soft ? 40 : [70, 50, 70]); } catch {} }
 }
+let fcmRegistered = false, fcmState = '';
+const fcmLocalKey = uid => 'hm-fcm-token-key:' + uid;
+async function fcmTokenKey(token){
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return [...new Uint8Array(hash)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function refreshFcmSettings(){ if (!$('#settings').classList.contains('hidden')) renderSettings(); }
+async function syncFcmToken(user = me){
+  if (!user || !('Notification' in window) || Notification.permission !== 'granted') return false;
+  try {
+    if (!('serviceWorker' in navigator) || !(await isSupported())) throw new Error('Push messaging is not supported in this browser.');
+    const registration = await navigator.serviceWorker.register('./sw.js');
+    const messaging = getMessaging(app);
+    const options = { serviceWorkerRegistration: registration };
+    const vapidKey = document.querySelector('meta[name="fcm-vapid-key"]')?.content.trim();
+    if (vapidKey) options.vapidKey = vapidKey;
+    const token = await getToken(messaging, options);
+    if (!token) throw new Error('Firebase did not return a push token.');
+    const key = await fcmTokenKey(token), localKey = fcmLocalKey(user.uid);
+    let previous = '';
+    try { previous = localStorage.getItem(localKey) || ''; } catch {}
+    if (previous && previous !== key) await remove(ref(db, `haba_fcm_tokens/${user.uid}/${previous}`));
+    let enabled = true; try { enabled = localStorage.getItem('hm-notif') !== 'off'; } catch {}
+    await set(ref(db, `haba_fcm_tokens/${user.uid}/${key}`), { token, updatedAt: Date.now(), client: 'web', enabled });
+    try { localStorage.setItem(localKey, key); } catch {}
+    fcmRegistered = true; fcmState = 'Push token registered';
+    refreshFcmSettings();
+    return true;
+  } catch (e) {
+    fcmRegistered = false;
+    fcmState = e && e.message ? e.message : 'Could not enable push alerts';
+    console.warn('FCM token registration failed', e);
+    refreshFcmSettings();
+    return false;
+  }
+}
+async function setFcmEnabled(enabled){
+  if (!me) return;
+  let key = '';
+  try { key = localStorage.getItem(fcmLocalKey(me.uid)) || ''; } catch {}
+  if (!key) return;
+  try { await update(ref(db, `haba_fcm_tokens/${me.uid}/${key}`), { enabled: !!enabled }); }
+  catch (e) { console.warn('FCM preference sync failed', e); }
+}
+async function removeFcmToken(uid){
+  if (!uid) return;
+  let key = '';
+  try { key = localStorage.getItem(fcmLocalKey(uid)) || ''; localStorage.removeItem(fcmLocalKey(uid)); } catch {}
+  if (key) { try { await remove(ref(db, `haba_fcm_tokens/${uid}/${key}`)); } catch {} }
+  try { if (await isSupported()) await deleteToken(getMessaging(app)); } catch {}
+  fcmRegistered = false;
+}
 function sysNotify(uid, txt){
-  if (!document.hidden || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+  if (fcmRegistered || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
   navigator.serviceWorker.ready.then(r => r.showNotification(uName(uid), { body: txt, icon: uAvatar(uid) || undefined, tag: 'dm-' + uid, renotify: true, vibrate: [70, 50, 70], data: { uid } })).catch(() => {});
 }
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.openUid; if (u && me) openThread(u); });
-const sysNotifSub = () => !('Notification' in window) ? 'Not supported on this device' : Notification.permission === 'granted' ? 'On · alerts when the app is in the background' : Notification.permission === 'denied' ? 'Blocked · enable notifications for this site in browser settings' : 'Tap to allow alerts in the background';
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
+  const data = e.data || {};
+  if (data.openUid && me) openThread(data.openUid);
+  else if (data.openGroupId && me) openGroupFromChats(data.openGroupId);
+});
+const sysNotifSub = () => !('Notification' in window) ? 'Not supported on this device' : Notification.permission === 'granted' ? (fcmRegistered ? 'On · push alerts enabled' : fcmState || 'Permission granted · setting up push alerts') : Notification.permission === 'denied' ? 'Blocked · enable notifications for this site in browser settings' : 'Tap to allow background push alerts';
 
 /* top slide-in notification for new messages (tap to open, swipe up to dismiss) */
 let notifT = null, notifUid = null, chatsLoaded = false;
@@ -2121,10 +2195,12 @@ async function pushMessage(peer, payload, previewEncrypted, fixedKey){
   u[`${RT_UC}/${me.uid}/${peer}/timestamp`] = ts;
   u[`${RT_UC}/${me.uid}/${peer}/unreadCount`] = 0;
   u[`${RT_UC}/${me.uid}/${peer}/senderUid`] = me.uid;
+  u[`${RT_UC}/${me.uid}/${peer}/lastMessageId`] = key;
   u[`${RT_UC}/${peer}/${me.uid}/text`] = previewEncrypted;
   u[`${RT_UC}/${peer}/${me.uid}/timestamp`] = ts;
   u[`${RT_UC}/${peer}/${me.uid}/unreadCount`] = increment(1);
   u[`${RT_UC}/${peer}/${me.uid}/senderUid`] = me.uid;
+  u[`${RT_UC}/${peer}/${me.uid}/lastMessageId`] = key;
   // disappearing messages: remember when the latest one expires, and the last permanent message to fall back to
   const cur = chats[peer] || {}, sides = [`${RT_UC}/${me.uid}/${peer}`, `${RT_UC}/${peer}/${me.uid}`];
   if (payload.expiresAt) {
@@ -3255,7 +3331,7 @@ document.addEventListener('click', e => {
   if (a === 'newchat') openNewChat(); else if (a === 'status') openTextComposer(); else if (a === 'page') pgCreate(); else if (a === 'chexplore') { pgTab = 'discover'; pgTabChosen = true; renderPages(); } else if (a === 'group') grCreate(); else if (a === 'contact') addContactModal(); else if (a === 'post') pgPost(); else if (a === 'sayhi') { if (activeUid && !input.value.trim()) { input.value = '👋'; sendText(); } }
 });
 const flip = k => { const v = localStorage.getItem(k) !== 'off'; localStorage.setItem(k, v ? 'off' : 'on'); return !v; };
-$('#settings').addEventListener('click', e => {
+$('#settings').addEventListener('click', async e => {
   if (e.target.closest('#set-back')) return closeSettings();
   if (e.target.closest('[data-edit]')) return editProfile();
   const r = e.target.closest('.srow'); if (!r) return;
@@ -3276,14 +3352,24 @@ $('#settings').addEventListener('click', e => {
   else if (act === 'sndfx') { if (!skinOK) toast('Premium sounds are for verified accounts'); soundSheet(); }
   else if (act === 'tfx') { if (!skinOK) toast('Typing effects are for verified accounts'); typingSheet(); }
   else if (act === 'skin') { if (!skinOK) toast('Chat themes are for verified accounts'); skinSheet(); }
-  else if (act === 'notif') { toast(flip('hm-notif') ? 'Notifications on' : 'Notifications off'); renderSettings(); }
+  else if (act === 'notif') { const enabled = flip('hm-notif'); await setFcmEnabled(enabled); toast(enabled ? 'Notifications on' : 'Notifications off'); renderSettings(); }
   else if (act === 'nsound') { const v = flip('hm-sound'); toast(v ? 'Message sound on' : 'Message sound off'); if (v) { lastPing = 0; const c = audioCtx(); if (c) c.resume().catch(() => {}); setTimeout(() => msgPing(true), 80); } renderSettings(); }
   else if (act === 'nvib') { const v = flip('hm-vib'); toast(v ? 'Vibration on' : 'Vibration off'); if (v && navigator.vibrate) navigator.vibrate([70, 50, 70]); renderSettings(); }
   else if (act === 'sysn') {
     if (!('Notification' in window)) toast('Not supported on this device');
     else if (Notification.permission === 'denied') toast('Blocked — allow notifications for this site in browser settings');
-    else if (Notification.permission === 'granted') toast('Background alerts are on');
-    else Notification.requestPermission().then(() => renderSettings());
+    else if (Notification.permission === 'granted') {
+      if (await syncFcmToken()) toast('Background push alerts are on');
+      else toast(fcmState || 'Couldn’t enable push alerts');
+      renderSettings();
+    } else {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        if (await syncFcmToken()) toast('Background push alerts are on');
+        else toast(fcmState || 'Couldn’t enable push alerts');
+      }
+      renderSettings();
+    }
   }
   else if (act === 'account') editProfile();
   else if (act === 'wallpaper') wallpaperSheet();
@@ -3296,7 +3382,11 @@ $('#settings').addEventListener('click', e => {
   else if (act === 'applock') appLockSheet();
   else if (act === 'enc') { keyState === 'ready' ? showE2EIntro() : keyState === 'nobackup' ? nobackupSheet() : promptUnlock(); }
   else if (act === 'pin') { keyState === 'ready' ? createPinSheet({ change: backupState === 'yes' }) : keyState === 'nobackup' ? nobackupSheet() : promptUnlock(); }
-  else if (act === 'signout') { lockWipe(); closeSettings(); signOut(auth); }
+  else if (act === 'signout') {
+    const uid = me.uid; lockWipe(); closeSettings();
+    await Promise.race([removeFcmToken(uid), new Promise(resolve => setTimeout(resolve, 1200))]);
+    signOut(auth);
+  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#settings .srow')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').classList.contains('hidden') && $('#viewer').classList.contains('hidden') && !$('#modal-root').firstElementChild) closeSettings(); });
@@ -4626,7 +4716,7 @@ async function grSend(){
   inp.value = ''; inp.style.height = 'auto';
   try {
     const k = push(ref(db, `${RT_GM}/${id}`)).key;
-    await update(ref(db), { [`${RT_GM}/${id}/${k}`]: { text, authorUid: me.uid, createdAt: serverTimestamp() }, [`${RT_G}/${id}/lastText`]: text.slice(0, 80), [`${RT_G}/${id}/lastBy`]: me.uid, [`${RT_G}/${id}/lastAt`]: serverTimestamp() });
+    await update(ref(db), { [`${RT_GM}/${id}/${k}`]: { text, authorUid: me.uid, createdAt: serverTimestamp() }, [`${RT_G}/${id}/lastText`]: text.slice(0, 80), [`${RT_G}/${id}/lastBy`]: me.uid, [`${RT_G}/${id}/lastAt`]: serverTimestamp(), [`${RT_G}/${id}/lastMessageId`]: k });
     const sc = $('#gr-body'); sc.scrollTop = sc.scrollHeight;
   } catch { inp.value = text; toast('Couldn’t send message'); }
 }

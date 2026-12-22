@@ -1,9 +1,43 @@
 /* Haba Messenger service worker — caches the app shell, fonts and Firebase modules so the app opens offline.
    User data lives in the app's IndexedDB cache, not here. API calls (database, auth, storage) are never touched.
    Code (app.js / preview.js / CSS) is network-first so phones never keep running an old app.js after a deploy. */
-const V = 'hm-shell-v12';
+let messaging = null;
+try {
+  importScripts('https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js');
+  importScripts('https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging-compat.js');
+  firebase.initializeApp({
+    apiKey: 'AIzaSyBQSPwpVbGrdCuOoyitAeWQHIeipj2MgIY',
+    authDomain: 'newstart-64c43.firebaseapp.com',
+    databaseURL: 'https://newstart-64c43-default-rtdb.firebaseio.com',
+    projectId: 'newstart-64c43',
+    storageBucket: 'newstart-64c43.firebasestorage.app',
+    messagingSenderId: '941619830061',
+    appId: '1:941619830061:web:de9e0f791eb8f6eacf87a4'
+  });
+  messaging = firebase.messaging();
+} catch (e) {
+  // Keep the app-shell service worker usable offline even if the optional FCM SDK can't load.
+  console.warn('FCM worker setup unavailable', e);
+}
+const V = 'hm-shell-v13';
 const HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = ['./', './index.html', './app.js', './preview.js', './preview-emoji.js', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './manifest.json'];
+
+// Keep push notifications intentionally generic: private message text remains end-to-end encrypted.
+if (messaging) messaging.onBackgroundMessage(payload => {
+  const data = payload.data || {};
+  const uid = data.uid || data.chatUid || '';
+  const groupId = data.groupId || '';
+  const icon = new URL('./icon.svg', self.registration.scope).href;
+  return self.registration.showNotification('Haba Messenger', {
+    body: 'You have a new message',
+    icon,
+    badge: icon,
+    tag: groupId ? `group-${groupId}` : (uid ? `chat-${uid}` : 'haba-message'),
+    renotify: true,
+    data: { uid, groupId, url: './' }
+  });
+});
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -47,13 +81,20 @@ self.addEventListener('fetch', e => {
   }));
 });
 
-/* tapping a background message alert focuses the app and opens that chat */
+/* Tapping a background alert focuses the app and opens its direct or group conversation. */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const uid = e.notification.data && e.notification.data.uid;
+  const data = e.notification.data || {}, uid = data.uid, groupId = data.groupId;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    const c = cs[0];
-    if (c) { c.postMessage({ openUid: uid }); return c.focus(); }
-    return self.clients.openWindow('./');
+    const c = cs.find(x => new URL(x.url).origin === location.origin);
+    if (c) {
+      if (groupId) c.postMessage({ openGroupId: groupId });
+      else if (uid) c.postMessage({ openUid: uid });
+      return c.focus();
+    }
+    const target = new URL('./', self.registration.scope);
+    if (groupId) target.searchParams.set('openGroup', groupId);
+    else if (uid) target.searchParams.set('openUid', uid);
+    return self.clients.openWindow(target.href);
   }));
 });

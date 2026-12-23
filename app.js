@@ -95,9 +95,9 @@ function applySkin(){
   ['--primary', '--inverse', '--accent', '--out-bg', '--out-text', '--seen', '--chat-bg'].forEach(v => st.removeProperty(v));
   if (!k) return;
   const dark = document.documentElement.dataset.theme === 'dark';
-  st.setProperty('--primary', k.c); st.setProperty('--inverse', '#fff'); st.setProperty('--accent', k.c);
-  st.setProperty('--out-bg', k.c); st.setProperty('--out-text', '#fff'); st.setProperty('--seen', k.seen);
-  st.setProperty('--chat-bg', dark ? k.bgD : k.bgL);
+  st.setProperty('--primary', k.c, 'important'); st.setProperty('--inverse', '#fff', 'important'); st.setProperty('--accent', k.c, 'important');
+  st.setProperty('--out-bg', k.c, 'important'); st.setProperty('--out-text', '#fff', 'important'); st.setProperty('--seen', k.seen, 'important');
+  st.setProperty('--chat-bg', dark ? k.bgD : k.bgL, 'important');
 }
 function applyTheme(){
   const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

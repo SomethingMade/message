@@ -7233,7 +7233,7 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
   <div id="sv-hit"></div>
   <div id="sv-bars"></div>
   <div id="sv-top">
-    <button class="svb" id="sv-close" title="Close"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="svb" id="sv-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <div class="av sm" id="sv-av"></div>
     <div class="svn"><b id="sv-name"></b><small id="sv-time"></small></div>
     <button class="svb" id="sv-more" title="Options"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
@@ -16847,6 +16847,36 @@ html:root[data-theme="dark"] body #app#app.wa-redesign #bnav .bn-pill button{bac
 :root:root[data-theme="dark"]{--h3-pill:#242424}
 :root:root[data-theme="dark"][data-theme="dark"]{--h3-pill:#37415c}
 }
+</style>
+<style id="haba-story-view">
+html:root:root:root:root:root #sv#sv{background:#000!important;backdrop-filter:none!important}
+html:root:root:root:root:root #sv#sv *{color:#fff!important}
+html:root:root:root:root:root #sv#sv #sv-stage,html:root:root:root:root:root #sv#sv #sv-top,html:root:root:root:root:root #sv#sv #sv-hit,html:root:root:root:root:root #sv#sv #sv-bars,html:root:root:root:root:root #sv#sv #sv-bot{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(480px,100vw)!important}
+html:root:root:root:root:root #sv#sv #sv-stage{top:calc(48px + var(--sat))!important;bottom:calc(100px + var(--sab))!important;border-radius:18px!important;overflow:hidden!important;background:#121212!important}
+html:root:root:root:root:root #sv#sv #sv-stage img,html:root:root:root:root:root #sv#sv #sv-stage video{width:100%!important;height:100%!important;object-fit:contain!important}
+html:root:root:root:root:root #sv#sv #sv-hit{top:calc(108px + var(--sat))!important;bottom:calc(72px + (100px + var(--sab)))!important}
+html:root:root:root:root:root #sv#sv #sv-top{top:calc(48px + var(--sat))!important;bottom:calc(100px + var(--sab))!important;display:block!important;padding:0!important;border-radius:18px!important;overflow:hidden!important;pointer-events:none!important;background:linear-gradient(rgba(0,0,0,.6),transparent 130px,transparent calc(100% - 160px),rgba(0,0,0,.7))!important;text-shadow:0 1px 4px rgba(0,0,0,.6)!important}
+html:root:root:root:root:root #sv#sv #sv-close{position:absolute!important;left:8px!important;top:10px!important;pointer-events:auto!important}
+html:root:root:root:root:root #sv#sv #sv-av{position:absolute!important;left:16px!important;bottom:28px!important;width:34px!important;height:34px!important;border-radius:50%!important}
+html:root:root:root:root:root #sv#sv #sv-top .svn{position:absolute!important;left:60px!important;right:56px!important;bottom:28px!important;height:34px!important;display:flex!important;align-items:center!important;gap:8px!important}
+html:root:root:root:root:root #sv#sv #sv-top .svn b{min-width:0!important;font-size:15px!important}
+html:root:root:root:root:root #sv#sv #sv-top .svn small{flex-shrink:0!important;font-size:13px!important;opacity:.7!important}
+html:root:root:root:root:root #sv#sv #sv-more{position:absolute!important;right:8px!important;bottom:25px!important;pointer-events:auto!important}
+html:root:root:root:root:root #sv#sv #sv-bars{top:auto!important;bottom:calc(14px + (100px + var(--sab)))!important;width:calc(min(480px,100vw) - 30px)!important;z-index:8!important}
+html:root:root:root:root:root #sv#sv #sv-bars i{height:2px!important;background:rgba(255,255,255,.35)!important}
+html:root:root:root:root:root #sv#sv #sv-bars b{background:#fff!important}
+html:root:root:root:root:root #sv#sv #sv-bot{bottom:0!important;background:transparent!important}
+html:root:root:root:root:root #sv#sv #sv-bot .pill2{background:#1c1c1c!important}
+html:root:root:root:root:root #sv#sv .svb{color:#fff!important}
+html:root:root:root:root:root #sv#sv #sv-close svg{stroke:#fff!important;fill:none!important}
+html:root:root:root:root:root #sv#sv #sv-bot svg{stroke:#fff!important;fill:none!important}
+html:root:root:root:root:root #sv#sv #sv-more svg{fill:#fff!important;stroke:none!important}
+html:root:root:root:root:root #sv#sv #sv-cap{bottom:calc(72px + (100px + var(--sab)))!important;background:linear-gradient(transparent,rgba(0,0,0,.65))!important}
+html:root:root:root:root:root #sv#sv #sv-ad{bottom:calc(72px + (100px + var(--sab)))!important;background:rgba(38,38,40,.85)!important}
+html:root:root:root:root:root #sv#sv.has-ad #sv-cap{bottom:calc(172px + (100px + var(--sab)))!important}
+html:root:root:root:root:root #sv#sv #sv-music{top:calc(108px + var(--sat))!important;background:rgba(0,0,0,.45)!important}
+html:root:root:root:root:root #sv#sv #sv-rx{background:#1c1c1c!important}
+html:root:root:root:root:root #sv#sv #sv-close,html:root:root:root:root:root #sv#sv #sv-more{background:transparent!important;box-shadow:none!important;border:0!important}
 </style>
 </body>
 </html>

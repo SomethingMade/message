@@ -226,9 +226,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 #bnav button.on .pl svg { color:var(--text); }
 #bnav .nb { background:var(--primary); color:var(--inverse); border-color:var(--surface); }
 #bnav .nd { background:var(--primary); border-color:var(--surface); }
-#bnav .rail-only { flex:0 0 auto; }
-#bnav .rail-only .pl { width:40px; height:40px; border-radius:50%; padding:0; }
-#bnav .rail-only .nav-av { width:34px; height:34px; border-radius:50%; }
+#bnav .rail-only { display:none; }
 
 /* ---------- Auth ---------- */
 #auth { background-color:var(--bg); background-image:none; }
@@ -254,6 +252,18 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 }
 .bar .icon { color:var(--text); }
 .bar .icon svg { stroke:var(--text); }
+#updates>.bar,#pages>.bar,#groups>.bar,#contacts>.bar,#settings>.bar,#settings .settings-top {
+  background:var(--header-bg); background-color:var(--header-bg); color:var(--text);
+  border-bottom:1px solid var(--divider);
+}
+#updates .bar .grow,#pages .bar .grow,#groups .bar .grow,#contacts .bar .grow,
+#pg-title,#gr-title,#ct-title,#gr-head,#settings .stitle {
+  color:var(--text); background:transparent;
+}
+#updates .bar .icon,#pages .bar .icon,#groups .bar .icon,#contacts .bar .icon,
+#settings .bar .icon,#settings .settings-top .icon { color:var(--text); }
+#updates .bar .icon svg,#pages .bar .icon svg,#groups .bar .icon svg,#contacts .bar .icon svg,
+#settings .bar .icon svg,#settings .settings-top .icon svg { stroke:var(--text); }
 #updates, #pages, #groups, #contacts, #settings {
   background:var(--bg); color:var(--text);
 }

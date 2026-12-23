@@ -16878,5 +16878,64 @@ html:root:root:root:root:root #sv#sv #sv-music{top:calc(108px + var(--sat))!impo
 html:root:root:root:root:root #sv#sv #sv-rx{background:#1c1c1c!important}
 html:root:root:root:root:root #sv#sv #sv-close,html:root:root:root:root:root #sv#sv #sv-more{background:transparent!important;box-shadow:none!important;border:0!important}
 </style>
+<style id="haba-black-nav">
+html:root[data-theme="dark"] body #bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root[data-theme="dark"] body #bnav#bnav#bnav#bnav#bnav#bnav#bnav .bn-pill{background:#000!important;backdrop-filter:none!important}
+</style>
+<style id="haba-signal-chat">
+html:root body #thread#thread#thread#thread#thread#thread#thread{--sg-bg:#fbfcff;--sg-bar:#eef1f8;--sg-fg:#1b1b1f;--sg-mu:#5c5f66;--sg-pill:#e7ebf3;--sg-line:#e8ebf3;background:var(--sg-bg)!important;background-image:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread .bar{background:var(--sg-bar)!important;border:0!important;box-shadow:none!important;color:var(--sg-fg)!important;gap:14px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread .bar *{color:var(--sg-fg)!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #th-av{width:48px!important;height:48px!important;border-radius:50%!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #th-name{font-size:19px!important;font-weight:700!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #th-status{display:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs{background:var(--sg-bg)!important;background-image:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .wa-e2e{display:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .day{background:none!important;box-shadow:none!important;color:var(--sg-mu)!important;font-weight:700!important;text-transform:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b{border-radius:22px!important;border:0!important;box-shadow:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b::before,html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b.tail::after{display:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b.out{background:#2c5ff6!important;color:#fff!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b.out :is(.t,.meta,.tick,.quote,.quote b,a){color:#fff!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b.in{background:var(--sg-pill)!important;color:var(--sg-fg)!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .b.in .t{color:var(--sg-fg)!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #msgs .sg-card{align-self:center;flex-shrink:0;width:min(78%,340px);margin:88px auto 18px;padding:0 16px 24px;border:2px solid var(--sg-line);border-radius:38px;text-align:center;color:var(--sg-fg);cursor:pointer}
+html:root body #thread#thread#thread#thread#thread#thread#thread .sg-card i{display:block;width:96px;height:96px;margin:-50px auto 14px;border-radius:50%;background-size:cover;background-position:center}
+html:root body #thread#thread#thread#thread#thread#thread#thread .sg-card b{font-size:22px}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer{background:var(--sg-bg)!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:flex-end!important;gap:0!important;padding:8px 12px calc(10px + var(--sab))!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer .composer-box{order:1;flex:1;min-width:0;min-height:48px;background:var(--sg-pill)!important;border:0!important;box-shadow:none!important;border-radius:28px 0 0 28px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer #input{background:transparent!important;color:var(--sg-fg)!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer :is(#btn-emoji,#sg-cam){color:var(--sg-fg)!important;background:transparent!important;flex:none;width:44px;height:48px}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer #btn-mic{order:2;background:var(--sg-pill)!important;color:var(--sg-fg)!important;border-radius:0 28px 28px 0!important;width:48px!important;height:48px!important;margin:0!important;box-shadow:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer :is(#btn-attach,#send){order:3;flex:none;width:48px!important;height:48px!important;margin:0 0 0 12px!important;border-radius:50%!important;background:#2c5ff6!important;color:#fff!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer #send:not(.hidden){margin-left:12px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer #send:not(.hidden)~#btn-attach,html:root body #thread#thread#thread#thread#thread#thread#thread #composer.recording #btn-attach{display:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer #send:not(.hidden){border-radius:50%!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #composer:has(#send:not(.hidden)) .composer-box{border-radius:28px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #btn-attach>*{display:none!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread #btn-attach::after{content:"+";font-size:32px;font-weight:300;line-height:1}
+html:root[data-theme="dark"] body #thread#thread#thread#thread#thread#thread#thread{--sg-bg:#000;--sg-bar:#111;--sg-fg:#f2f2f7;--sg-mu:#98989d;--sg-pill:#1c1c1e;--sg-line:#2c2c2e}
+</style>
+<script id="haba-signal-chat-js">
+(function(){
+var $=function(i){return document.getElementById(i)},box=$('msgs'),comp=$('composer');
+if(!box||!comp)return;
+var cam=document.createElement('button');cam.type='button';cam.id='sg-cam';cam.setAttribute('aria-label','Send a photo');
+cam.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+cam.onclick=function(){$('file-img').click()};
+comp.querySelector('.composer-box').appendChild(cam);
+comp.appendChild($('btn-attach'));
+$('input').placeholder='Message';
+function card(){
+var name=$('th-name').textContent.trim(),c=box.querySelector('.sg-card');
+if(!name)return;
+var av=$('th-av').style.backgroundImage,key=name+av;
+if(!c){c=document.createElement('div');c.className='sg-card';c.onclick=function(){$('th-info').click()}}
+if(c.dataset.k!==key){c.dataset.k=key;c.textContent='';var i=document.createElement('i'),b=document.createElement('b');i.style.backgroundImage=av;b.textContent=name+' ›';c.append(i,b)}
+if(box.firstChild!==c)box.prepend(c);
+}
+new MutationObserver(card).observe(box,{childList:true});
+new MutationObserver(card).observe($('th-name'),{childList:true,subtree:true});
+card();
+})();
+</script>
 </body>
 </html>

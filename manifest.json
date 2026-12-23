@@ -4,8 +4,8 @@
   "description": "Simple, private messaging \u2014 end-to-end encrypted chats, voice notes, status updates and channels.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "./icon.svg",

@@ -33,9 +33,9 @@ const $ = s => document.querySelector(s);
 const AI_UID = "goza-ai-assistant";
 const AI_NAME = "Haba AI";
 const AI_SEED = "Tap to start chatting";
-const AI_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#00a884"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><path d="M48 20c2.2 13 9 20.8 22 23-13 2.2-19.8 10-22 23-2.2-13-9-20.8-22-23 13-2.2 19.8-10 22-23Z" fill="#fff"/><circle cx="72" cy="25" r="4.5" fill="#e9fffb"/><circle cx="24" cy="72" r="3.5" fill="#e9fffb"/></svg>`);
+const AI_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#555555"/><stop offset="1" stop-color="#111111"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><path d="M48 20c2.2 13 9 20.8 22 23-13 2.2-19.8 10-22 23-2.2-13-9-20.8-22-23 13-2.2 19.8-10 22-23Z" fill="#fff"/><circle cx="72" cy="25" r="4.5" fill="#eeeeee"/><circle cx="24" cy="72" r="3.5" fill="#eeeeee"/></svg>`);
 const PAGE = 30;
-const DEFAULT_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#dfe5e7"/><circle cx="48" cy="35" r="16" fill="#9aa5ab"/><path d="M20 84c4-19 17-27 28-27s24 8 28 27" fill="#9aa5ab"/></svg>`);
+const DEFAULT_AVATAR = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#f4f4f4"/><circle cx="48" cy="35" r="16" fill="#999999"/><path d="M20 84c4-19 17-27 28-27s24 8 28 27" fill="#999999"/></svg>`);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cssUrl = u => String(u || DEFAULT_AVATAR).replace(/['"()\\\s]/g, c => encodeURIComponent(c));
 const linkify = h => String(h).replace(/(?:https?:\/\/|www\.)[^\s<]+|[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|app|dev|me|co|info|biz|xyz|tv|ai|shop|store|online|site|africa|za|co\.za|org\.za|ac\.za|gov\.za)\b(?:[\/?#][^\s<]*)?/gi, (m, off, str) => {
@@ -81,50 +81,55 @@ function toast(msg, action){
 
 /* ---------- premium colour themes (verified accounts only; cosmetic, saved on this device) ---------- */
 const SKINS = {
-  default: { name: 'Classic' },
-  ocean:   { name: 'Ocean',   c: '#0A7AF0', seen: '#A5F3FC', bgL: '#E6F0FB', bgD: '#08131F' },
-  forest:  { name: 'Forest',  c: '#15803D', seen: '#D9F99D', bgL: '#E8F3EC', bgD: '#0A150E' },
-  sunset:  { name: 'Sunset',  c: '#EA580C', seen: '#FEF08A', bgL: '#FDEEE2', bgD: '#1A0E07' },
-  rose:    { name: 'Rose',    c: '#DB2777', seen: '#FDE047', bgL: '#FCE8EF', bgD: '#1A0A10' },
-  violet:  { name: 'Violet',  c: '#7C3AED', seen: '#FDE68A', bgL: '#EFE9FD', bgD: '#110A1F' }
+  default: { name: 'WhatsApp', c: '#111111', seen: '#53bdeb', bgL: '#ffffff', bgD: '#ffffff' },
+  ocean:   { name: 'Graphite', c: '#333333', seen: '#888888', bgL: '#f7f7f7', bgD: '#f7f7f7' },
+  forest:  { name: 'Slate',    c: '#555555', seen: '#999999', bgL: '#f5f5f5', bgD: '#f5f5f5' },
+  sunset:  { name: 'Silver',   c: '#666666', seen: '#aaaaaa', bgL: '#fafafa', bgD: '#fafafa' },
+  rose:    { name: 'Pearl',    c: '#777777', seen: '#bbbbbb', bgL: '#ffffff', bgD: '#ffffff' },
+  violet:  { name: 'Cloud',    c: '#888888', seen: '#cccccc', bgL: '#f7f7f7', bgD: '#f7f7f7' }
 };
-SKINS.default.c = '#00a884';
-let skinId = null;   // active theme id, or null for Classic
+let skinId = null;   // active neutral colour id, or null for Classic
 function applySkin(){
   const st = document.documentElement.style, k = skinId && skinId !== 'default' ? SKINS[skinId] : null;
   ['--primary', '--inverse', '--accent', '--out-bg', '--out-text', '--seen', '--chat-bg'].forEach(v => st.removeProperty(v));
   if (!k) return;
-  const dark = document.documentElement.dataset.theme === 'dark';
-  st.setProperty('--primary', k.c, 'important'); st.setProperty('--inverse', '#fff', 'important'); st.setProperty('--accent', k.c, 'important');
-  st.setProperty('--out-bg', k.c, 'important'); st.setProperty('--out-text', '#fff', 'important'); st.setProperty('--seen', k.seen, 'important');
-  st.setProperty('--chat-bg', dark ? k.bgD : k.bgL, 'important');
+  /* Keep every optional chat colour in the white/grey palette. */
+  st.setProperty('--primary', k.c, 'important');
+  st.setProperty('--inverse', '#111111', 'important');
+  st.setProperty('--accent', k.c, 'important');
+  st.setProperty('--out-bg', '#f0f0f0', 'important');
+  st.setProperty('--out-text', '#111111', 'important');
+  st.setProperty('--seen', k.seen, 'important');
+  st.setProperty('--chat-bg', '#ffffff', 'important');
 }
 function applyTheme(){
-  const pref = localStorage.getItem('hm-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = pref;
-  document.querySelector('meta[name=theme-color]').content = '#000000';
+  /* White is the app's single interface theme; never restore a saved dark mode. */
+  document.documentElement.dataset.theme = 'light';
+  try { localStorage.setItem('hm-theme', 'light'); } catch {}
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = '#ffffff';
   applySkin();
   applyWallpaper();
 }
 /* ---------- WhatsApp-style chat wallpapers (device-local) ---------- */
 const WA_WALLS = [
-  { id: 'wa', name: 'Classic', l: '#efeae2', d: '#0b141a' },
-  { id: 'sand', name: 'Warm sand', l: '#e6d9cb', d: '#1b1714' },
-  { id: 'sage', name: 'Soft sage', l: '#dfeae3', d: '#111d18' },
-  { id: 'sky', name: 'Morning sky', l: '#ddeaf2', d: '#0f1b25' },
-  { id: 'blush', name: 'Soft rose', l: '#f1e2e5', d: '#201418' },
-  { id: 'plain', name: 'Plain', l: '#f3f4f5', d: '#10191f' }
+  { id: 'wa', name: 'White', l: '#ffffff', d: '#ffffff' },
+  { id: 'sand', name: 'Paper', l: '#fafafa', d: '#fafafa' },
+  { id: 'sage', name: 'Cloud', l: '#f7f7f7', d: '#f7f7f7' },
+  { id: 'sky', name: 'Silver', l: '#f5f5f5', d: '#f5f5f5' },
+  { id: 'blush', name: 'Pearl', l: '#fafafa', d: '#fafafa' },
+  { id: 'plain', name: 'Plain', l: '#f0f0f0', d: '#f0f0f0' }
 ];
 const curWallId = () => localStorage.getItem('hm-wall') || 'wa';
 function applyWallpaper(){
   const st = document.documentElement.style;
   const w = WA_WALLS.find(x => x.id === curWallId());
-  if (!w || w.id === 'wa') st.removeProperty('--wa-bg'); else st.setProperty('--wa-bg', document.documentElement.dataset.theme === 'dark' ? w.d : w.l);
-  st.setProperty('--wa-pattern', localStorage.getItem('hm-doodle') === 'off' ? 'none' : 'var(--wa-doodle)');
+  if (!w || w.id === 'wa') st.removeProperty('--wa-bg'); else st.setProperty('--wa-bg', w.l, 'important');
+  st.setProperty('--wa-pattern', localStorage.getItem('hm-doodle') === 'off' ? 'none' : 'var(--wa-doodle)', 'important');
 }
 function wallpaperSheet(){
-  const cur = curWallId(), dark = document.documentElement.dataset.theme === 'dark';
-  const tiles = WA_WALLS.map(w => `<button type="button" class="wall-opt ${w.id === cur ? 'on' : ''}" data-w="${w.id}" style="--wc:${dark ? w.d : w.l};--ob:${dark ? '#005c4b' : '#d9fdd3'}"><div class="wall-thumb"><i></i><i class="o"></i></div><span>${w.name}</span></button>`).join('');
+  const cur = curWallId();
+  const tiles = WA_WALLS.map(w => `<button type="button" class="wall-opt ${w.id === cur ? 'on' : ''}" data-w="${w.id}" style="--wc:${w.l};--ob:#eeeeee"><div class="wall-thumb"><i></i><i class="o"></i></div><span>${w.name}</span></button>`).join('');
   const ov = modal(`<h3>Chat wallpaper</h3><p style="color:var(--muted);font-size:13px;margin:-4px 0 8px">Choose a background for your conversations on this device.</p><div class="wall-grid">${tiles}</div><button class="btn ghost" id="wall-done" style="width:100%">Done</button>`);
   ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { localStorage.setItem('hm-wall', b.dataset.w); applyWallpaper(); closeModal(); renderSettings(); });
   ov.querySelector('#wall-done').onclick = closeModal;
@@ -720,8 +725,8 @@ function teardown(){
 }
 
 /* =============== VERIFIED BADGE (same as Haba) =============== */
-const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#0A84FF" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
-const BUSINESS_BADGE_SVG = '<svg class="verified-badge business-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Business Account"><path fill="#D4A017" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
+const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
+const BUSINESS_BADGE_SVG = '<svg class="verified-badge business-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Business Account"><path fill="#555555" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const vbadge = uid => { if (uid === AI_UID) return VERIFIED_BADGE_SVG; const p = users[uid]; if (!p) return ''; if (p.isBusinessAccount) return BUSINESS_BADGE_SVG; if (p.paidVerifiedAt) return VERIFIED_BADGE_SVG; return ''; };
 
 /* =============== OFFLINE DB (IndexedDB) ===============
@@ -1492,8 +1497,8 @@ function renderGroupList(el, q){
     .sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
   if (!grLoaded && !Object.keys(grAll).length) { el.innerHTML = '<div class="spin"></div>'; return; }
   const plus = '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>';
-  const act = (k, t, sub, icon, bg) => `<div class="ci" data-gact="${k}"><div class="pgav" style="background:${bg};color:#fff">${icon}</div><div class="mid"><div class="top"><span class="name">${t}</span></div><div class="prev"><span>${sub}</span></div></div></div>`;
-  let h = q ? '' : act('new', 'New group', 'Chat with friends, family or a team', plus, '#00c85a');
+  const act = (k, t, sub, icon, bg) => `<div class="ci" data-gact="${k}"><div class="pgav" style="background:${bg};color:#111111">${icon}</div><div class="mid"><div class="top"><span class="name">${t}</span></div><div class="prev"><span>${sub}</span></div></div></div>`;
+  let h = q ? '' : act('new', 'New group', 'Chat with friends, family or a team', plus, '#eeeeee');
   h += mine.map(g => `<div class="ci" data-gid="${esc(g.id)}">${pgAv(g, 50)}<div class="mid"><div class="top"><span class="name">${esc(g.name || 'Group')}</span></div><div class="prev"><span>${esc(g.lastText ? (g.lastBy === me.uid ? 'You: ' : '') + g.lastText : grCount(g.memberCount))}</span></div></div><div class="ci-end"><span class="time">${g.lastAt ? fmtRowTime(g.lastAt) : ''}</span></div></div>`).join('');
   if (!mine.length) h += q ? emptyState('search', 'No groups found', 'Try a different name.') : emptyState('people', 'No groups yet', 'Groups you create or join show up here.');
   if (!q) h += act('disc', 'Discover groups', 'Find public groups to join', '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>', 'var(--input)');
@@ -2080,7 +2085,7 @@ async function renderMessages(keepScroll){
     /* profile photo beside the last bubble of each run from the same sender */
     const nx = msgs[mi + 1], endRun = !(nx && !nx.systemText && nx.senderUid === m.senderUid && new Date(nx.createdAt).toDateString() === dk);
     const avHTML = endRun ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(out ? me.uid : uid))}')">${vbadge(out ? me.uid : uid)}</span>` : '';
-    if (m.deleted) { html += `<div class="b ${out ? 'out' : 'in'} del" data-key="${m.key}"><div class="t">🚫 This message was deleted</div><div class="meta">${fmtTime(m.createdAt)}</div>${avHTML}</div>`; continue; }
+    if (m.deleted) { html += `<div class="b ${out ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${m.key}"><div class="t">🚫 This message was deleted</div><div class="meta">${fmtTime(m.createdAt)}</div>${avHTML}</div>`; continue; }
     let inner = '';
     if (m.replyToMessage) {
       const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music', rt = m._rt || (isMu ? 'Song' : rm.mediaType ? '📎 ' + rm.mediaType : 'Message');
@@ -3459,7 +3464,7 @@ function renderSettings(){
     ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}
     ${label('Notifications')}${row('notif', 'bell', 'Notifications', 'Show a banner for new messages', on('hm-notif'))}${row('nsound', 'bell', 'Message sound', 'Play a tone for new messages', on('hm-sound'))}${row('sndfx', 'bell', 'Notification sound', skinOK ? SND[sndId()].n + ' · tap to change' : 'Premium · tap to learn more')}${row('nvib', 'bell', 'Vibration', 'Vibrate for new messages', on('hm-vib'))}${row('sysn', 'bell', 'Background alerts', sysNotifSub())}
     ${label('Chats')}${row('wallpaper', 'palette', 'Chat wallpaper', WA_WALLS.find(w => w.id === curWallId())?.name || 'Classic')}${row('doodle', 'image', 'Wallpaper doodles', 'Show the subtle pattern behind messages', on('hm-doodle'))}${row('bav', 'user', 'Profile photos on messages', 'Show avatars beside group messages', localStorage.getItem('hm-bav') === 'on')}${row('enter', 'kbd', 'Enter sends messages', 'Press Enter to send from a keyboard', on('hm-enter'))}${row('size', 'text', 'Text size', curSize()[0].toUpperCase() + curSize().slice(1))}
-    ${label('Appearance')}${row('theme', 'palette', 'Theme', dark ? 'Dark' : 'Light', dark)}${row('skin', 'palette', 'Bubble colour', skinOK ? SKINS[skinId || 'default'].name + ' · tap to change' : 'Verified accounts · tap to unlock')}
+    ${label('Appearance')}${row('theme', 'palette', 'Theme', 'White · always on')}${row('skin', 'palette', 'Bubble colour', skinOK ? SKINS[skinId || 'default'].name + ' · tap to change' : 'Verified accounts · tap to unlock')}
     ${label('Extras')}${row('trlang', 'text', 'Message translation', skinOK ? 'Translate to ' + trName(trLang()) + ' · tap to change' : 'Verified accounts · tap to unlock')}${row('tfx', 'palette', 'Typing effect', skinOK ? (tfxId() === 'default' ? 'Classic dots' : TFX[tfxId()]) + ' · tap to change' : 'Verified accounts · tap to unlock')}${row('tsnd', 'bell', 'Typing sounds', 'Hear a sound with your typing effect', on('hm-tsound'))}
     ${gap}${row('about', 'info', 'About', 'Haba Messenger · private, end-to-end encrypted messaging')}${row('signout', 'out', 'Log out', 'Sign out on this device', undefined, 'danger')}
   </div></div>`;
@@ -3536,7 +3541,7 @@ $('#settings').addEventListener('click', async e => {
   const r = e.target.closest('.srow'); if (!r) return;
   const act = r.dataset.act;
   if (act === 'privacy') { const k = r.dataset.kind; if (PRIV_KINDS.includes(k)) privacySheet(k); return; }
-  if (act === 'theme') { const dark = document.documentElement.dataset.theme === 'dark'; localStorage.setItem('hm-theme', dark ? 'light' : 'dark'); applyTheme(); applyWallpaper(); renderSettings(); }
+  if (act === 'theme') { applyTheme(); applyWallpaper(); renderSettings(); toast('White theme is always on'); }
   else if (act === 'receipts') { toast(flip('hm-receipts') ? 'Read receipts on' : 'Read receipts off'); renderSettings(); }
   else if (act === 'online') {
     const vis = flip('hm-online');
@@ -3776,7 +3781,15 @@ async function unblockContact(uid){
 $('#fab').onclick = openContacts;
 /* =============== UPDATES (statuses — same stories/ data as Haba) =============== */
 const STORY_TTL = 24 * 3600e3;
-const TEXT_BGS = ['linear-gradient(135deg, #2E2E2E, #111111)', 'linear-gradient(135deg, #833AB4, #FD1D1D, #FCB045)', 'linear-gradient(135deg, #0A84FF, #5E9CFF)', 'linear-gradient(135deg, #FF6B6B, #FFD93D)', 'linear-gradient(135deg, #2C3E50, #4CA1AF)', 'linear-gradient(135deg, #232526, #414345)', '#000000', 'linear-gradient(135deg, #11998E, #38EF7D)', 'linear-gradient(135deg, #8E2DE2, #4A00E0)', 'linear-gradient(135deg, #F7971E, #FFD200)', 'linear-gradient(135deg, #EB3349, #F45C43)', 'linear-gradient(135deg, #00C6FF, #0072FF)', 'linear-gradient(135deg, #FF9A9E, #FECFEF)', '#1B1B1F', '#FFB020'];
+const TEXT_BGS = [
+  'linear-gradient(135deg, #ffffff, #f0f0f0)',
+  'linear-gradient(135deg, #fafafa, #e5e5e5)',
+  '#ffffff',
+  'linear-gradient(135deg, #f5f5f5, #dddddd)',
+  '#f0f0f0',
+  'linear-gradient(135deg, #ffffff, #eeeeee)',
+  '#f7f7f7'
+];
 const STORY_FONTS = {
   sans: { n: 'Sans', f: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif', w: 700, c: 'none' },
   serif: { n: 'Serif', f: 'Georgia,"Times New Roman",Times,serif', w: 700, c: 'none' },
@@ -3862,7 +3875,7 @@ let clRaf = 0; const renderChatListSoon = () => { cancelAnimationFrame(clRaf); c
 const renderUpdatesSoon = () => { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(renderUpdates); };
 function ringSvg(flags){
   const n = Math.min(flags.length, 24), S = 58, r = 26, c = 2 * Math.PI * r, gap = n > 1 ? 4 : 0, seg = Math.max(3, c / n - gap);
-  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? '#9aa5a0' : '#00da88'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
+  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? '#999999' : '#111111'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
 }
 function renderUpdates(){
   if (!me || !updatesOpen()) return;
@@ -3876,11 +3889,14 @@ function renderUpdates(){
   const own = mine.length
     ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av status-avatar" style="${myAv.style}">${myAv.inner}</div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
     : `<div class="crow urow" data-act="add"><div class="ring"><div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div><span class="plus">+</span></div><div class="mid"><b>My status</b><span>Tap to add status update</span></div></div>`;
-  const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}#t=0.1" muted preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
+  const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}" muted preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
   $('#up-list').innerHTML = upq.map(jobRow).join('') + own
     + (fresh.length ? '<div class="csec">Recent updates</div>' + fresh.map(row).join('') : '')
     + (seen.length ? '<div class="csec">Viewed updates</div>' + seen.map(row).join('') : '')
     + (!fresh.length && !seen.length ? emptyState('updates', 'No updates right now', 'When your contacts share a status it shows up here. Statuses disappear after 24 hours.', 'Post a status', 'status') : '');
+  $('#up-list').querySelectorAll('video').forEach(v => v.addEventListener('loadedmetadata', () => {
+    try { v.currentTime = Math.min(.1, v.duration || .1); } catch {}
+  }, { once: true }));
 }
 async function openUpdates(){
   $('#updates').classList.remove('hidden');
@@ -4053,6 +4069,7 @@ $('#stx-post').onclick = () => {
 
 /* media composer: every photo/video gets its own caption */
 let smd = [], smdI = 0;
+function releaseMediaUrl(url){ setTimeout(() => URL.revokeObjectURL(url), 2000); }
 const smdOpen = () => !$('#smd').classList.contains('hidden');
 function paintSmd(){
   const it = smd[smdI]; if (!it) return;
@@ -4068,7 +4085,10 @@ function paintSmd(){
     pv.addEventListener('play', () => { if (it.end != null && (pv.currentTime < it.start - .1 || pv.currentTime >= it.end)) pv.currentTime = it.start; });
   }
   paintTrim();
-  $('#smd-strip').innerHTML = smd.map((x, i) => `<div class="th ${i === smdI ? 'on' : ''}" data-i="${i}">${isV(x) ? `<video src="${x.url}#t=0.1" muted preload="metadata"></video>` : `<img src="${x.url}" alt="">`}${smd.length > 1 ? `<b data-rm="${i}">×</b>` : ''}</div>`).join('') + '<button class="th add" data-add="1" title="Add more">+</button>';
+  $('#smd-strip').innerHTML = smd.map((x, i) => `<div class="th ${i === smdI ? 'on' : ''}" data-i="${i}">${isV(x) ? `<video src="${x.url}" muted preload="metadata"></video>` : `<img src="${x.url}" alt="">`}${smd.length > 1 ? `<b data-rm="${i}">×</b>` : ''}</div>`).join('') + '<button class="th add" data-add="1" title="Add more">+</button>';
+  $('#smd-strip').querySelectorAll('video').forEach(v => v.addEventListener('loadedmetadata', () => {
+    try { v.currentTime = Math.min(.1, v.duration || .1); } catch {}
+  }, { once: true }));
 }
 /* ----- trim (status videos are capped at 60 s; the chosen part is stored as trimStart/trimEnd and only that part plays) ----- */
 const MAXV = 60, MINV = 1, fmtT = t => Math.floor(Math.max(0, t) / 60) + ':' + String(Math.floor(Math.max(0, t)) % 60).padStart(2, '0');
@@ -4118,10 +4138,10 @@ $('#smd-cap').addEventListener('input', e => { if (smd[smdI]) smd[smdI].caption 
 $('#smd-strip').addEventListener('click', e => {
   if (e.target.closest('[data-add]')) return $('#up-file').click();
   const rm = e.target.closest('[data-rm]');
-  if (rm) { const i = +rm.dataset.rm; URL.revokeObjectURL(smd[i].url); smd.splice(i, 1); if (!smd.length) return closeMediaComposer(); smdI = Math.min(smdI > i ? smdI - 1 : smdI, smd.length - 1); return paintSmd(); }
+  if (rm) { const i = +rm.dataset.rm; releaseMediaUrl(smd[i].url); smd.splice(i, 1); if (!smd.length) return closeMediaComposer(); smdI = Math.min(smdI > i ? smdI - 1 : smdI, smd.length - 1); return paintSmd(); }
   const th = e.target.closest('.th'); if (th) { smdI = +th.dataset.i; paintSmd(); }
 });
-function closeMediaComposer(){ $('#smd').classList.add('hidden'); $('#smd-prev').innerHTML = ''; $('#smd-strip').innerHTML = ''; smd.forEach(x => URL.revokeObjectURL(x.url)); smd = []; smdI = 0; }
+function closeMediaComposer(){ $('#smd').classList.add('hidden'); $('#smd-prev').innerHTML = ''; $('#smd-strip').innerHTML = ''; smd.forEach(x => releaseMediaUrl(x.url)); smd = []; smdI = 0; }
 $('#smd-close').onclick = closeMediaComposer;
 const videoLen = file => new Promise(res => { const v = document.createElement('video'), u = URL.createObjectURL(file); v.preload = 'metadata'; v.onloadedmetadata = () => { URL.revokeObjectURL(u); res(isFinite(v.duration) ? Math.round(v.duration) : null); }; v.onerror = () => { URL.revokeObjectURL(u); res(null); }; v.src = u; });
 /* background upload queue — closing the composer never waits for the upload */
@@ -4163,14 +4183,14 @@ async function runUploads(){
       renderUpBar();
     }
   } finally { upBusy = false; }
-  for (let i = upq.length - 1; i >= 0; i--) if (upq[i].state === 'done' || upq[i].state === 'canceled') { URL.revokeObjectURL(upq[i].url); upq.splice(i, 1); }
+  for (let i = upq.length - 1; i >= 0; i--) if (upq[i].state === 'done' || upq[i].state === 'canceled') { releaseMediaUrl(upq[i].url); upq.splice(i, 1); }
   if (ok) toast(ok > 1 ? 'Statuses posted' : 'Status posted');
   if (failed) toast('Couldn’t upload ' + (failed > 1 ? failed + ' statuses' : 'a status') + '. Open Updates to retry.');
   renderUpBar();
 }
 function cancelJob(j){
   if (j.state === 'uploading' && j.task) { j.state = 'canceled'; try { j.task.cancel(); } catch {} return renderUpBar(); }
-  const i = upq.indexOf(j); if (i >= 0) { URL.revokeObjectURL(j.url); upq.splice(i, 1); }
+  const i = upq.indexOf(j); if (i >= 0) { releaseMediaUrl(j.url); upq.splice(i, 1); }
   renderUpBar();
 }
 function cancelAllUploads(){ upq.slice().forEach(cancelJob); }
@@ -4525,7 +4545,7 @@ function pgAv(p, sz){
   p = p && typeof p === 'object' ? p : {};
   const u = /^https:\/\//i.test(p.avatarURL || '') ? p.avatarURL : '', n = String(p.name || '?');
   let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; h %= 360;
-  const bg = u ? `background-image:url('${cssUrl(u)}')` : `background:linear-gradient(135deg,hsl(${h},62%,46%),hsl(${(h + 40) % 360},66%,34%))`;
+  const bg = u ? `background-image:url('${cssUrl(u)}')` : 'background:linear-gradient(135deg,#f5f5f5,#e5e5e5)';
   const ini = u ? '' : esc(n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
   return `<div class="pgav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px;${bg}">${ini}</div>`;
 }
@@ -4889,11 +4909,12 @@ function grPaint(forceBottom){
   grMsgs.forEach((m, gi) => {
     const mine = m.authorUid === me.uid, ts = m.createdAt || Date.now(), dk = new Date(ts).toDateString();
     if (dk !== day) { day = dk; prev = ''; h += `<div class="day">${esc(grDay(ts))}</div>`; }
-    const name = !mine && prev !== m.authorUid ? `<div class="gname" style="color:hsl(${grHue(m.authorUid)},62%,52%)">${esc(uName(m.authorUid))}${vbadge(m.authorUid)}</div>` : '';
+    const firstRun = !prev || prev !== m.authorUid;
+    const name = !mine && firstRun ? `<div class="gname" style="color:#555555">${esc(uName(m.authorUid))}${vbadge(m.authorUid)}</div>` : '';
     prev = m.authorUid;
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
-    if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
+    if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
     let content = m.sticker && m.mediaURL
       ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
       : `<div class="t">${linkify(esc(m.text || ''))}</div>`;
@@ -4909,7 +4930,7 @@ function grPaint(forceBottom){
       const label = when ? new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }) : 'Time not set';
       content = `<div class="gr-event"><b>${esc(m.event.title || 'Group event')}</b><span>${esc(label)}</span>${m.event.location ? `<span>📍 ${esc(m.event.location)}</span>` : ''}<div class="gr-rsvp">${[['yes','Going'],['maybe','Maybe'],['no','Can’t go']].map(([v,t]) => `<button type="button" class="${response === v ? 'chosen' : ''}" data-rsvp="${v}" data-msg="${esc(m.id)}">${t}</button>`).join('')}</div><small>${Object.values(rsvps).filter(v => v === 'yes').length} going</small></div>`;
     }
-    h += `<div class="b ${mine ? 'out' : 'in'}${m.sticker && m.mediaURL ? ' gr-sticker-msg' : ''}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
+    h += `<div class="b ${mine ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'}${m.sticker && m.mediaURL ? ' gr-sticker-msg' : ''}" data-key="${esc(m.id)}">${name}${content}<div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`;
   });
   box.classList.toggle('noav', localStorage.getItem('hm-bav') !== 'on');
   box.innerHTML = h;

@@ -19,7 +19,7 @@ const SW_VERSION = '2026-10-04-c';
 self.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'version' && e.ports && e.ports[0]) e.ports[0].postMessage({ v: SW_VERSION });
 });
-const NOTIF_ICON = "https://i.postimg.cc/Bv3sQWxd/1783111354171.png";
+const NOTIF_ICON = new URL('./icon.svg', self.registration.scope).href;
 const DB_URL = "https://newstart-64c43-default-rtdb.firebaseio.com";
 
 // =========================================================================

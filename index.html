@@ -4007,61 +4007,108 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #thread #th-name,#groups #gr-title,#groups #gr-head {color:var(--text)!important}
 #thread #th-status,#groups #gr-sub {color:var(--muted)!important}
 
-/* Mobile bottom tabs: full-width, labeled navigation inspired by WhatsApp's bottom bar. */
-@media(max-width:760px){
-  :root{--nav-h:calc(88px + var(--sab))}
-  #bnav,#bnav.rail-only,:root[data-theme="dark"] #bnav{
-    position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
-    width:100%!important;height:var(--nav-h)!important;box-sizing:border-box!important;
-    display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-between!important;
-    padding:9px 6px calc(6px + var(--sab))!important;margin:0!important;
-    background:var(--surface)!important;background-image:none!important;
-    border:0!important;border-top:1px solid var(--border)!important;box-shadow:none!important;z-index:85!important;
-  }
-  #app #bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:var(--nav-h)!important;transform:none!important;background:var(--surface)!important;border-top:1px solid var(--border)!important}
-  #bnav .bn-pill{
-    display:flex!important;flex:1 1 100%!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-around!important;
-    gap:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;
-    border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;
-  }
-  #app #bnav .bn-pill{display:flex!important;flex:1 1 100%!important;width:100%!important;height:100%!important;flex-direction:row!important;justify-content:space-around!important;background:transparent!important;box-shadow:none!important}
-  #bnav .bn-pill button[data-tab],#bnav .bn-pill button.on[data-tab],:root[data-theme="dark"] #bnav .bn-pill button[data-tab]{
-    display:flex!important;position:relative!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
-    gap:5px!important;width:auto!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
-    border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;
-    color:var(--muted)!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:16px!important;
-  }
-  #bnav .bn-pill button.on[data-tab],:root[data-theme="dark"] #bnav .bn-pill button.on[data-tab]{color:var(--text)!important}
-  #bnav .bn-pill .pl,#bnav .bn-pill button.on .pl,#bnav .bn-pill button[data-tab].on .pl{
-    position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
-    flex:0 0 72px!important;width:72px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;
-    border:0!important;border-radius:999px!important;background:transparent!important;background-color:transparent!important;
-    box-shadow:none!important;color:var(--text)!important;transition:background-color .18s,color .18s!important;
-  }
-  #bnav .bn-pill button.on .pl,#bnav .bn-pill button[data-tab].on .pl{
-    background:color-mix(in srgb,var(--primary) 14%,transparent)!important;color:var(--primary)!important;
-  }
-  #app #bnav .bn-pill button[data-tab="pages"],#app #bnav .bn-pill button[data-tab="settings"]{display:flex!important}
-  #app #bnav .bn-pill button[data-tab]{display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;height:100%!important;min-height:0!important;min-width:0!important;background:transparent!important}
-  #app #bnav #rail-profile.rail-only,#app #bnav #rail-profile{display:none!important}
-  #bnav .bn-pill .pl>svg,#bnav .bn-pill button[data-tab] .pl>svg,#bnav .bn-pill button.on .pl>svg{
-    display:block!important;width:24px!important;height:24px!important;stroke:currentColor!important;fill:none!important;stroke-width:1.9!important;
-  }
-  #bnav .bn-pill .nav-label,#bnav .bn-pill button .nav-label,#bnav .bn-pill button.on .nav-label{
-    display:block!important;position:static!important;overflow:visible!important;max-width:100%!important;
-    color:inherit!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:16px!important;letter-spacing:0!important;white-space:nowrap!important;
-  }
-  #bnav .bn-pill .nb,#bnav .bn-pill .nd{
-    position:absolute!important;top:-2px!important;right:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;
-    border:2px solid var(--surface)!important;box-sizing:border-box!important;z-index:2!important;
-  }
-  #bnav .bn-pill .nb{min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:10px!important;background:var(--primary)!important;color:#fff!important;font-family:inherit!important;font-size:10px!important;font-weight:700!important;line-height:1!important}
-  #bnav .bn-pill .nd{width:10px!important;height:10px!important;min-width:10px!important;padding:0!important;border-radius:50%!important;background:var(--accent)!important}
-  #bnav .bn-pill .nb.hidden,#bnav .bn-pill .nd.hidden{display:none!important}
-  #bnav .rail-only,#bnav button.rail-only{display:none!important}
-  #app.chat-open #bnav,body.pg-chat #bnav,body.gr-chat #bnav{display:none!important}
-}
 
+</style>
+<style id="whatsapp-like-app-redesign">
+/* Cohesive WhatsApp-inspired shell, using Haba's plum/lavender palette. */
+:root, :root[data-theme="light"] {
+  --nav-h:calc(88px + var(--sab)); --bg:#f8f7fc; --surface:#fff; --alt:#f2eff9;
+  --input:#f2f0f8; --field-bg:#f2f0f8; --border:#e7e2f1; --divider:rgba(54,43,92,.10);
+  --text:#29263b; --muted:#777389; --primary:#6253c7; --accent:#9a84e8;
+  --chip-bg:#f1eff8; --chip-text:#5e5a72; --chip-on-bg:#ece8fa; --chip-on-text:#4b3b9c;
+  --chat-bg:#f5f2fb; --header-bg:#fff; --composer-bg:#fff; --composer-box:#f4f1fa;
+  --ring-green:#9a84e8; --badge-green:#7d69d0;
+}
+:root[data-theme="dark"] {
+  --nav-h:calc(88px + var(--sab)); --bg:#141321; --surface:#201e30; --alt:#27243a;
+  --input:#2c293f; --field-bg:#2c293f; --border:#333048; --divider:rgba(235,231,255,.11);
+  --text:#eceaf7; --muted:#a5a1bb; --primary:#b5a2ff; --accent:#9c83ef;
+  --chip-bg:#2c293f; --chip-text:#c2bdd6; --chip-on-bg:#393253; --chip-on-text:#d8ceff;
+  --chat-bg:#191727; --header-bg:#201e30; --composer-bg:#201e30; --composer-box:#2c293f;
+  --ring-green:#b5a2ff; --badge-green:#9c83ef;
+}
+#app.wa-redesign{background:var(--bg)!important;color:var(--text)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app.wa-redesign #side,#app.wa-redesign #main,#app.wa-redesign #updates,#app.wa-redesign #groups,#app.wa-redesign #pages,#app.wa-redesign #contacts,#app.wa-redesign #settings{background-color:var(--surface)!important;color:var(--text)!important}
+#app.wa-redesign #side{border-color:var(--border)!important}
+#app.wa-redesign .side-hero,#app.wa-redesign .side-sheet{background:var(--surface)!important;color:var(--text)!important;box-shadow:none!important;border-radius:0!important;margin-top:0!important}
+#app.wa-redesign .hero-bar{min-height:62px!important;padding:calc(var(--sat) + 8px) 16px 7px!important;background:var(--surface)!important;color:var(--text)!important}
+#app.wa-redesign .hero-logo{display:none!important}
+#app.wa-redesign #own-header-name{font-size:0!important}
+#app.wa-redesign #own-header-name .own-header-label,#app.wa-redesign #own-header-name .own-header-badge{display:none!important}
+#app.wa-redesign #own-header-name::after{content:"Chats";font-size:25px;font-weight:750;letter-spacing:-.5px;color:var(--text)}
+#app.wa-redesign .hero-ic,#app.wa-redesign .hero-ic svg{color:var(--text)!important;stroke:var(--text)!important}
+#app.wa-redesign .hero-strip{padding:8px 14px 14px!important;background:var(--surface)!important;gap:10px}
+#app.wa-redesign .seg-track{margin:4px 14px 9px!important;padding:4px!important;border-radius:999px!important;background:var(--alt)!important;box-shadow:none!important}
+#app.wa-redesign .seg-btn{border-radius:999px!important;color:var(--muted)!important}
+#app.wa-redesign .seg-btn.on{background:var(--chip-on-bg)!important;color:var(--chip-on-text)!important}
+#app.wa-redesign .searchwrap{padding:8px 14px 10px!important;background:var(--surface)!important}
+#app.wa-redesign .searchwrap input,#app.wa-redesign #pg-search input{height:42px!important;border-radius:999px!important;background:var(--input)!important;color:var(--text)!important;border:1px solid transparent!important;padding-left:44px!important}
+#app.wa-redesign .searchwrap input:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 22%,transparent)!important}
+#app.wa-redesign #pills{gap:8px!important;padding:0 14px 12px!important;background:var(--surface)!important}
+#app.wa-redesign #pills .pill{height:36px!important;padding:0 16px!important;border:1px solid var(--border)!important;border-radius:999px!important;background:var(--surface)!important;color:var(--muted)!important;font-size:13px!important}
+#app.wa-redesign #pills .pill.on{background:color-mix(in srgb,var(--primary) 14%,var(--surface))!important;border-color:color-mix(in srgb,var(--primary) 22%,var(--border))!important;color:var(--primary)!important}
+#app.wa-redesign #chatlist{background:var(--surface)!important}
+#app.wa-redesign #chatlist .ci{height:76px!important;padding:0 16px!important;gap:13px!important;background:var(--surface)!important}
+#app.wa-redesign #chatlist .ci:hover,#app.wa-redesign #chatlist .ci.active{background:var(--alt)!important}
+#app.wa-redesign #chatlist .ci .mid{border-bottom:1px solid var(--divider)!important}
+#app.wa-redesign #chatlist .ci .name{color:var(--text)!important;font-size:15.5px!important;font-weight:650!important}
+#app.wa-redesign #chatlist .ci .time,#app.wa-redesign #chatlist .ci .prev>span{color:var(--muted)!important}
+#app.wa-redesign #chatlist .ci .badge,#app.wa-redesign #nb-chats{background:var(--primary)!important;color:#fff!important}
+#app.wa-redesign #fab,#app.wa-redesign #up-cam{background:var(--primary)!important;color:#fff!important;box-shadow:0 5px 16px color-mix(in srgb,var(--primary) 28%,transparent)!important}
+#app.wa-redesign #fab{bottom:calc(var(--nav-h) + 14px)!important}
+#app.wa-redesign .bar{background:var(--header-bg)!important;color:var(--text)!important;border-color:var(--border)!important}
+#app.wa-redesign #thread,#app.wa-redesign #groups.chat,#app.wa-redesign #pages.chan{background-color:var(--chat-bg)!important}
+#app.wa-redesign #composer,#app.wa-redesign #gr-composer,#app.wa-redesign #replybar{background:var(--composer-bg)!important;border-color:var(--border)!important}
+#app.wa-redesign #composer .composer-box,#app.wa-redesign #composer textarea,#app.wa-redesign #gr-composer textarea{background:var(--composer-box)!important;color:var(--text)!important;border-radius:22px!important}
+#app.wa-redesign #btn-mic:not(.rec),#app.wa-redesign #send,#app.wa-redesign #gr-send{background:var(--primary)!important;color:#fff!important}
+#app.wa-redesign .b.out{background:var(--chip-on-bg)!important;color:var(--text)!important}
+#app.wa-redesign .b.in{background:var(--surface)!important;color:var(--text)!important}
+#app.wa-redesign .pill.on,#app.wa-redesign #pg-tabs .pill.on,#app.wa-redesign #gr-tabs .pill.on{background:var(--chip-on-bg)!important;color:var(--chip-on-text)!important}
+#app.wa-redesign .ring .plus{background:var(--primary)!important;color:#fff!important}
+#app.wa-redesign #up-text{background:var(--surface)!important;color:var(--primary)!important}
+#app.wa-redesign #settings .srow,#app.wa-redesign #settings .settings-profile,#app.wa-redesign .sheet,#app.wa-redesign .field{border-color:var(--border)!important}
+#app.wa-redesign .field{background:var(--input)!important;color:var(--text)!important;border-radius:12px!important}
+#app.wa-redesign .btn:not(.ghost),#app.wa-redesign .btn.primary{background:var(--primary)!important;color:#fff!important;border-radius:14px!important}
+#app.wa-redesign .btn.ghost{color:var(--primary)!important;border-color:var(--border)!important}
+#app.wa-redesign input[type=checkbox],#app.wa-redesign input[type=radio]{accent-color:var(--primary)!important}
+#app.wa-redesign .sw.on{background:var(--primary)!important}
+#app.wa-redesign #menu,#app.wa-redesign .sheet,#app.wa-redesign .overlay{color:var(--text)!important}
+#app.wa-redesign #toast{background:var(--text)!important;color:var(--surface)!important}
+#app.wa-redesign #notif{background:var(--surface)!important;color:var(--text)!important}
+@media(max-width:760px){
+  #app.wa-redesign #bnav,#app.wa-redesign #bnav.rail-only{
+    position:fixed!important;inset:auto 0 0 0!important;width:100%!important;height:var(--nav-h)!important;box-sizing:border-box!important;
+    display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-between!important;
+    padding:9px 6px calc(6px + var(--sab))!important;margin:0!important;transform:none!important;
+    background:var(--surface)!important;background-image:none!important;border:0!important;border-top:1px solid var(--border)!important;
+    box-shadow:0 -3px 14px rgba(30,24,60,.05)!important;z-index:85!important;
+  }
+  #app.wa-redesign #bnav .bn-pill{display:flex!important;flex:1 1 100%!important;flex-direction:row!important;align-items:stretch!important;justify-content:space-around!important;gap:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important}
+  #app.wa-redesign #bnav .bn-pill button[data-tab],#app.wa-redesign #bnav .bn-pill button.on[data-tab]{display:flex!important;position:relative!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important}
+  #app.wa-redesign #bnav .bn-pill button.on[data-tab]{color:var(--text)!important}
+  #app.wa-redesign #bnav .bn-pill .pl,#app.wa-redesign #bnav .bn-pill button.on .pl{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 72px!important;width:72px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important}
+  #app.wa-redesign #bnav .bn-pill button.on .pl{background:color-mix(in srgb,var(--primary) 14%,transparent)!important;color:var(--primary)!important}
+  #app.wa-redesign #bnav .bn-pill .pl>svg{display:block!important;width:24px!important;height:24px!important;stroke:currentColor!important;fill:none!important}
+  #app.wa-redesign #bnav .bn-pill .nav-label{display:block!important;position:static!important;color:inherit!important;font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:16px!important;white-space:nowrap!important}
+  #app.wa-redesign #bnav .bn-pill button[data-tab="pages"],#app.wa-redesign #bnav .bn-pill button[data-tab="settings"]{display:flex!important}
+  #app.wa-redesign #bnav #rail-profile.rail-only,#app.wa-redesign #bnav #rail-profile{display:none!important}
+  #app.wa-redesign #bnav .bn-pill .nb,#app.wa-redesign #bnav .bn-pill .nd{position:absolute!important;top:-2px!important;right:7px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2px solid var(--surface)!important;box-sizing:border-box!important}
+  #app.wa-redesign #bnav .bn-pill .nb{min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:10px!important;background:var(--primary)!important;color:#fff!important;font-size:10px!important;font-weight:700!important}
+  #app.wa-redesign #bnav .bn-pill .nd{width:10px!important;height:10px!important;min-width:10px!important;padding:0!important;border-radius:50%!important;background:var(--accent)!important}
+  #app.wa-redesign #bnav .bn-pill .nb.hidden,#app.wa-redesign #bnav .bn-pill .nd.hidden{display:none!important}
+  #app.wa-redesign #bnav .rail-only{display:none!important}
+  #app.wa-redesign #chatlist{padding-bottom:calc(var(--nav-h) + 18px)!important}
+  #app.wa-redesign #up-list,#app.wa-redesign #gr-body,#app.wa-redesign #pg-body,#app.wa-redesign #ct-list{padding-bottom:calc(var(--nav-h) + 16px)!important}
+  #app.wa-redesign #bnav{display:flex!important}
+  #app.wa-redesign.chat-open #bnav,body.pg-chat #app.wa-redesign #bnav,body.gr-chat #app.wa-redesign #bnav{display:none!important}
+  #app.wa-redesign #rail-profile.rail-only{display:none!important}
+  #app.wa-redesign #fab{right:18px!important}
+}
+@media(min-width:761px){
+  #app.wa-redesign #bnav{background:var(--rail-bg)!important;border-right:1px solid var(--border)!important}
+  #app.wa-redesign #bnav .bn-pill{background:transparent!important}
+  #app.wa-redesign #bnav button.on .pl{background:var(--chip-on-bg)!important;color:var(--primary)!important}
+}
 </style>
 </head>
 <body>
@@ -4175,7 +4222,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 </div>
 
 <!-- ============ APP ============ -->
-<div id="app" class="hidden">
+<div id="app" class="hidden wa-redesign">
   <aside id="side">
     <div class="side-hero" id="side-hero">
       <div class="hero-bar">

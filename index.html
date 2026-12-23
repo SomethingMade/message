@@ -4030,6 +4030,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #side .hero-strip .hs-add-av svg path{stroke:#29263b!important;}
 #side .hero-strip .hs-add:hover .hs-add-av svg circle{stroke:#29263b!important;}
 </style>
+<link rel="stylesheet" href="haba-redesign.css">
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>
@@ -4146,7 +4147,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   <aside id="side">
     <div class="side-hero" id="side-hero">
       <div class="hero-bar">
-        <div class="hero-brand"><span class="hero-logo"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span class="wa-wordmark" id="own-header-name"><span class="own-header-label">Haba</span><span class="own-header-badge hidden"></span></span></div>
+        <div class="hero-brand"><span class="hero-title">Chats</span><span class="hero-logo" style="display:none"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span class="wa-wordmark hidden" id="own-header-name"><span class="own-header-label">Haba</span><span class="own-header-badge hidden"></span></span></div>
         <div class="hero-actions">
           <button type="button" class="icon hero-ic" id="btn-hero-search" title="Search chats" aria-label="Search chats" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
           <button type="button" class="icon hero-ic" id="btn-settings" title="Menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19.2" r="2"/></svg></button>
@@ -4226,7 +4227,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
       <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
       <div id="composer">
         <input type="file" id="file-img" accept="image/*,video/*" class="hidden">
-        <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         <div id="recbar">
           <button type="button" class="icon" id="rec-cancel" title="Delete recording"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
           <span class="recdot"></span><span id="rec-time">0:00</span>
@@ -4235,7 +4235,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
         <div id="reclock">🔒<small>▲</small></div>
         <div class="composer-box">
           <button type="button" id="btn-emoji" aria-label="Emoji and stickers" aria-expanded="false" title="Emoji and stickers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
-          <textarea id="input" rows="1" placeholder="Type a message" autocomplete="off"></textarea>
+          <textarea id="input" rows="1" placeholder="Type here" autocomplete="off"></textarea>
+          <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         </div>
         <button type="button" class="icon" id="btn-mic" title="Hold to record a voice message" aria-label="Voice message"><svg class="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg><svg class="ic-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>
         <button type="button" class="icon hidden" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>

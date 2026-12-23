@@ -14234,7 +14234,7 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
     paintMe();
   }
   function layout() {
-    force(bnav, { position: 'fixed', top: 'auto', left: '0', right: '0', bottom: '0', width: '100%', 'max-width': 'none', height: 'auto', margin: '0', padding: '0 0 var(--sab)', transform: 'none', background: 'var(--h3-bar)', border: '0', 'border-radius': '0', 'box-shadow': 'none' });
+    force(bnav, { position: 'fixed', top: 'auto', left: '0', right: '0', bottom: '0', width: '100%', 'max-width': 'none', height: 'auto', margin: '0', padding: '0 0 var(--sab)', transform: 'none', background: 'var(--bg)', border: '0', 'border-radius': '0', 'box-shadow': 'none' });
     force(bnav.querySelector('.bn-pill'), { display: 'none' });
     force($id('rail-profile'), { display: 'none' });
     force(fab, { display: 'none' });
@@ -16943,5 +16943,6 @@ html:root[data-theme="dark"] body #bnav{--h3-bar:#000}
 html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
 }
 </style>
+<style id="haba-bar-bg">@media(max-width:760px){html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav .h3-nav{background:var(--bg)!important;background-image:none!important}}</style>
 </body>
 </html>

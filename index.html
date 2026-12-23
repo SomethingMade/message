@@ -8877,6 +8877,38 @@ async function decText(peer, payload){
   decCache.set(payload, out); return out;
 }
 const mediaCache = {};
+/* chat video thumbnails: grab an early frame and use it as the poster */
+const vtCache = {};
+function videoThumb(src, m){
+  const id = m.mediaURL;
+  if (vtCache[id]) return vtCache[id];
+  return vtCache[id] = (async () => {
+    /* encrypted chats: the thumbnail stays in memory only, never on disk */
+    if (!m.mediaEncrypted) { const hit = await HDB.get('vt|' + id).catch(() => null); if (hit) return hit; }
+    const url = await new Promise(resolve => {
+      const v = document.createElement('video');
+      let over = false;
+      const end = out => { if (over) return; over = true; clearTimeout(t); v.removeAttribute('src'); v.load(); resolve(out); };
+      const t = setTimeout(() => end(''), 8000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      if (!src.startsWith('blob:')) v.crossOrigin = 'anonymous';
+      v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+      v.onseeked = () => {
+        try {
+          const k = Math.min(1, 640 / (v.videoWidth || 640)), c = document.createElement('canvas');
+          c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          end(c.width ? c.toDataURL('image/jpeg', 0.72) : '');
+        } catch { end(''); }
+      };
+      v.onerror = () => end('');
+      v.src = src;
+    });
+    if (!url) delete vtCache[id];
+    else if (!m.mediaEncrypted) HDB.set('vt|' + id, url);
+    return url;
+  })();
+}
 function mediaSrc(m, peer){
   if (!m.mediaEncrypted) {
     if (m.mediaType !== 'image') return Promise.resolve(m.mediaURL);
@@ -10400,8 +10432,10 @@ function renderHeroStrip(){
       let preview = myAvStyle;
       if (latest.type === 'image' && latest.mediaURL) preview = `background-image:url('${cssUrl(latest.mediaURL)}')`;
       else if (latest.type === 'text') preview = `background:${safeBg(latest.bgColor)}`;
+      let fb = '';
+      if (latest.type === 'video' && /^https:\/\//.test(latest.mediaURL || '')) { const p = statusThumb(latest.mediaURL); if (p) preview = stCover(p); else fb = stFallback(latest.mediaURL); }
       const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}"></span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}">${fb}</span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
     }
     html += uids.map(uid => {
       let nm = uid, first = uid;
@@ -10414,7 +10448,7 @@ function renderHeroStrip(){
       const coverInit = (!avData.style && !av) ? `<span class="hs-init">${esc((first[0] || '?').toUpperCase())}</span>` : '';
       const latestStory = liveStories(uid).at(-1);
       const videoBadge = latestStory && latestStory.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${avData.video ? stFallback(avData.video) : coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
     const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');
@@ -10712,8 +10746,13 @@ async function renderMessages(keepScroll){
       if (el.isConnected) {
         const done = () => { const w = el.closest('.shim'); if (w) w.classList.remove('shim'); };
         if (el.tagName === 'IMG') { el.onload = () => { done(); if (near) box.scrollTop = box.scrollHeight; }; el.onerror = done; if (el.complete && el.naturalWidth) done(); }
-        else { el.onloadeddata = done; el.onloadedmetadata = done; el.onerror = done; }
-        el.src = src;
+        else {
+          el.onloadeddata = done; el.onerror = done;
+          videoThumb(src, m).then(p => { if (p && el.isConnected) { el.poster = p; done(); if (near) box.scrollTop = box.scrollHeight; } });
+          setTimeout(done, 8000);
+        }
+        /* #t=0.1 makes phones paint a first frame even if a poster can't be made */
+        el.src = el.tagName === 'VIDEO' ? src + '#t=0.1' : src;
       }
     } catch { if (el.isConnected) { const s = document.createElement('div'); s.className = 't'; s.textContent = kp ? '🔒 Couldn’t decrypt media' : '🔒 Encrypted media — unlock to view'; (el.closest('[data-open]') || el).replaceWith(s); } }
   });
@@ -10821,12 +10860,12 @@ function openViewer(key){
   if (!media || !media.src) return toast('Still loading…');
   const stage = $('#v-stage'); stage.innerHTML = '';
   const v = document.createElement(media.tagName === 'IMG' ? 'img' : 'video');
-  v.src = media.src;
+  v.src = media.src.replace(/#t=0\.1$/, '');
   if (v.tagName === 'VIDEO') { v.controls = true; v.autoplay = true; v.playsInline = true; }
   stage.appendChild(v);
   $('#v-name').innerHTML = esc(m.senderUid === me.uid ? 'You' : uName(m.senderUid)) + (m.senderUid === me.uid ? '' : vbadge(m.senderUid));
   $('#v-time').textContent = dayLabel(m.createdAt) + ', ' + fmtTime(m.createdAt);
-  const dl = $('#v-dl'); dl.href = media.src; dl.download = m.fileName || (media.tagName === 'IMG' ? 'photo.jpg' : 'video');
+  const dl = $('#v-dl'); dl.href = media.src.replace(/#t=0\.1$/, ''); dl.download = m.fileName || (media.tagName === 'IMG' ? 'photo.jpg' : 'video');
   $('#viewer').classList.remove('hidden');
   if (!viewerHist) { history.pushState({ hmViewer: 1 }, ''); viewerHist = true; }
 }
@@ -12389,12 +12428,29 @@ const stories = {}, storyWatch = {};
 let storyAuthors = {}, storiesUnsub = null, updatesHist = false, svHist = false, upRaf = 0;
 const updSeenKey = () => 'hm-upd-seen:' + (me ? me.uid : '');
 const liveStories = uid => (uid !== (me && me.uid) && !canSeeStatus(uid)) ? [] : Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
+/* video status thumbnails: cached poster, with a muted first-frame video as the fallback */
+const stThumbs = {};
+function statusThumb(url){
+  if (url in stThumbs) return stThumbs[url];
+  stThumbs[url] = '';
+  videoThumb(url, { mediaURL: url, mediaEncrypted: url.startsWith('blob:') }).then(p => {
+    if (!p) return;
+    stThumbs[url] = p; renderHeroStrip(); if (updatesOpen()) renderUpdates();
+  }).catch(() => {});
+  return '';
+}
+const stFallback = url => `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none"></video>`;
+const stCover = p => `background-image:url('${p}');background-size:cover;background-position:center`;
 const storyAvatarData = (uid, list = liveStories(uid)) => {
   const latest = list[list.length - 1];
   if (!latest) return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: false };
   if (latest.type === 'image' && latest.mediaURL) return { style: `background-image:url('${cssUrl(latest.mediaURL)}')`, inner: '', hasStatus: true };
   if (latest.type === 'text') return { style: `background:${safeBg(latest.bgColor)}`, inner: `<span class="status-avatar-text">${esc(Array.from(String(latest.text || 'Aa').trim()).slice(0, 2).join('') || 'Aa')}</span>`, hasStatus: true };
-  if (latest.type === 'video') return { style: 'background:var(--input)', inner: '<svg class="status-avatar-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', hasStatus: true };
+  if (latest.type === 'video') {
+    const url = /^https:\/\//.test(latest.mediaURL || '') ? latest.mediaURL : '', p = url ? statusThumb(url) : '';
+    const play = '<svg class="status-avatar-play" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;z-index:1;filter:drop-shadow(0 1px 2px #000)"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
+    return { style: p ? stCover(p) : 'background:var(--input);position:relative;overflow:hidden', inner: (p || !url ? '' : stFallback(url)) + play, video: !p && url ? url : '', hasStatus: true };
+  }
   return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: true };
 };
 const storySeen = s => !!(s.views && me && s.views[me.uid]);
@@ -12473,7 +12529,7 @@ function renderUpdates(){
   const own = mine.length
     ? `<div class="crow urow" data-uid="${esc(me.uid)}"><div class="ring">${ringSvg(mine.map(() => false))}<div class="av status-avatar" style="${myAv.style}">${myAv.inner}</div></div><div class="mid"><b>My status</b><span>${updAgo(mine[mine.length - 1].createdAt)} · ${mine.length} update${mine.length === 1 ? '' : 's'}</span></div><button class="uadd" data-act="add" title="Add status">+</button></div>`
     : `<div class="crow urow" data-act="add"><div class="ring"><div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div><span class="plus">+</span></div><div class="mid"><b>My status</b><span>Tap to add status update</span></div></div>`;
-  const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}" muted preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
+  const jobRow = j => `<div class="crow upjob ${j.state === 'error' ? 'err' : ''}" data-job="${j.id}"><div class="uth">${j.isVid ? `<video src="${j.url}#t=0.1" poster="${statusThumb(j.url)}" muted playsinline preload="metadata"></video>` : `<img src="${j.url}" alt="">`}</div><div class="mid"><b>${j.state === 'error' ? 'Couldn’t upload' : j.state === 'queued' ? 'Waiting to upload…' : 'Uploading… ' + Math.round(j.pct * 100) + '%'}</b><span>${j.caption ? esc(j.caption) : (j.isVid ? 'Video status' : 'Photo status')}</span>${j.state === 'uploading' ? `<div class="pb"><i style="width:${Math.round(j.pct * 100)}%"></i></div>` : ''}</div>${j.state === 'error' ? '<button class="uadd" data-retry="1" title="Retry">↻</button>' : ''}<button class="uadd" data-cancel="1" title="Remove">×</button></div>`;
   $('#up-list').innerHTML = upq.map(jobRow).join('') + own
     + (fresh.length ? '<div class="csec">Recent updates</div>' + fresh.map(row).join('') : '')
     + (seen.length ? '<div class="csec">Viewed updates</div>' + seen.map(row).join('') : '')
@@ -12881,6 +12937,7 @@ function showItem(){
   } else if (s.type === 'video' && url) {
     stage.classList.add('shim');
     const v = document.createElement('video'); v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+    if (stThumbs[url]) v.poster = stThumbs[url];
     v.onloadeddata = () => { if (sv.video !== v) return; done();
       const d = v.duration || 15; let a = 0, b = Math.min(d, 60); const ts = Number(s.trimStart), te = Number(s.trimEnd);
       if (isFinite(ts) && isFinite(te) && ts >= 0 && te - ts >= .5) { a = Math.min(ts, d); b = Math.min(te, d, a + 60); if (b - a < .5) { a = 0; b = Math.min(d, 60); } }
@@ -16958,5 +17015,11 @@ html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #
 html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk):not(:has(>.t,>.tr))>:is(.iw,.mwrap)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
 </style>
 <style id="haba-composer-fix">html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer .composer-box{margin:0!important;min-height:52px!important}html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer #btn-mic{align-self:stretch!important;height:auto!important;min-height:52px!important}html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer :is(#btn-attach,#send){width:52px!important;height:52px!important}</style>
+<style>
+/* dark mode: context menu is one solid black panel */
+html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu{background:#000!important;border:1px solid #262626!important}
+html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button{background:#000!important;border-radius:0!important;margin:0!important}
+html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button:active,html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button:hover{background:#1a1a1a!important}
+</style>
 </body>
 </html>

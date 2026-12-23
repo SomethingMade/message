@@ -2513,3 +2513,82 @@ body:has(.app-grid) #btn-google-auth svg path {
     box-shadow: none !important;
   }
 }
+
+/* Legacy skins also style the header's SVG children. Keep every light-theme
+   header title and control readable, including the filled menu dots. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .side-hero, #side .hero-bar,
+  #thread > .bar, #groups > .bar, #pages > .bar, #contacts > .bar,
+  #updates > .bar, #settings > .bar, #settings .settings-top
+) {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .hero-title, #side #own-header-name, #side .own-header-label,
+  #thread #th-name, #groups #gr-title, #groups #gr-head,
+  #pages #pg-title, #contacts #ct-title,
+  #updates > .bar .grow, #pages > .bar .grow,
+  #groups > .bar .grow, #contacts > .bar .grow,
+  #settings .stitle, #settings .settings-label, #settings .sname
+) {
+  color: #111111 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #thread #th-status, #groups #gr-sub, #contacts #ct-count,
+  #settings .sabout, #settings .suser
+) {
+  color: #666666 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .hero-bar .hero-ic, #thread > .bar .icon, #groups > .bar .icon,
+  #pages > .bar .icon, #contacts > .bar .icon, #updates > .bar .icon,
+  #settings > .bar .icon, #settings .settings-top .icon
+) {
+  color: #111111 !important;
+  background: transparent !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .hero-bar .hero-ic svg, #side .hero-bar .hero-ic svg *,
+  #thread > .bar .icon svg, #thread > .bar .icon svg *,
+  #groups > .bar .icon svg, #groups > .bar .icon svg *,
+  #pages > .bar .icon svg, #pages > .bar .icon svg *,
+  #contacts > .bar .icon svg, #contacts > .bar .icon svg *,
+  #updates > .bar .icon svg, #updates > .bar .icon svg *,
+  #settings > .bar .icon svg, #settings > .bar .icon svg *,
+  #settings .settings-top .icon svg, #settings .settings-top .icon svg *
+) {
+  color: #111111 !important;
+  stroke: #111111 !important;
+  fill: none !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side #btn-settings.hero-ic svg circle,
+  #thread > .bar #btn-thread-menu svg circle,
+  #pages > .bar #pg-more svg circle
+) {
+  color: #111111 !important;
+  fill: #111111 !important;
+  stroke: none !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .hero-logo, #side .hero-logo svg, #side .hero-logo svg *,
+  #auth .auth-brand, #auth .auth-brand-mark, #auth .auth-brand-mark svg,
+  #auth .auth-brand-mark svg *
+) {
+  color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(
+  #side .hero-logo svg, #side .hero-logo svg *,
+  #auth .auth-brand-mark svg, #auth .auth-brand-mark svg *
+) {
+  fill: currentColor !important;
+  stroke: none !important;
+}

@@ -11228,7 +11228,7 @@ $('#stk-file').addEventListener('change', async e => {
 
 
 /* ---- GIFs in chats: GIPHY search + trending, tap to send as an animated GIF ---- */
-const HABA_GIPHY_KEY = (() => { try { return localStorage.getItem('hm-giphy-key') || 'dc6zaTOxFJmzC'; } catch { return 'dc6zaTOxFJmzC'; } })();
+const HABA_GIPHY_KEY = (() => { try { return localStorage.getItem('hm-giphy-key') || '5JwiRyqITDtOhuRPigrrDUjdaSabu7e6'; } catch { return '5JwiRyqITDtOhuRPigrrDUjdaSabu7e6'; } })();
 const GIF_CHIPS = [['Trending',''],['😂 Laugh','laughing'],['❤️ Love','love'],['😮 Wow','wow'],['🥺 Sad','sad'],['💃 Dance','dancing'],['👍 Yes','yes'],['🙅 No','no'],['🙏 Thanks','thank you'],['🎂 Birthday','happy birthday'],['☀️ Morning','good morning'],['🔥 Fire','fire']];
 const GIF_NOTO = ['1f602','1f60d','1f525','1f389','1f44f','1f631','1f914','1f973','1f60e','1f62d','1f680','1f929'].map(c => ({ id: 'noto-' + c, title: 'GIF', thumb: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`, full: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif` }));
 const gifState = { q: '', items: [], cache: new Map(), seq: 0 };

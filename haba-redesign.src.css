@@ -7,6 +7,7 @@
 
 /* ---------- Tokens (Signal blue) ---------- */
 :root {
+  --nav-h:calc(58px + var(--sab));
   --bg:#ffffff; --surface:#ffffff; --alt:#f5f5f5; --input:#efefef; --border:#e0e0e0;
   --text:#1b1b1b; --muted:#5e5e5e; --inverse:#ffffff; --primary:#2e6be6;
   --in-bg:#e9e9e9; --in-text:#1b1b1b; --out-bg:#2e6be6; --out-text:#ffffff;
@@ -85,13 +86,50 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 .hero-bar .hero-ic:hover, .hero-bar .hero-ic:focus-visible { background:var(--chip-bg); outline:none; }
 #side .hero-util { display:none; }
 
-/* stories */
-.hero-strip { padding:14px 8px 8px 14px; gap:2px; background:transparent; }
-#hero-strip .hs-item { flex:0 0 66px; width:66px; color:var(--text); background:transparent; height:auto; }
-#hero-strip .hs-item .hs-av { width:56px; height:56px; }
-.hs-name { color:var(--muted); font-size:11px; }
-.hs-add-av svg circle { stroke:var(--muted); fill:transparent; }
-.hs-add-av svg path { stroke:var(--text); }
+/* stories — Facebook-style rectangular cards */
+.hero-strip { padding:12px 12px 14px 12px; gap:10px; background:transparent; align-items:stretch; }
+#hero-strip .hs-item {
+  flex:0 0 106px; width:106px; height:172px; border-radius:14px; overflow:hidden;
+  position:relative; display:block; padding:0; margin:0; text-align:left;
+  background:var(--surface); color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.16), 0 0 0 1px var(--divider);
+}
+.hs-cover {
+  position:absolute; inset:0; background-color:var(--chip-bg);
+  background-size:cover; background-position:center; background-repeat:no-repeat;
+}
+.hs-init {
+  position:absolute; inset:0; display:grid; place-items:center;
+  font-size:34px; font-weight:700; color:var(--muted);
+}
+.hs-item::after {
+  content:""; position:absolute; left:0; right:0; bottom:0; height:64px; pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 100%);
+}
+#hero-strip .hs-item .hs-av {
+  position:absolute; left:8px; top:8px; width:40px; height:40px; border-radius:50%;
+  background-color:var(--input); background-size:cover; background-position:center;
+  border:3px solid #fff; box-sizing:border-box; z-index:2; display:block;
+}
+#hero-strip .hs-item.hs-story .hs-av { border-color:var(--primary); }
+.hs-video-badge {
+  position:absolute; right:0; bottom:0; width:18px; height:18px; border-radius:50%;
+  background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.85);
+  display:grid; place-items:center;
+}
+.hs-video-badge svg { width:10px; height:10px; fill:#fff; stroke:none; }
+.hs-add-av {
+  left:50%; top:auto; bottom:32px; transform:translateX(-50%);
+  width:36px; height:36px; background:var(--primary); border:3px solid #fff;
+  display:grid; place-items:center; color:#fff;
+}
+.hs-add-av svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; }
+.hs-add:hover .hs-add-av { background:var(--primary); border-color:#fff; }
+.hs-name {
+  position:absolute; left:0; right:0; bottom:0; z-index:3; padding:8px 10px 10px;
+  font-size:11.5px; font-weight:700; line-height:1.25; color:#fff; letter-spacing:0;
+  max-width:none; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  white-space:normal;
+}
 
 /* ---------- Chips ---------- */
 .seg-track {
@@ -126,7 +164,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 #side .searchwrap .wa-s-ico { stroke:var(--muted); }
 
 /* ---------- Chat list ---------- */
-#side #chatlist, #chatlist { background:var(--bg); padding-bottom:calc(96px + var(--sab)); }
+#side #chatlist, #chatlist { background:var(--bg); padding-bottom:calc(var(--nav-h) + 24px); }
 #chatlist .ci, :root[data-theme="dark"] #chatlist .ci {
   height:76px; padding:0 16px; gap:14px; color:var(--text);
   background-color:transparent; border-bottom:0;
@@ -149,7 +187,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 
 /* FAB */
 #side #fab {
-  bottom:calc(20px + var(--sab)); right:18px;
+  bottom:calc(var(--nav-h) + 18px); right:18px;
   border-radius:20px; background:var(--primary); color:var(--inverse);
   box-shadow:0 10px 26px rgba(0,0,0,.35);
 }
@@ -209,30 +247,40 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 #send svg, #btn-mic svg, #gr-send svg { stroke:var(--inverse); fill:none; color:var(--inverse); }
 #composer #btn-mic.ic-send { color:var(--inverse); }
 
-/* ---------- Bottom nav (floating bar) */
+/* ---------- Bottom navigation bar ---------- */
 #bnav {
-  display:none;
-  position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; height:auto;
-  max-width:none; margin:0; transform:none; z-index:90;
-  flex-direction:row; align-items:center; justify-content:center; gap:2px;
-  padding:8px 12px calc(8px + var(--sab));
-  background:transparent; background-color:transparent; border-top:0; border-right:0;
-  box-shadow:none;
+  display:flex; position:fixed; left:0; right:0; bottom:0; top:auto; z-index:90;
+  flex-direction:row; align-items:stretch; justify-content:center; gap:0;
+  width:auto; max-width:none; height:calc(58px + var(--sab)); margin:0; transform:none;
+  box-sizing:border-box; padding:6px 4px calc(6px + var(--sab));
+  background:var(--surface); background-color:var(--surface);
+  border-top:1px solid var(--divider); border-right:0; box-shadow:0 -2px 12px rgba(0,0,0,.06);
 }
 #bnav .bn-pill {
-  flex:0 1 900px; background:var(--surface); background-color:var(--surface);
-  border:1px solid var(--divider); border-radius:999px;
-  box-shadow:0 8px 26px rgba(0,0,0,.22); display:flex; gap:2px; padding:5px;
+  display:flex; flex:1 1 auto; align-items:center; justify-content:space-around; gap:0;
+  width:auto; max-width:none; background:transparent; background-color:transparent;
+  border:0; border-radius:0; box-shadow:none; padding:0;
 }
-#bnav button { color:var(--muted); flex:1; }
-#bnav button .nav-label { font-size:10.5px; }
-#bnav button.on { color:var(--text); }
-#bnav button .pl { width:52px; height:30px; border-radius:999px; background:transparent; }
-#bnav button.on .pl { background:var(--chip-bg); color:var(--text); }
-#bnav button.on .pl svg { color:var(--text); }
-#bnav .nb { background:var(--primary); color:var(--inverse); border-color:var(--surface); }
-#bnav .nd { background:var(--primary); border-color:var(--surface); }
-#bnav .rail-only { display:none; }
+#bnav button {
+  flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; min-height:0; height:auto; width:auto; margin:0; padding:0;
+  background:transparent; border:0; color:var(--muted);
+  font-family:inherit; font-size:10.5px; font-weight:600;
+}
+#bnav button .nav-label { font-size:10.5px; font-weight:600; line-height:1; color:inherit; }
+#bnav button[data-tab] { display:flex; }
+#bnav button .nav-label { display:block; }
+#bnav button .pl {
+  position:relative; width:auto; height:auto; min-width:0; padding:0;
+  background:transparent; border-radius:0; box-shadow:none; display:flex; align-items:center; justify-content:center;
+}
+#bnav button .pl svg { width:24px; height:24px; stroke:currentColor; fill:none; color:inherit; }
+#bnav button.on { color:var(--primary); font-weight:700; }
+#bnav button.on .pl { background:transparent; color:var(--primary); }
+#bnav button.on .pl svg { color:var(--primary); stroke:currentColor; fill:none; }
+#bnav .nb { top:-6px; right:-10px; background:var(--primary); color:var(--inverse); border:0; }
+#bnav .nd { top:-4px; right:-6px; background:var(--primary); border-color:var(--surface); }
+#bnav .rail-only, #bnav button.rail-only { display:none; }
 
 /* ---------- Auth ---------- */
 #auth { background-color:var(--bg); background-image:none; }
@@ -299,12 +347,13 @@ input, textarea, .field { color:var(--text); }
 
 /* ---------- Small screens ---------- */
 @media (max-width:760px) {
+  #app.chat-open #bnav { display:none; }
   #side { border-right:0; }
   #chatlist .ci { height:74px; padding:0 14px; }
   #msgs .b { max-width:84%; }
   .hero-title { font-size:27px; }
 }
 @media (min-width:761px) {
-  #main { padding-bottom:calc(24px + var(--sab)); }
-  #updates, #pages, #groups, #contacts, #settings { padding-bottom:calc(24px + var(--sab)); }
+  #main { padding-bottom:calc(var(--nav-h) + 20px); }
+  #updates, #pages, #groups, #contacts, #settings { padding-bottom:calc(var(--nav-h) + 20px); }
 }

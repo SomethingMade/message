@@ -1782,7 +1782,7 @@ $('#pill-add').onclick = e => {
 $('#btn-cam').onclick = () => $('#up-cam').click();
 
 /* ---------- Forest hero strip, Chats | Communities segments & search toggle ---------- */
-const HS_ADD_SVG = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+const HS_ADD_PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function renderHeroStrip(){
   const box = document.getElementById('hero-strip'); if (!box || !me) return;
   try {
@@ -1802,25 +1802,30 @@ function renderHeroStrip(){
     });
     const sl = box.scrollLeft;
     const mine = liveStories(me.uid);
-    let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${HS_ADD_SVG}</button>`;
+    const myAv = String(uAvatar(me.uid) || '');
+    const myAvStyle = myAv ? `background-image:url('${cssUrl(myAv)}')` : '';
+    const myInit = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
+    let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update"><span class="hs-cover" style="${myAvStyle}">${myAv ? '' : `<span class="hs-init">${esc(myInit)}</span>`}</span><span class="hs-av hs-add-av">${HS_ADD_PLUS}</span><span class="hs-name">Create story</span></button>`;
     if (mine.length) {
       const latest = mine[mine.length - 1];
-      const avatar = String(uAvatar(me.uid) || '');
-      let preview = avatar ? `background-image:url('${cssUrl(avatar)}')` : '';
-      let mark = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
-      if (latest.type === 'image' && latest.mediaURL) { preview = `background-image:url('${cssUrl(latest.mediaURL)}')`; mark = ''; }
-      else if (latest.type === 'video') { mark = ''; }
-      else if (latest.type === 'text') { preview = `background:${safeBg(latest.bgColor)}`; mark = (latest.text || 'Aa').trim().slice(0, 2) || 'Aa'; }
+      let preview = myAvStyle;
+      if (latest.type === 'image' && latest.mediaURL) preview = `background-image:url('${cssUrl(latest.mediaURL)}')`;
+      else if (latest.type === 'text') preview = `background:${safeBg(latest.bgColor)}`;
       const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}${videoBadge}</i></span><span class="hs-name">My status</span></button>`;
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}"></span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
     }
     html += uids.map(uid => {
       let nm = uid, first = uid;
       try { nm = String(uName(uid) || uid); } catch {}
       first = (nm || uid).trim().split(/\s+/)[0] || nm;
       const avData = storyAvatarData(uid);
-      const fallback = !avData.hasStatus && !uAvatar(uid) ? esc((first[0] || '?').toUpperCase()) : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${avData.style}">${avData.inner || fallback}</i></span><span class="hs-name">${esc(first)}</span></button>`;
+      const av = String(uAvatar(uid) || '');
+      const avStyle = av ? `background-image:url('${cssUrl(av)}')` : '';
+      const cover = avData.style || avStyle || 'background:var(--chip-bg)';
+      const coverInit = (!avData.style && !av) ? `<span class="hs-init">${esc((first[0] || '?').toUpperCase())}</span>` : '';
+      const latestStory = liveStories(uid).at(-1);
+      const videoBadge = latestStory && latestStory.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
     const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');

@@ -5281,10 +5281,10 @@ body:has(.app-grid) textarea {
   background: #111111 !important;
 }
 
-:root :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:first-child,
-:root #auth .verified-badge path:first-child,
-:root #modal-root .verified-badge path:first-child {
-  fill: #111111 !important;
+:root :is(#app, #settings, #updates, #pages, #groups, #contacts, #calls, #upbar, #rx-root, #modal-root) .verified-badge:not(.business-badge) path:first-child,
+:root #auth .verified-badge:not(.business-badge) path:first-child,
+:root #modal-root .verified-badge:not(.business-badge) path:first-child {
+  fill: #1d9bf0 !important;
 }
 
 :root :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:last-child,
@@ -7419,7 +7419,7 @@ window.WA_Emoji = (function(){
     return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><circle cx="80" cy="80" r="66" fill="${bg}"/><text x="80" y="105" font-size="78" text-anchor="middle" font-family="sans-serif">${emoji}</text></svg>`);
   }
 
-  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#1d9bf0" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const singleTick = '<svg viewBox="0 0 18 14" aria-hidden="true"><path d="m3 7 4 4L15 3"/></svg>';
   const doubleTick = '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m1.5 7.5 4 4L15 2M8 11l1.7 1.6L20 2.5"/></svg>';
 
@@ -7629,7 +7629,7 @@ window.WA_Emoji = (function(){
   }
 
 
-  let pvCallsQ = '';
+  let pvCallsQ = '', pvRecentShown = 3, pvPeopleShown = 4, pvGroupsShown = 2;
   function renderPvCalls() {
     const list = $('#calls-list'); if (!list) return;
     const q = pvCallsQ, match = n => !q || String(n).toLowerCase().includes(q);
@@ -7645,10 +7645,13 @@ window.WA_Emoji = (function(){
     const groups = chats.filter(c => c.group && match(c.name || 'Group'));
     const ppl = people.filter(p => match(p.name));
     list.innerHTML = '<div class="calls-sec">Recent</div>'
-      + (recent.length ? recent.map(r => row(r[0], r[1], r[2], r[3], r[4])).join('') : '<div class="calls-empty">No recent calls match your search.</div>')
-      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice call')).join('') : '')
+      + (recent.length ? recent.slice(0, pvRecentShown).map(r => row(r[0], r[1], r[2], r[3], r[4])).join('') : '<div class="calls-empty">No recent calls match your search.</div>')
+      + (recent.length > pvRecentShown ? '<button type="button" class="calls-more" data-pv-more-recent="1">Load more calls</button>' : '')
+      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.slice(0, pvGroupsShown).map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice call')).join('') : '')
+      + (groups.length > pvGroupsShown ? '<button type="button" class="calls-more" data-pv-more-groups="1">Load more groups</button>' : '')
       + '<div class="calls-sec">Start a call</div>'
-      + (ppl.length ? ppl.map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice call')).join('') : '<div class="calls-empty">No people match your search.</div>');
+      + (ppl.length ? ppl.slice(0, pvPeopleShown).map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice call')).join('') : '<div class="calls-empty">No people match your search.</div>')
+      + (ppl.length > pvPeopleShown ? '<button type="button" class="calls-more" data-pv-more-people="1">Load more people</button>' : '');
   }
 
   /* ---------- Chat list, archive and filters ---------- */
@@ -8553,9 +8556,12 @@ window.WA_Emoji = (function(){
   /* Bottom navigation + touch tab swiping */
   $$('#bnav button[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   const pvCallsQEl = $('#calls-q');
-  if (pvCallsQEl) pvCallsQEl.addEventListener('input', e => { pvCallsQ = e.target.value.trim().toLowerCase(); renderPvCalls(); });
+  if (pvCallsQEl) pvCallsQEl.addEventListener('input', e => { pvCallsQ = e.target.value.trim().toLowerCase(); pvRecentShown = 3; pvPeopleShown = 4; pvGroupsShown = 2; renderPvCalls(); });
   const pvCallsList = $('#calls-list');
   if (pvCallsList) pvCallsList.addEventListener('click', e => {
+    if (e.target.closest('[data-pv-more-recent]')) { pvRecentShown += 3; renderPvCalls(); return; }
+    if (e.target.closest('[data-pv-more-people]')) { pvPeopleShown += 4; renderPvCalls(); return; }
+    if (e.target.closest('[data-pv-more-groups]')) { pvGroupsShown += 2; renderPvCalls(); return; }
     const c = e.target.closest('[data-pv-call]');
     if (c) { openChat(c.dataset.pvCall); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); return; }
     const o = e.target.closest('[data-pv-open]');
@@ -9374,7 +9380,7 @@ function teardown(){
 }
 
 /* =============== VERIFIED BADGE (same as Haba) =============== */
-const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
+const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#1d9bf0" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const BUSINESS_BADGE_SVG = '<svg class="verified-badge business-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Business Account"><path fill="#555555" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const vbadge = uid => { if (uid === AI_UID) return VERIFIED_BADGE_SVG; const p = users[uid]; if (!p) return ''; if (p.isBusinessAccount) return BUSINESS_BADGE_SVG; if (p.paidVerifiedAt) return VERIFIED_BADGE_SVG; return ''; };
 
@@ -14322,7 +14328,7 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
     ['calls', 'Calls', 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z']
   ].map(([tab, label, d]) => {
     const old = bnav.querySelector(`button[data-tab="${tab}"]`);
-    const item = button('', label, `<span>${svg(d)}<b hidden></b></span>${label}`, () => old.click());
+    const item = button('h3-' + tab, label, `<span>${svg(d)}<b hidden></b></span>${label}`, () => old.click());
     nav.append(item);
     return { old, item };
   });
@@ -15094,6 +15100,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
 
   /* ---------- Calls tab: recent calls + start a call ---------- */
   let callsQ = '', callsRecent = null, callsRecentAt = 0, callsScanning = false, callsLiveSig = '', callsGrFor = '', callsCtFor = '';
+  let callsRecentShown = 15, callsPeopleShown = 20, callsGroupsShown = 10, callsScanLevel = 0, callsHasMoreRecent = false;
   const callsVisible = () => { const el = document.getElementById('calls'); return !!el && !el.classList.contains('hidden'); };
   function callsWhen(ts){
     if (!ts) return '';
@@ -15127,14 +15134,19 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     if (!me || hvIsPreview()) { callsRecent = []; callsRecentAt = Date.now(); return; }
     callsScanning = true;
     const uid = me.uid;
+    const lvl = callsScanLevel, chatLimit = [20, 40, 80, 160][lvl], groupLimit = [10, 20, 40, 80][lvl],
+      msgLimit = [80, 160, 240, 320][lvl], perChat = 10 + lvl * 15;
+    const peopleAll = callsPeople(), groupsAll = myGroups();
+    let truncated = false;
     try {
       const jobs = [];
-      callsPeople().slice(0, 20).forEach(peer => jobs.push((async () => {
+      peopleAll.slice(0, chatLimit).forEach(peer => jobs.push((async () => {
         try {
-          const s = await get(query(ref(db, `${RT_DM}/${threadIdFor(uid, peer)}/messages`), orderByChild('createdAt'), limitToLast(80)));
+          const s = await get(query(ref(db, `${RT_DM}/${threadIdFor(uid, peer)}/messages`), orderByChild('createdAt'), limitToLast(msgLimit)));
           const rows = []; s.forEach(c => { const m = c.val(); if (m && m.callLog) rows.push(m); });
+          if (rows.length >= perChat || s.numChildren() >= msgLimit) truncated = true;
           const out = [];
-          for (const m of rows.slice(-10)) {
+          for (const m of rows.slice(-perChat)) {
             let text = 'Voice call';
             try { text = await decText(peer, m.text) || text; } catch {}
             out.push({ kind: 'direct', peer, ts: Number(m.createdAt) || 0, from: m.senderUid || '', text: String(text) });
@@ -15142,18 +15154,20 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
           return out;
         } catch { return []; }
       })()));
-      myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).slice(0, 10).forEach(g => jobs.push((async () => {
+      groupsAll.slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).slice(0, groupLimit).forEach(g => jobs.push((async () => {
         try {
-          const s = await get(query(ref(db, `${RT_GM}/${g.id}`), orderByKey(), limitToLast(120)));
+          const s = await get(query(ref(db, `${RT_GM}/${g.id}`), orderByKey(), limitToLast(msgLimit + 40)));
           const out = [];
           s.forEach(c => { const m = c.val(); if (m && m.callLog) out.push({ kind: 'group', gid: g.id, ts: Number(m.createdAt) || 0, from: m.authorUid || '', text: String(m.text || 'Group voice call') }); });
-          return out.slice(-10);
+          if (out.length >= perChat || s.numChildren() >= msgLimit + 40) truncated = true;
+          return out.slice(-perChat);
         } catch { return []; }
       })()));
       const all = (await Promise.all(jobs)).flat();
       if (!me || me.uid !== uid) return;
       all.sort((a, b) => b.ts - a.ts);
-      callsRecent = all.slice(0, 50);
+      callsRecent = all.slice(0, 200);
+      callsHasMoreRecent = peopleAll.length > chatLimit || groupsAll.length > groupLimit || truncated;
       callsRecentAt = Date.now();
     } finally { callsScanning = false; }
   }
@@ -15182,10 +15196,11 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const st = hv.state === 'incoming' ? 'Incoming call' : hv.state === 'calling' ? 'Calling…' : hv.state === 'connecting' ? 'Connecting…' : 'Call in progress';
       h += `<div class="calls-active"><div class="mid"><b>${esc(hv.name || 'Voice call')}</b><span>${st}</span></div><button type="button" class="call-btn pill" data-return-call="1">Return</button></div>`;
     }
-    const recent = (callsRecent || []).filter(r => {
+    const recentAll = (callsRecent || []).filter(r => {
       const name = r.kind === 'group' ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
       return match(name, callsRecentLabel(r).label);
     });
+    const recent = recentAll.slice(0, callsRecentShown);
     h += '<div class="calls-sec">Recent</div>';
     if (callsRecent === null) h += '<div class="calls-empty">Loading recent calls…</div>';
     else if (!recent.length) h += `<div class="calls-empty">${q ? 'No recent calls match your search.' : 'No calls yet. Start one below.'}</div>`;
@@ -15199,15 +15214,20 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         : info.dir === 'incoming' ? `<svg class="call-dir ${info.missed ? 'missed' : ''}" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></svg>` : '';
       return `<div class="call-row" ${isGroup ? `data-open-group="${esc(r.gid)}"` : `data-open-peer="${esc(r.peer)}"`}>${avatar}<div class="mid"><b><span class="nm">${esc(name)}</span>${isGroup ? '' : vbadge(r.peer)}</b><span class="${info.missed ? 'missed' : ''}">${arrow}${esc(info.label)} · ${esc(callsWhen(r.ts))}</span></div><button type="button" class="call-btn" ${isGroup ? `data-call-group="${esc(r.gid)}"` : `data-call-peer="${esc(r.peer)}"`} aria-label="Call ${esc(name)}">${PHONE_SVG}</button></div>`;
     }).join('');
-    const groups = myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).filter(g => match(g.name || 'Group'));
+    if (callsRecent !== null && (recentAll.length > callsRecentShown || (!q && callsHasMoreRecent && callsScanLevel < 3)))
+      h += `<button type="button" class="calls-more" data-more-recent="1" ${callsScanning ? 'disabled' : ''}>${callsScanning ? 'Loading…' : 'Load more calls'}</button>`;
+    const groupsAll = myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).filter(g => match(g.name || 'Group'));
+    const groups = groupsAll.slice(0, callsGroupsShown);
     if (groups.length) {
       h += '<div class="calls-sec">Groups</div>' + groups.map(g => {
         const live = callsGroupLive(g.id), n = live ? Object.keys(live.participants).length : 0;
         const sub = live ? `Call in progress · ${n} in call` : (g.memberCount ? grCount(g.memberCount) : 'Group voice call');
         return `<div class="call-row" data-open-group="${esc(g.id)}">${pgAv(g, 48)}<div class="mid"><b><span class="nm">${esc(g.name || 'Group')}</span></b><span>${esc(sub)}</span></div>${live ? `<button type="button" class="call-btn pill" data-call-group="${esc(g.id)}">Join</button>` : `<button type="button" class="call-btn" data-call-group="${esc(g.id)}" aria-label="Call ${esc(g.name || 'group')}">${PHONE_SVG}</button>`}</div>`;
       }).join('');
+      if (groupsAll.length > callsGroupsShown) h += '<button type="button" class="calls-more" data-more-groups="1">Load more groups</button>';
     }
-    const people = callsPeople().filter(uid => match(uName(uid), (users[uid] && users[uid].username) || '')).slice(0, 60);
+    const peopleAll = callsPeople().filter(uid => match(uName(uid), (users[uid] && users[uid].username) || ''));
+    const people = peopleAll.slice(0, callsPeopleShown);
     h += '<div class="calls-sec">Start a call</div>';
     if (!people.length) h += `<div class="calls-empty">${q ? 'No people match your search.' : 'No people yet. Start a chat first, then call them from here.'}</div>`;
     else h += people.map(uid => {
@@ -15216,6 +15236,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const sub = ring ? 'Calling you now' : blockedIds.has(uid) ? 'Blocked' : un ? '@' + String(un).replace(/^@+/, '') : 'Voice call';
       return `<div class="call-row" data-open-peer="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b><span class="nm">${esc(uName(uid))}</span>${vbadge(uid)}</b><span>${esc(sub)}</span></div>${ring ? `<button type="button" class="call-btn pill" data-call-peer="${esc(uid)}">Answer</button>` : `<button type="button" class="call-btn" data-call-peer="${esc(uid)}" aria-label="Call ${esc(uName(uid))}">${PHONE_SVG}</button>`}</div>`;
     }).join('');
+    if (peopleAll.length > callsPeopleShown) h += '<button type="button" class="calls-more" data-more-people="1">Load more people</button>';
     list.innerHTML = h;
     list.scrollTop = scroll;
   }
@@ -15234,11 +15255,21 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   }
   window.__habaRenderCalls = () => renderCalls(false);
   const callsQEl = document.getElementById('calls-q');
-  if (callsQEl) callsQEl.addEventListener('input', e => { callsQ = e.target.value.trim().toLowerCase(); renderCallsList(); });
+  if (callsQEl) callsQEl.addEventListener('input', e => { callsQ = e.target.value.trim().toLowerCase(); callsRecentShown = 15; callsPeopleShown = 20; callsGroupsShown = 10; renderCallsList(); });
   const callsRefEl = document.getElementById('calls-refresh');
-  if (callsRefEl) callsRefEl.onclick = () => renderCalls(true);
+  if (callsRefEl) callsRefEl.onclick = () => { callsScanLevel = 0; callsRecentShown = 15; callsPeopleShown = 20; callsGroupsShown = 10; renderCalls(true); };
   const callsListEl = document.getElementById('calls-list');
   if (callsListEl) callsListEl.addEventListener('click', e => {
+    if (e.target.closest('[data-more-recent]')) {
+      callsRecentShown += 15;
+      if (callsHasMoreRecent && callsRecentShown > (callsRecent ? callsRecent.length : 0) && callsScanLevel < 3) {
+        callsScanLevel++; renderCallsList();
+        callsScan().then(() => { if (callsVisible()) renderCallsList(); });
+      } else renderCallsList();
+      return;
+    }
+    if (e.target.closest('[data-more-people]')) { callsPeopleShown += 20; renderCallsList(); return; }
+    if (e.target.closest('[data-more-groups]')) { callsGroupsShown += 10; renderCallsList(); return; }
     if (e.target.closest('[data-return-call]')) { if (hv) hvShow(); return; }
     const cp = e.target.closest('[data-call-peer]');
     if (cp) {
@@ -17558,7 +17589,7 @@ html:root[data-theme="dark"],:root[data-theme="dark"] body,:root[data-theme="dar
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-play svg.pl path,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-play svg.pl{fill:#f5f5f5!important;stroke:none!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.in .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.out .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .mu-bar i{background:#2c2c2c!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.in .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.out .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .mu-bar i.on{background:#111111!important}
-:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:first-child,:root:root[data-theme="dark"] #auth .verified-badge path:first-child,:root:root[data-theme="dark"] #modal-root .verified-badge path:first-child{fill:#f5f5f5!important}
+:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #calls, #upbar, #rx-root, #modal-root) .verified-badge:not(.business-badge) path:first-child,:root:root[data-theme="dark"] #auth .verified-badge:not(.business-badge) path:first-child,:root:root[data-theme="dark"] #modal-root .verified-badge:not(.business-badge) path:first-child{fill:#1d9bf0!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:last-child,:root:root[data-theme="dark"] #auth .verified-badge path:last-child,:root:root[data-theme="dark"] #modal-root .verified-badge path:last-child{stroke:#ffffff!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-item.hs-story .hs-av,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av circle,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av path{border-color:#999999!important;color:#f5f5f5!important;stroke:#f5f5f5!important;fill:none!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av{background:#181818!important}
@@ -18207,6 +18238,11 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
 .calls-active b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calls-active span{color:#00a884;font-size:13px;font-weight:600}
 #app.wa-redesign #bnav .bn-pill button[data-tab="calls"]{display:flex!important}
+#nd-calls{background:#1d9bf0!important}
+.h3-nav div.h3-calls b{background:#1d9bf0!important}
+.calls-more{display:block;width:calc(100% - 32px);margin:10px 16px 4px;padding:12px;border:0;border-radius:50px;background:var(--alt);color:#1d9bf0;font-weight:700;font-size:14px;cursor:pointer}
+.calls-more:active{transform:scale(.98)}
+.calls-more[disabled]{opacity:.55;cursor:default}
 </style>
 </body>
 </html>

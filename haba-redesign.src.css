@@ -1,46 +1,46 @@
 /* ==========================================================================
-   Haba Messenger — UI redesign (source)
+   Signal — UI skin (source)
    Edit this file, then run:  python3 haba-redesign-expand.py
    (the generated file carries a specificity booster so it reliably
    supersedes the legacy inline skins).
    ========================================================================== */
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens (Signal blue) ---------- */
 :root {
-  --bg:#f2f2f7; --surface:#ffffff; --alt:#f2f2f7; --input:#e9e9ee; --border:#e5e5ea;
-  --text:#1c1c1e; --muted:#8e8e93; --inverse:#ffffff; --primary:#1c1c1e;
-  --in-bg:#ffffff; --in-text:#1c1c1e; --out-bg:#1c1c1e; --out-text:#ffffff;
-  --in-time:#8e8e93; --out-time:rgba(255,255,255,.72); --seen:#1c1c1e; --chat-bg:#f2f2f7;
-  --danger:#ff3b30; --accent:#1c1c1e;
-  --header-bg:rgba(242,242,247,.86); --rail-bg:#f2f2f7; --field-bg:#e9e9ee;
-  --composer-bg:#f2f2f7; --composer-box:#ffffff;
-  --chip-bg:#e9e9ee; --chip-text:#8e8e93; --chip-on-bg:#1c1c1e; --chip-on-text:#ffffff;
-  --row-hover:#f2f2f7; --row-active:#e9e9ee; --divider:#e5e5ea;
-  --e2e-bg:#e9e9ee; --e2e-text:#8e8e93;
-  --hero-grad:linear-gradient(180deg,#e7e7ec 0%,#f2f2f7 100%);
-  --sheet-bg:#f2f2f7; --seg-track:#e9e9ee; --seg-active:#1c1c1e; --seg-active-txt:#ffffff; --seg-txt:#8e8e93;
-  --handle:#d1d1d6; --ring-green:#34c759; --badge-green:#34c759;
-  --bubble-in:#ffffff; --bubble-out:#1c1c1e;
-  --menu-bg:#ffffff; --ch-wall:#f2f2f7; --ch-card:#ffffff; --ch-text:#1c1c1e;
-  --ch-sub:#8e8e93; --ch-pill:#e9e9ee; --ch-pill-b:#e5e5ea; --ch-green:#1c1c1e; --ch-green-d:#1c1c1e;
+  --bg:#ffffff; --surface:#ffffff; --alt:#f5f5f5; --input:#efefef; --border:#e0e0e0;
+  --text:#1b1b1b; --muted:#5e5e5e; --inverse:#ffffff; --primary:#2e6be6;
+  --in-bg:#e9e9e9; --in-text:#1b1b1b; --out-bg:#2e6be6; --out-text:#ffffff;
+  --in-time:#5e5e5e; --out-time:rgba(255,255,255,.78); --seen:#2e6be6; --chat-bg:#ffffff;
+  --danger:#e5483f; --accent:#2e6be6;
+  --header-bg:rgba(255,255,255,.92); --rail-bg:#ffffff; --field-bg:#efefef;
+  --composer-bg:#ffffff; --composer-box:#ffffff;
+  --chip-bg:#efefef; --chip-text:#5e5e5e; --chip-on-bg:#2e6be6; --chip-on-text:#ffffff;
+  --row-hover:#f5f5f5; --row-active:#efefef; --divider:#e0e0e0;
+  --e2e-bg:#efefef; --e2e-text:#5e5e5e;
+  --hero-grad:linear-gradient(180deg,#ffffff 0%,#ffffff 100%);
+  --sheet-bg:#ffffff; --seg-track:#efefef; --seg-active:#2e6be6; --seg-active-txt:#ffffff; --seg-txt:#5e5e5e;
+  --handle:#d1d1d6; --ring-green:#34c759; --badge-green:#2e6be6;
+  --bubble-in:#e9e9e9; --bubble-out:#2e6be6;
+  --menu-bg:#ffffff; --ch-wall:#ffffff; --ch-card:#ffffff; --ch-text:#1b1b1b;
+  --ch-sub:#5e5e5e; --ch-pill:#efefef; --ch-pill-b:#e0e0e0; --ch-green:#2e6be6; --ch-green-d:#2e6be6;
 }
 :root[data-theme="dark"] {
-  --bg:#0c0c0c; --surface:#1c1c1e; --alt:#17171a; --input:#2a2a2a; --border:#2a2a2a;
-  --text:#f5f5f7; --muted:#8e8e93; --inverse:#0c0c0c; --primary:#f5f5f7;
-  --in-bg:#1f1f1f; --in-text:#f5f5f7; --out-bg:#3a3a3c; --out-text:#ffffff;
-  --in-time:#8e8e93; --out-time:#8e8e93; --seen:#34c759; --chat-bg:#0c0c0c;
-  --danger:#ff453a; --accent:#f5f5f7;
-  --header-bg:rgba(12,12,12,.86); --rail-bg:#0c0c0c; --field-bg:#1c1c1e;
-  --composer-bg:#0c0c0c; --composer-box:#1c1c1e;
-  --chip-bg:#2c2c2e; --chip-text:#9a9aa0; --chip-on-bg:#f5f5f7; --chip-on-text:#0c0c0c;
-  --row-hover:#17171a; --row-active:#222226; --divider:#1c1c1e;
-  --e2e-bg:#17171a; --e2e-text:#8e8e93;
-  --hero-grad:linear-gradient(180deg,#2b2b30 0%,#0c0c0c 100%);
-  --sheet-bg:#0c0c0c; --seg-track:#1c1c1e; --seg-active:#f5f5f7; --seg-active-txt:#0c0c0c; --seg-txt:#8e8e93;
-  --handle:#3a3a3c; --ring-green:#34c759; --badge-green:#34c759;
-  --bubble-in:#1f1f1f; --bubble-out:#3a3a3c;
-  --menu-bg:#1c1c1e; --ch-wall:#0c0c0c; --ch-card:#1c1c1e; --ch-text:#f5f5f7;
-  --ch-sub:#8e8e93; --ch-pill:#2c2c2e; --ch-pill-b:#2a2a2a; --ch-green:#f5f5f7; --ch-green-d:#f5f5f7;
+  --bg:#000000; --surface:#000000; --alt:#0a0a0a; --input:#1c1c1e; --border:#1c1c1e;
+  --text:#f5f5f7; --muted:#8e8e93; --inverse:#ffffff; --primary:#2e6be6;
+  --in-bg:#2c2c2e; --in-text:#f5f5f7; --out-bg:#2e6be6; --out-text:#ffffff;
+  --in-time:#8e8e93; --out-time:rgba(255,255,255,.78); --seen:#f5f5f7; --chat-bg:#000000;
+  --danger:#ff453a; --accent:#2e6be6;
+  --header-bg:rgba(0,0,0,.92); --rail-bg:#000000; --field-bg:#1c1c1e;
+  --composer-bg:#000000; --composer-box:#1c1c1e;
+  --chip-bg:#1c1c1e; --chip-text:#8e8e93; --chip-on-bg:#2e6be6; --chip-on-text:#ffffff;
+  --row-hover:#0a0a0a; --row-active:#1c1c1e; --divider:#1c1c1e;
+  --e2e-bg:#1c1c1e; --e2e-text:#8e8e93;
+  --hero-grad:linear-gradient(180deg,#000000 0%,#000000 100%);
+  --sheet-bg:#000000; --seg-track:#1c1c1e; --seg-active:#2e6be6; --seg-active-txt:#ffffff; --seg-txt:#8e8e93;
+  --handle:#2c2c2e; --ring-green:#34c759; --badge-green:#2e6be6;
+  --bubble-in:#2c2c2e; --bubble-out:#2e6be6;
+  --menu-bg:#1c1c1e; --ch-wall:#000000; --ch-card:#1c1c1e; --ch-text:#f5f5f7;
+  --ch-sub:#8e8e93; --ch-pill:#1c1c1e; --ch-pill-b:#2c2c2e; --ch-green:#f5f5f7; --ch-green-d:#f5f5f7;
 }
 
 /* ---------- Page chrome ---------- */
@@ -63,7 +63,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 
 /* ---------- Hero / cover header ---------- */
 .hero-title {
-  font-size:29px; font-weight:800; letter-spacing:-.7px; line-height:1.1; color:var(--text);
+  font-size:32px; font-weight:800; letter-spacing:-.9px; line-height:1.1; color:var(--text);
   background:transparent; font-family:inherit;
 }
 #side .hero-logo { display:none; }
@@ -132,7 +132,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
   background-color:transparent; border-bottom:0;
 }
 #chatlist .ci .av { width:52px; height:52px; background-color:var(--input); }
-#chatlist .ci .mid { border-bottom:1px solid var(--divider); padding-right:0; }
+#chatlist .ci .mid { border-bottom:0; padding-right:0; }
 #chatlist .ci .name { font-size:16px; font-weight:600; color:var(--text); }
 #chatlist .ci .prev>span { color:var(--muted); font-size:13.5px; }
 #chatlist .ci .prev>span.un { color:var(--text); }
@@ -180,6 +180,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 #msgs .b .t a, :root[data-theme="dark"] #msgs .b .t a { color:var(--seen); }
 #msgs .b.out .t a { color:var(--seen); }
 #msgs .b .tick.seen { color:var(--seen); }
+#msgs .b.out .tick.seen { color:var(--out-text); }
 #msgs .b .quote { border-left:3px solid var(--primary); background:var(--chip-bg); }
 #replybar { background:var(--composer-bg); border-top:1px solid var(--divider); }
 #replybar .q { border-left:3px solid var(--primary); background:var(--chip-bg); color:var(--text); }
@@ -194,8 +195,8 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
   border-top:1px solid var(--divider); gap:8px; padding:10px 12px calc(10px + var(--sab));
 }
 #composer .composer-box, :root[data-theme="dark"] #composer .composer-box {
-  background:var(--input); background-color:var(--input); border:0;
-  border-radius:999px; box-shadow:none; padding:4px 4px 4px 8px;
+  background:var(--composer-box); background-color:var(--composer-box);
+  border:1px solid var(--divider); border-radius:22px; box-shadow:none; padding:4px 4px 4px 8px;
 }
 #composer #input { background:transparent; color:var(--text); font-size:15px; }
 #composer #input::placeholder { color:var(--muted); }
@@ -240,6 +241,8 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 }
 #auth .wa-auth-brand { background:var(--hero-grad); color:var(--text); }
 #auth .wa-auth-brand * { color:var(--text); }
+#auth .auth-brand { color:var(--text); }
+#auth .auth-brand-mark { color:var(--primary); }
 #auth .field {
   background:var(--input); border:1px solid var(--border); color:var(--text); border-radius:14px;
 }

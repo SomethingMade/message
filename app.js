@@ -1389,7 +1389,7 @@ function renderChatListInner(){
     $('#pills [data-f=unread] span').textContent = unreadChats ? 'Unread ' + unreadChats : 'Unread';
     let unread = 0;
     Object.values(chats).forEach(c => { if (c && c.unreadCount > 0 && !c.hidden) unread += c.unreadCount; });
-    document.title = (unread ? `(${unread}) ` : '') + 'Haba Messenger';
+    document.title = (unread ? `(${unread}) ` : '') + 'Signal';
     setNavBadge(unreadChats);
   } catch {}
   clearTimeout(chatExpT);
@@ -3712,7 +3712,7 @@ let dirPage = 0, dirStartKeys = [null], dirLastKey = null, dirHasMore = false, d
 function dirReset(){ dirPage = 0; dirStartKeys = [null]; dirLastKey = null; dirHasMore = false; dirIds = []; dirTotal = null; }
 async function openContacts(){
   $('#contacts').classList.remove('hidden'); $('#ct-q').value = ''; $('#ct-sw').classList.add('hidden');
-  $('#ct-title').textContent = 'People on Haba';
+  $('#ct-title').textContent = 'People on Signal';
   if (!contactsHist) { history.pushState({ hmContacts: 1 }, ''); contactsHist = true; }
   dirReset(); dirQ = '';
   $('#ct-list').innerHTML = '<div class="spin"></div>';

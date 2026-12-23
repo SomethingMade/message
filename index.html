@@ -17021,5 +17021,80 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
 html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button{background:#000!important;border-radius:0!important;margin:0!important}
 html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button:active,html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu#menu button:hover{background:#1a1a1a!important}
 </style>
+<style>
+/* custom video player */
+.hvp{position:relative;display:block;width:100%;line-height:normal;background:#000;color:#fff;overflow:hidden;border-radius:8px;user-select:none;-webkit-user-select:none}
+.hvp>video{display:block;width:100%!important;object-fit:contain;margin:0!important;cursor:pointer}
+#v-stage>.hvp,#mc-stage>.hvp,#smd-prev>.hvp{height:100%}
+#v-stage>.hvp>video,#mc-stage>.hvp>video,#smd-prev>.hvp>video{height:100%!important;max-height:100%!important}
+#v-stage>.hvp{border-radius:0}
+.hvp button{border:0;padding:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.hvp svg{width:22px;height:22px;fill:#fff}
+.hvp .hv-big{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(0,0,0,.55)!important}
+.hvp .hv-big svg{width:30px;height:30px}
+.hvp .hv-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:24px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;font-variant-numeric:tabular-nums}
+.hvp .hv-bar button{width:34px;height:34px}
+.hvp .hv-seek{flex:1;min-width:0;height:28px;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:none;--p:0%}
+.hvp .hv-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.3) var(--p))}
+.hvp .hv-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff}
+.hvp .hv-seek::-moz-range-track{height:4px;background:rgba(255,255,255,.3)}
+.hvp .hv-seek::-moz-range-progress{height:4px;background:#fff}
+.hvp .hv-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.hvp .hv-bar,.hvp .hv-big{transition:opacity .2s}
+.hvp.idle .hv-bar,.hvp.idle .hv-big{opacity:0;pointer-events:none}
+</style>
+<script>
+(() => {
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const PLAY = svg('M8 5v14l11-7z'), PAUSE = svg('M6 5h4v14H6zM14 5h4v14h-4z');
+  const VOL = svg('M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z');
+  const MUTE = svg('M3 9v6h4l5 5V4L7 9H3zm11 1.4L15.4 9l2.1 2.1L19.6 9 21 10.4 18.9 12.5l2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z');
+  const FULL = svg('M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z');
+  const clock = t => { t = isFinite(t) ? Math.floor(t) : 0; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function build(v){
+    v.controls = false; v.removeAttribute('controls');
+    const box = document.createElement('div'); box.className = 'hvp';
+    v.before(box); box.appendChild(v);
+    box.insertAdjacentHTML('beforeend', '<button type="button" class="hv-big"></button><div class="hv-bar"><button type="button" class="hv-pp"></button><span class="hv-t"></span><input type="range" class="hv-seek" min="0" max="1000" value="0" aria-label="Seek"><span class="hv-d"></span><button type="button" class="hv-m"></button><button type="button" class="hv-f" aria-label="Full screen">' + FULL + '</button></div>');
+    const q = c => box.querySelector('.hv-' + c), seek = q('seek');
+    let drag = false, hide = 0, raf = 0;
+    const wake = () => { box.classList.remove('idle'); clearTimeout(hide); if (!v.paused) hide = setTimeout(() => { if (!drag) box.classList.add('idle'); }, 2500); };
+    const time = () => {
+      const d = isFinite(v.duration) ? v.duration : 0, r = d ? v.currentTime / d : 0;
+      if (!drag) seek.value = Math.round(r * 1000);
+      seek.style.setProperty('--p', seek.value / 10 + '%');
+      q('t').textContent = clock(v.currentTime); q('d').textContent = clock(d);
+    };
+    const state = () => {
+      for (const b of [q('big'), q('pp')]) { b.innerHTML = v.paused ? PLAY : PAUSE; b.setAttribute('aria-label', v.paused ? 'Play' : 'Pause'); }
+      q('m').innerHTML = v.muted ? MUTE : VOL; q('m').setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute');
+    };
+    const tick = () => { time(); if (!v.paused && v.isConnected) raf = requestAnimationFrame(tick); };
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener('play', () => { state(); cancelAnimationFrame(raf); tick(); wake(); });
+    v.addEventListener('pause', () => { state(); time(); wake(); });
+    v.addEventListener('volumechange', state);
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked'].forEach(n => v.addEventListener(n, time));
+    seek.addEventListener('input', () => { drag = true; wake(); if (isFinite(v.duration)) v.currentTime = seek.value / 1000 * v.duration; time(); });
+    ['change', 'pointerup', 'pointercancel'].forEach(n => seek.addEventListener(n, () => { drag = false; wake(); }));
+    box.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target === v) { if (box.classList.contains('idle') || v.paused) { if (v.paused) toggle(); else wake(); } else box.classList.add('idle'); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('hv-m')) v.muted = !v.muted;
+      else if (b.classList.contains('hv-f')) {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      } else toggle();
+      wake();
+    });
+    state(); time(); if (!v.paused) { tick(); wake(); }
+  }
+  const scan = n => { if (n.nodeType !== 1) return; (n.matches('video[controls]') ? [n] : n.querySelectorAll('video[controls]')).forEach(build); };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(scan))).observe(document.body, { childList: true, subtree: true });
+  scan(document.body);
+})();
+</script>
 </body>
 </html>

@@ -7798,7 +7798,7 @@ window.WA_Emoji = (function(){
     const person = personById(activeId);
     $('#th-av').style.backgroundImage = `url('${chatAv(c)}')`;
     $('#th-name').innerHTML = et(c.name || personById(activeId).name) + (c.ai ? badge : '');
-    let st = c.group ? (c.groupSub || 'Group conversation') : c.ai ? 'Always here to help' : (person.online ? 'online' : person.lastSeen ? 'last seen ' + fmtListTime(person.lastSeen).replace('Yesterday', 'yesterday') : 'online');
+    let st = c.group ? (c.groupSub || 'Group conversation') : c.ai ? 'Always here to help' : (person.online ? 'online' : person.lastSeen ? 'last seen ' + (new Date(person.lastSeen).toDateString() === new Date().toDateString() ? 'today at ' + fmtTime(person.lastSeen) : fmtListTime(person.lastSeen).replace('Yesterday', 'yesterday') + ' at ' + fmtTime(person.lastSeen)) : 'online');
     if (typingPreviewId === activeId) st = c.group ? (c.typingWho || 'Someone') + ' is typing…' : 'typing…';
     $('#th-status').textContent = st;
   }
@@ -9932,6 +9932,15 @@ function fmtListTime(ts){
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
+function fmtLastSeen(ts){
+  if (!ts) return '';
+  const d = new Date(ts); if (isNaN(d.getTime())) return '';
+  const n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (d.toDateString() === n.toDateString()) return 'today at ' + time;
+  if (d.toDateString() === y.toDateString()) return 'yesterday at ' + time;
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' at ' + time;
+}
 function fmtRowTime(ts){
   if (!ts) return '';
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
@@ -10672,7 +10681,7 @@ function paintHeader(){
   let st = '';
   if (activeUid === AI_UID) st = 'Always here to help';
   else if (canSeePresence(activeUid) && u.status === 'online') st = 'online';
-  else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtListTime(u.lastSeen);
+  else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtLastSeen(u.lastSeen);
   $('#th-status').textContent = otherTyping ? 'typing…' : st;
 }
 function paintBlocked(){
@@ -12906,35 +12915,8 @@ const sv = { list: [], ai: 0, uid: null, items: [], i: 0, elapsed: 0, dur: 5000,
 /* ---- Haba ads in statuses: a transparent sponsored card at the bottom of some statuses, picked at random ---- */
 let habaAds = [], habaAdsAt = 0, svAdGap = 1, svAdLast = '', svAdT = null;
 const adSafe = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
-async function loadHabaAds(){
-  if (Date.now() - habaAdsAt < 10 * 60 * 1000) return;
-  habaAdsAt = Date.now();
-  try {
-    const snap = await get(query(ref(db, 'posts'), orderByChild('timestamp'), limitToLast(80)));
-    const out = []; snap.forEach(c => { const p = c.val(); if (p && p.isAd && adSafe(p.adUrl)) out.push({ id: c.key, ...p }); });
-    habaAds = out;
-  } catch (e) { habaAdsAt = 0; console.error('ads', e); }
-}
-function svAdHide(){ clearTimeout(svAdT); const el = $('#sv-ad'); if (el) el.classList.add('hidden'); $('#sv').classList.remove('has-ad'); }
-function svAdMaybe(uid){
-  svAdHide();
-  if (!me || !habaAds.length) return;   /* shows on your own statuses too, like everyone else's */
-  svAdGap++;
-  if (svAdGap < 2) return;   /* first status, then every other one */
-  const pool = habaAds.length > 1 ? habaAds.filter(a => a.id !== svAdLast) : habaAds, ad = pool[Math.floor(Math.random() * pool.length)];
-  const media = adSafe(ad.imageUrl || (ad.imageUrls && ad.imageUrls[0]) || ad.videoThumbnail || ad.photoURL || '');
-  const el = $('#sv-ad'), who = ad.userName || ad.name || ad.adTitle || 'Sponsored', head = ad.adTitle || ad.text || who, auid = ad.userId || ad.uid || ad.authorId || '';
-  el.innerHTML = `<div class="ad-th"${media ? ` style="background-image:url('${cssUrl(media)}')"` : ''}>${media ? '' : esc(String(who).charAt(0).toUpperCase())}</div><div class="ad-body"><b class="ad-t">${esc(head)}</b><div class="ad-meta"><span class="ad-n">${esc(who)}</span>${auid ? vbadge(auid) : ''}<span class="ad-tag">Ad</span></div></div><span class="ad-x" data-x="1" role="button" aria-label="Hide ad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ad-m" data-m="1" role="button" aria-label="Ad options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>`;
-  el.dataset.url = adSafe(ad.adUrl); el.dataset.who = who; el.classList.remove('hidden'); $('#sv').classList.add('has-ad');
-  svAdGap = 0; svAdLast = ad.id;
-  const cur = sv.items[sv.i];
-  svAdT = setTimeout(() => {   /* count a view once, after 1s on screen, the same way Haba does */
-    if (sv.items[sv.i] !== cur || el.classList.contains('hidden')) return;
-    runTransaction(ref(db, `post_views/${ad.id}/${me.uid}`), c => c === true ? undefined : true)
-      .then(r => { if (r.committed) update(ref(db, `posts/${ad.id}`), { impressionCount: increment(1) }).catch(() => {}); }).catch(() => {});
-  }, 1000);
-}
-$('#sv-ad').addEventListener('click', e => {
+async function loadHabaAds(){ habaAds = []; } function svAdHide(){ clearTimeout(svAdT); const el = $('#sv-ad'); if (el) el.classList.add('hidden'); $('#sv').classList.remove('has-ad'); }
+function svAdMaybe(uid){ svAdHide(); } $('#sv-ad').addEventListener('click', e => {
   e.stopPropagation();
   const el = $('#sv-ad'), menu = el.querySelector('.ad-menu');
   if (e.target.closest('[data-x]') || e.target.closest('[data-hide]')) return svAdHide();
@@ -12950,7 +12932,6 @@ $('#sv-ad').addEventListener('click', e => {
 
 function openStoryFor(uid){
   if (!uid || (uid !== me.uid && !canSeeStatus(uid))) { toast('This status isn’t shared with you'); return; }
-  loadHabaAds();
   const others = Object.keys(stories).filter(u => u !== me.uid && canSeeStatus(u) && liveStories(u).length);
   const known = u => (chats[u] || contactIds.includes(u)) ? 1 : 0, lastOf = u => { const a = liveStories(u); return a[a.length - 1].createdAt; };
   const fresh = others.filter(u => !liveStories(u).every(storySeen)).sort((a, b) => known(b) - known(a) || lastOf(b) - lastOf(a));
@@ -14128,7 +14109,7 @@ async function showProfile(uid){
   if (!$('#modal-root')) return;
   const u = users[uid] || {};
   const showPr = canSeePresence(uid), online = showPr && u.status === 'online';
-  const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtListTime(u.lastSeen) : ''));
+  const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtLastSeen(u.lastSeen) : ''));
   const showPhoto = canSeeAvatar(uid), showBio = canSeeAbout(uid) && !!u.bio;
   const ov = modal(`<div style="text-align:center">
     <div class="av" id="pf-av" ${showPhoto ? 'title="View photo"' : ''} style="width:104px;height:104px;margin:4px auto 12px;cursor:${showPhoto ? 'pointer' : 'default'};background-image:url('${cssUrl(uAvatar(uid))}')" data-uid="${esc(uid)}"></div>
@@ -18268,6 +18249,11 @@ html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):
 <style id="haba-white-vn-dark">
 html:root[data-theme="dark"]:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body .vn-wave i{background:rgba(255,255,255,.35)!important;background-color:rgba(255,255,255,.35)!important;opacity:1!important}
 html:root[data-theme="dark"]:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body .vn-wave i.on{background:#ffffff!important;background-color:#ffffff!important;opacity:1!important}
+</style>
+<style id="haba-no-status-ads">#sv-ad{display:none!important}</style>
+<style id="haba-last-seen-header">
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status{display:block!important;font-size:12.5px!important;font-weight:500!important;margin-top:1px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;opacity:.8!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status:empty{display:none!important}
 </style>
 </body>
 </html>

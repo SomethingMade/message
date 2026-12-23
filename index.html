@@ -5281,10 +5281,10 @@ body:has(.app-grid) textarea {
   background: #111111 !important;
 }
 
-:root :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:first-child,
-:root #auth .verified-badge path:first-child,
-:root #modal-root .verified-badge path:first-child {
-  fill: #111111 !important;
+:root :is(#app, #settings, #updates, #pages, #groups, #contacts, #calls, #upbar, #rx-root, #modal-root) .verified-badge:not(.business-badge) path:first-child,
+:root #auth .verified-badge:not(.business-badge) path:first-child,
+:root #modal-root .verified-badge:not(.business-badge) path:first-child {
+  fill: #1d9bf0 !important;
 }
 
 :root :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:last-child,
@@ -6959,6 +6959,13 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
 *:not(code):not(pre):not(kbd):not(samp),*::before,*::after{font-family:'Roboto',sans-serif!important}
 </style>
 
+<style id="haba-quote-jump">
+html:root body #thread #msgs .quote.qlink{cursor:pointer;display:flex;align-items:center;gap:8px}
+html:root body #thread #msgs .quote .qmain{flex:1;min-width:0}
+html:root body #thread #msgs .quote .qthumb{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;object-fit:cover;border-radius:6px;margin:0!important;flex:0 0 44px;background:rgba(128,128,128,.18)}
+html:root body #thread #msgs .b.quote-flash{outline:3px solid rgba(0,168,132,0);outline-offset:2px;animation:habaQuoteFlash 1.8s ease}
+@keyframes habaQuoteFlash{0%,60%{outline-color:rgba(0,168,132,.9)}100%{outline-color:rgba(0,168,132,0)}}
+</style>
 <style id="haba-view-once">
 html:root body #mcap #mc-vo{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:16px;font-weight:700;opacity:.7;cursor:pointer}
 html:root body #mcap #mc-vo.on{background:#00a884;border-color:#00a884;color:#fff;opacity:1}
@@ -7207,7 +7214,7 @@ html:root body #modal-root.pin-shielded .sheet{filter:blur(18px);pointer-events:
       <div id="msgs"></div>
       <div id="replybar" class="hidden"><div class="q" id="reply-q"></div><button class="icon" id="reply-x" aria-label="Cancel reply"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div id="blocked" class="hidden"></div>
-      <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
+      <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button><button type="button" data-t="gif"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15v-6h3M7 12h2.5M13.5 15v-6M16.5 15v-6h3M16.5 12H19"/></svg>GIF</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
       <div id="composer">
         <input type="file" id="file-img" accept="image/*,video/*" class="hidden">
         <div id="recbar">
@@ -7217,7 +7224,7 @@ html:root body #modal-root.pin-shielded .sheet{filter:blur(18px);pointer-events:
         </div>
         <div id="reclock">🔒<small>▲</small></div>
         <div class="composer-box">
-          <button type="button" id="btn-emoji" aria-label="Emoji and stickers" aria-expanded="false" title="Emoji and stickers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
+          <button type="button" id="btn-emoji" aria-label="Emoji, stickers and GIFs" aria-expanded="false" title="Emoji, stickers and GIFs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
           <textarea id="input" rows="1" placeholder="Type here" autocomplete="off"></textarea>
           <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         </div>
@@ -7231,6 +7238,7 @@ html:root body #modal-root.pin-shielded .sheet{filter:blur(18px);pointer-events:
     <button type="button" data-tab="chats" class="on"><span class="pl"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1.1L3.5 20l1.1-4.4A8.5 8.5 0 1 1 20.5 11.5Z" stroke-linejoin="round"/></svg><span class="nb hidden" id="nb-chats"></span></span><span class="nav-label">Chats</span></button>
     <button type="button" data-tab="updates"><span class="pl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M18.4 4.6A9.3 9.3 0 0 1 21.3 12M19.7 16.8A9.3 9.3 0 0 1 11 21.2M3.4 15.2A9.3 9.3 0 0 1 6.2 4.9"/></svg><span class="nd hidden" id="nd-upd"></span></span><span class="nav-label">Updates</span></button>
     <button type="button" data-tab="pages"><span class="pl"><svg viewBox="0 0 24 24"><path d="M19 5.5v13l-9.5-3.5H5a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 5 9h4.5L19 5.5Z"/><path d="M8 15.5l1.2 4h3l-1-4.5M21 9.5a4 4 0 0 1 0 5"/></svg><span class="nd hidden" id="nd-pg"></span></span><span class="nav-label">Channels</span></button>
+    <button type="button" data-tab="calls"><span class="pl"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span class="nd hidden" id="nd-calls"></span></span><span class="nav-label">Calls</span></button>
     <button type="button" data-tab="settings"><span class="pl"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></svg></span><span class="nav-label">Settings</span></button>
     </div>
     <button type="button" class="rail-only" id="rail-profile" title="Your profile" aria-label="Your profile"><span class="pl"><i class="nav-av" id="nav-av"></i></span></button>
@@ -7246,6 +7254,11 @@ html:root body #modal-root.pin-shielded .sheet{filter:blur(18px);pointer-events:
     <button id="up-cam" title="Photo or video"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
   </div>
   <input type="file" id="up-file" accept="image/*,video/*" multiple class="hidden">
+</div>
+<div id="calls" class="hidden">
+  <div class="bar"><div class="grow" style="font-weight:800;font-size:20px">Calls</div><button class="icon" id="calls-refresh" title="Refresh calls" aria-label="Refresh calls"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button></div>
+  <div class="calls-search"><input id="calls-q" type="search" placeholder="Search calls or people" autocomplete="off"></div>
+  <div id="calls-list"></div>
 </div>
 <div id="sv" class="hidden">
   <div id="sv-stage"></div>
@@ -7431,7 +7444,7 @@ window.WA_Emoji = (function(){
     return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><circle cx="80" cy="80" r="66" fill="${bg}"/><text x="80" y="105" font-size="78" text-anchor="middle" font-family="sans-serif">${emoji}</text></svg>`);
   }
 
-  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#0095f6" style="fill:#0095f6!important;stroke:none!important" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const singleTick = '<svg viewBox="0 0 18 14" aria-hidden="true"><path d="m3 7 4 4L15 3"/></svg>';
   const doubleTick = '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m1.5 7.5 4 4L15 2M8 11l1.7 1.6L20 2.5"/></svg>';
 
@@ -7595,7 +7608,7 @@ window.WA_Emoji = (function(){
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); });
 
   /* ---------- Navigation and right-hand welcome panels ---------- */
-  const SCREENS = ['updates', 'pages', 'settings', 'contacts', 'groups'];
+  const SCREENS = ['updates', 'pages', 'calls', 'settings', 'contacts', 'groups'];
   let currentTab = 'chats', sectionTab = '';
   function syncBottom(tab) {
     $$('#bnav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -7631,10 +7644,39 @@ window.WA_Emoji = (function(){
       hideScreens('pages'); $('#pages').classList.remove('hidden');
       if (!curChannel) setSectionPane('pages'); else setSectionPane('');
       renderChannels(); syncBottom('pages');
+    } else if (tab === 'calls') {
+      hideScreens('calls'); $('#calls').classList.remove('hidden');
+      setSectionPane(''); renderPvCalls(); syncBottom('calls');
     } else if (tab === 'settings') {
       hideScreens('settings'); $('#settings').classList.remove('hidden');
       setSectionPane(''); renderSettings(); syncBottom('settings');
     }
+  }
+
+
+  let pvCallsQ = '', pvRecentShown = 3, pvPeopleShown = 4, pvGroupsShown = 2;
+  function renderPvCalls() {
+    const list = $('#calls-list'); if (!list) return;
+    const q = pvCallsQ, match = n => !q || String(n).toLowerCase().includes(q);
+    const phone = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>';
+    const row = (id, name, av, sub, missed) => `<div class="call-row" data-pv-open="${esc(id)}"><div class="av" style="background-image:url('${av}')"></div><div class="mid"><b><span class="nm">${esc(name)}</span></b><span class="${missed ? 'missed' : ''}">${esc(sub)}</span></div><button type="button" class="call-btn" data-pv-call="${esc(id)}" aria-label="Call ${esc(name)}">${phone}</button></div>`;
+    const fam = chats.find(c => c.id === 'family');
+    const recent = [
+      ['amina', 'Amina Khumalo', AV.amina, 'Outgoing · 2:34 · Today', 0],
+      ['thabo', 'Thabo Mokoena', AV.thabo, 'Missed · Yesterday', 1],
+      ['family', fam ? fam.name : 'Family', AV.family, 'You started · 5:12 · Yesterday', 0],
+      ['lerato', 'Lerato Ndlovu', AV.lerato, 'Incoming · 0:48 · Monday', 0]
+    ].filter(r => match(r[1]));
+    const groups = chats.filter(c => c.group && match(c.name || 'Group'));
+    const ppl = people.filter(p => match(p.name));
+    list.innerHTML = '<div class="calls-sec">Recent</div>'
+      + (recent.length ? recent.slice(0, pvRecentShown).map(r => row(r[0], r[1], r[2], r[3], r[4])).join('') : '<div class="calls-empty">No recent calls match your search.</div>')
+      + (recent.length > pvRecentShown ? '<button type="button" class="calls-more" data-pv-more-recent="1">Load more calls</button>' : '')
+      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.slice(0, pvGroupsShown).map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice call')).join('') : '')
+      + (groups.length > pvGroupsShown ? '<button type="button" class="calls-more" data-pv-more-groups="1">Load more groups</button>' : '')
+      + '<div class="calls-sec">Start a call</div>'
+      + (ppl.length ? ppl.slice(0, pvPeopleShown).map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice call')).join('') : '<div class="calls-empty">No people match your search.</div>')
+      + (ppl.length > pvPeopleShown ? '<button type="button" class="calls-more" data-pv-more-people="1">Load more people</button>' : '');
   }
 
   /* ---------- Chat list, archive and filters ---------- */
@@ -7781,7 +7823,7 @@ window.WA_Emoji = (function(){
     const person = personById(activeId);
     $('#th-av').style.backgroundImage = `url('${chatAv(c)}')`;
     $('#th-name').innerHTML = et(c.name || personById(activeId).name) + (c.ai ? badge : '');
-    let st = c.group ? (c.groupSub || 'Group conversation') : c.ai ? 'Always here to help' : (person.online ? 'online' : person.lastSeen ? 'last seen ' + fmtListTime(person.lastSeen).replace('Yesterday', 'yesterday') : 'online');
+    let st = c.group ? (c.groupSub || 'Group conversation') : c.ai ? 'Always here to help' : (person.online ? 'online' : person.lastSeen ? 'last seen ' + (new Date(person.lastSeen).toDateString() === new Date().toDateString() ? 'today at ' + fmtTime(person.lastSeen) : fmtListTime(person.lastSeen).replace('Yesterday', 'yesterday') + ' at ' + fmtTime(person.lastSeen)) : 'online');
     if (typingPreviewId === activeId) st = c.group ? (c.typingWho || 'Someone') + ' is typing…' : 'typing…';
     $('#th-status').textContent = st;
   }
@@ -7803,7 +7845,10 @@ window.WA_Emoji = (function(){
       prevSender = whoKey;
       const nameHtml = c.group && !out ? `<div class="gname" style="color:${m.color || '#555555'}">${esc(m.sender || personById(m.authorId).name)}</div>` : '';
       let inner = nameHtml;
-      if (m.quote) inner += `<div class="quote"><b>${esc(m.quote.who)}</b>${et(m.quote.text)}</div>`;
+      if (m.quote) {
+        const qa = m.quote.statusUid ? ` data-qstatus="${esc(m.quote.statusUid)}"` : m.quote.id ? ` data-qkey="${esc(m.quote.id)}"` : ` data-qtext="${esc(m.quote.text)}"`;
+        inner += `<div class="quote qlink" role="button" tabindex="0"${qa}><span class="qmain"><b>${esc(m.quote.who)}</b>${et(m.quote.text)}</span>${m.quote.img ? `<img class="qthumb" src="${esc(m.quote.img)}" alt="">` : ''}</div>`;
+      }
       if (m.img) inner += `<span class="iw" data-img="${m.id}"><img src="${m.img}" alt="Photo shared in chat" style="min-height:0;background:#f4f4f4"></span>`;
       if (m.sticker) inner += `<img class="stk-img" src="${m.sticker}" alt="Sticker">`;
       if (m.voice) {
@@ -7847,7 +7892,7 @@ window.WA_Emoji = (function(){
   function sendText() {
     const text = $input.value.trim(); if (!text || !activeId) return;
     const c = chatById(activeId); if (!c) return;
-    const m = { id: 'm' + Date.now(), mine: true, text, t: Date.now(), seen: false, quote: replyDraft ? { who: replyDraft.who, text: replyDraft.text } : null };
+    const m = { id: 'm' + Date.now(), mine: true, text, t: Date.now(), seen: false, quote: replyDraft ? { ...replyDraft } : null };
     c.messages.push(m); c.ts = m.t; c.pinned = pinnedSet.has(c.id);
     replyDraft = null; $('#replybar').classList.add('hidden');
     $input.value = ''; autoGrow(); $('#emopanel').classList.add('hidden');
@@ -7899,8 +7944,8 @@ window.WA_Emoji = (function(){
   }
   function startReply(m) {
     const who = m.mine ? 'You' : m.sender || personById(activeId).name;
-    const text = m.text || (m.voice ? 'Voice message' : 'Photo');
-    replyDraft = { who, text };
+    const text = m.text || (m.voice ? 'Voice message' : m.gif ? 'GIF' : 'Photo');
+    replyDraft = { who, text, id: m.id, img: m.img || '' };
     $('#reply-q').innerHTML = `<span style="color:var(--primary);font-weight:600">${esc(who)}</span> · ${esc(text).slice(0, 110)}`;
     $('#replybar').classList.remove('hidden'); $input.focus();
   }
@@ -7917,6 +7962,16 @@ window.WA_Emoji = (function(){
 
   $('#msgs').addEventListener('click', e => {
     const ch = e.target.closest('[data-chev]'); if (ch) { e.stopPropagation(); openMsgActions(ch.dataset.chev, ch.closest('.b')); return; }
+    const q = e.target.closest('.quote[data-qstatus],.quote[data-qkey],.quote[data-qtext]');
+    if (q) {
+      e.stopPropagation();
+      if (q.dataset.qstatus) return openStory(q.dataset.qstatus);
+      let el = q.dataset.qkey ? $('#msgs').querySelector(`.b[data-key="${q.dataset.qkey}"]`) : null;
+      if (!el && q.dataset.qtext) el = $$('#msgs .b').find(b => !b.contains(q) && (b.querySelector('.t')?.textContent || '').trim() === q.dataset.qtext);
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('quote-flash'); void el.offsetWidth; el.classList.add('quote-flash'); setTimeout(() => el.classList.remove('quote-flash'), 1900); }
+      else toast('That message isn’t available anymore');
+      return;
+    }
     const im = e.target.closest('[data-img]'); if (im) { openImageViewer(im.querySelector('img').src); return; }
     const vn = e.target.closest('.vn'); if (vn) { toggleVoice(vn); return; }
   });
@@ -7967,8 +8022,10 @@ window.WA_Emoji = (function(){
   const gridImg = e => EMOJ ? `<img src="${EMOJ.url(e)}" alt="${e}" style="width:29px;height:29px">` : e;
   function renderEmojiGrid() {
     $$('#emopanel .emotabs button').forEach(b => b.classList.toggle('on', b.dataset.t === emojiTab));
-    const grid = $('#emogrid'); grid.classList.toggle('stk', emojiTab === 'stk');
-    if (emojiTab === 'emoji') {
+    const grid = $('#emogrid'); grid.classList.toggle('stk', emojiTab === 'stk'); grid.classList.toggle('gif', emojiTab === 'gif');
+    if (emojiTab === 'gif') {
+      grid.innerHTML = '<div class="gif-results">' + ['1f602','1f60d','1f525','1f389','1f44f','1f631','1f914','1f973','1f60e','1f62d','1f680','1f929'].map(c => { const u = `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`; return `<button type="button" data-pgif="${u}"><img src="${u}" alt="GIF" loading="lazy"></button>`; }).join('') + '</div>';
+    } else if (emojiTab === 'emoji') {
       let recent = []; try { recent = JSON.parse(localStorage.getItem('wa-prev-em') || '[]'); } catch {}
       if (!recent.length) recent = ['😂', '❤️', '😍', '👍', '🙏', '😊', '🔥', '🎉', '🥳', '✨', '💯', '🤔'];
       grid.innerHTML = '<div class="lbl">Frequently used</div>' + recent.map(e => `<button type="button" data-e="${e}">${gridImg(e)}</button>`).join('') + '<div class="lbl">All emoji</div>' + EMOJI.map(e => `<button type="button" data-e="${e}">${gridImg(e)}</button>`).join('');
@@ -7992,6 +8049,9 @@ window.WA_Emoji = (function(){
       const list = ['🥳', '😍', '🔥', '💯', '👏', '❤️', '😂', '🙌', '😎', '🤩', '💪', '🎉'];
       const em = list[Number(b.dataset.stk)] || '👍';
       sendLocalMedia({ sticker: EMOJ ? EMOJ.url(em) : stickerUri(em, '#fef08a') });
+      $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode');
+    } else if (b.dataset.pgif) {
+      sendLocalMedia({ img: b.dataset.pgif, gif: true });
       $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode');
     }
   });
@@ -8397,12 +8457,12 @@ window.WA_Emoji = (function(){
   $('#sv-cm').onclick = () => {
     if (!svState) return;
     if (svState.uid === 'me') return toast($('#sv-cc').textContent);
-    const uid = svState.uid, p = personById(uid); closeStory();
+    const uid = svState.uid, p = personById(uid), stImg = (svState.list[svState.i] || {}).img || ''; closeStory();
     const ov = modal(`<h3>Reply to ${esc(p.name)}</h3><input class="field" id="sr-in" placeholder="Send a reply…" autocomplete="off"><button class="btn" id="sr-go" style="width:100%">Send</button>`);
     const send = () => {
       const text = ov.querySelector('#sr-in').value.trim(); if (!text) return;
       let c = chatById(uid); if (!c) { c = { id: uid, name: p.name, ts: Date.now(), unread: 0, messages: [] }; chats.push(c); }
-      c.messages.push({ id: 'st' + Date.now(), mine: true, text, t: Date.now(), seen: true, quote: { who: p.name + ' (status)', text: 'Status update' } });
+      c.messages.push({ id: 'st' + Date.now(), mine: true, text, t: Date.now(), seen: true, quote: { who: p.name + ' (status)', text: 'Status update', statusUid: uid, img: stImg } });
       c.ts = Date.now(); closeModal(); openChat(uid); toast('Status reply sent');
     };
     ov.querySelector('#sr-go').onclick = send;
@@ -8538,6 +8598,18 @@ window.WA_Emoji = (function(){
 
   /* Bottom navigation + touch tab swiping */
   $$('#bnav button[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  const pvCallsQEl = $('#calls-q');
+  if (pvCallsQEl) pvCallsQEl.addEventListener('input', e => { pvCallsQ = e.target.value.trim().toLowerCase(); pvRecentShown = 3; pvPeopleShown = 4; pvGroupsShown = 2; renderPvCalls(); });
+  const pvCallsList = $('#calls-list');
+  if (pvCallsList) pvCallsList.addEventListener('click', e => {
+    if (e.target.closest('[data-pv-more-recent]')) { pvRecentShown += 3; renderPvCalls(); return; }
+    if (e.target.closest('[data-pv-more-people]')) { pvPeopleShown += 4; renderPvCalls(); return; }
+    if (e.target.closest('[data-pv-more-groups]')) { pvGroupsShown += 2; renderPvCalls(); return; }
+    const c = e.target.closest('[data-pv-call]');
+    if (c) { openChat(c.dataset.pvCall); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); return; }
+    const o = e.target.closest('[data-pv-open]');
+    if (o) openChat(o.dataset.pvOpen);
+  });
   (() => {
     let sx = 0, sy = 0, st = 0;
     document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
@@ -8546,7 +8618,7 @@ window.WA_Emoji = (function(){
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       if (e.target.closest('input,textarea,#msgs,#pages.chan')) return;
-      const order = ['chats', 'updates', 'pages', 'settings'], i = order.indexOf(currentTab) + (dx < 0 ? 1 : -1);
+      const order = ['chats', 'updates', 'pages', 'calls', 'settings'], i = order.indexOf(currentTab) + (dx < 0 ? 1 : -1);
       if (i >= 0 && i < order.length) showTab(order[i]);
     }, { passive: true });
   })();
@@ -9344,14 +9416,14 @@ function teardown(){
   closeThread(true);
   Object.keys(chats).forEach(k => delete chats[k]); Object.keys(previews).forEach(k => delete previews[k]); Object.keys(prevSrc).forEach(k => delete prevSrc[k]);
   Object.values(typingWatch).forEach(f => f()); Object.keys(typingWatch).forEach(k => delete typingWatch[k]); Object.keys(typingMap).forEach(k => delete typingMap[k]); Object.values(disWatch).forEach(f => f()); Object.keys(disWatch).forEach(k => delete disWatch[k]); Object.keys(disMap).forEach(k => delete disMap[k]); Object.values(listReceiptWatch).forEach(f => f()); Object.keys(listReceiptWatch).forEach(k => delete listReceiptWatch[k]); Object.keys(listReceiptState).forEach(k => delete listReceiptState[k]);
-  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); stopStories(); cancelAllUploads();
+  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); hideCalls(); callsHist = false; stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
   resetPrivacyState();
 }
 
 /* =============== VERIFIED BADGE (same as Haba) =============== */
-const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
+const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#0095f6" style="fill:#0095f6!important;stroke:none!important" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const BUSINESS_BADGE_SVG = '<svg class="verified-badge business-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Business Account"><path fill="#555555" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const vbadge = uid => { if (uid === AI_UID) return VERIFIED_BADGE_SVG; const p = users[uid]; if (!p) return ''; if (p.isBusinessAccount) return BUSINESS_BADGE_SVG; if (p.paidVerifiedAt) return VERIFIED_BADGE_SVG; return ''; };
 
@@ -9903,6 +9975,15 @@ function fmtListTime(ts){
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
   return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
+function fmtLastSeen(ts){
+  if (!ts) return '';
+  const d = new Date(ts); if (isNaN(d.getTime())) return '';
+  const n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (d.toDateString() === n.toDateString()) return 'today at ' + time;
+  if (d.toDateString() === y.toDateString()) return 'yesterday at ' + time;
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' at ' + time;
+}
 function fmtRowTime(ts){
   if (!ts) return '';
   const d = new Date(ts); if (isNaN(d.getTime())) return '';
@@ -10136,6 +10217,7 @@ async function openGroupFromChats(id){
     try { grLoaded = await grLoad(); } catch { grLoaded = false; }
   }
   if (!grMine.has(id) || !grAll[id]) return;
+  if (callsHist) { callsHist = false; hideCalls(); if (!groupsHist) { history.replaceState({ hmGroups: 1 }, ''); groupsHist = true; } }
   grFromChats = true; grCur = id;
   if (!groupsHist) { history.pushState({ hmGroups: 1 }, ''); groupsHist = true; }
   $('#groups').classList.remove('hidden'); renderGroups();
@@ -10558,6 +10640,7 @@ window.addEventListener('popstate', () => {
   if (contactsHist) { contactsHist = false; hideContacts(); return; }
   if (groupsHist) { groupsHist = false; hideGroups(); return; }
   if (pagesHist) { pagesHist = false; hidePages(); return; }
+  if (callsHist) { callsHist = false; hideCalls(); return; }
   if (!chatHist) return; chatHist = false; if (activeUid) closeThread();
 });
 function closeThread(silent){
@@ -10641,7 +10724,7 @@ function paintHeader(){
   let st = '';
   if (activeUid === AI_UID) st = 'Always here to help';
   else if (canSeePresence(activeUid) && u.status === 'online') st = 'online';
-  else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtListTime(u.lastSeen);
+  else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtLastSeen(u.lastSeen);
   $('#th-status').textContent = otherTyping ? 'typing…' : st;
 }
 function paintBlocked(){
@@ -10726,11 +10809,15 @@ async function renderMessages(keepScroll){
     if (m.deleted) { html += `<div class="b ${out ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${m.key}"><div class="t">🚫 This message was deleted</div><div class="meta">${fmtTime(m.createdAt)}</div>${avHTML}</div>`; continue; }
     let inner = '';
     if (m.replyToMessage) {
-      const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music', rt = m._rt || (isMu ? 'Song' : rm.mediaType ? '📎 ' + rm.mediaType : 'Message');
-      inner += `<div class="quote"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}</b>${isMu ? ic('music') : ''}${esc(rt)}</div>`;
+      const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music';
+      const isStatus = !!(rm.status || !rm.key);
+      const rt = m._rt || (isMu ? 'Song' : rm.gif ? '🎞️ GIF' : rm.sticker ? '🏷️ Sticker' : rm.mediaType === 'image' ? '📷 Photo' : rm.mediaType === 'video' ? '🎥 Video' : rm.mediaType === 'audio' ? '🎤 Voice message' : rm.mediaType ? '📎 ' + rm.mediaType : isStatus ? 'Status' : 'Message');
+      const qThumb = !isStatus && rm.key && rm.mediaType === 'image' && !(rawMsgs[rm.key] && rawMsgs[rm.key].viewOnce) ? `<img class="qthumb" data-mk="${esc(rm.key)}" alt="">` : '';
+      const qAttrs = isStatus ? ` data-qstatus="${esc(rm.statusAuthor || rm.senderUid || '')}" data-qstatuskey="${esc(rm.statusKey || '')}" data-qstatusat="${Number(rm.statusAt) || 0}" data-qat="${Number(m.createdAt) || 0}"` : rm.key ? ` data-qkey="${esc(rm.key)}"` : '';
+      inner += `<div class="quote qlink" role="button" tabindex="0" title="${isStatus ? 'View status' : 'Go to message'}"${qAttrs}><span class="qmain"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}${isStatus ? ' · Status' : ''}</b>${isMu ? ic('music') : ''}${esc(rt)}</span>${qThumb}</div>`;
     }
     if (m.mediaType === 'music' && !m.deleted) { const mu = muFromMsg(m); if (mu) muStore.set(m.key, mu); inner += mu ? muHTML(m.key, mu) : `<div class="t">${ic('music')} Song unavailable</div>`; }
-    else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : '📷 Photo'}</div>`;
+    else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : m.gif ? '🎞️ GIF' : '📷 Photo'}</div>`;
     else if (m.viewOnce) {
       const voOpened = !!(m.viewOnceOpenedAt || m.viewOnceOpened), voMine = m.senderUid === me.uid;
       const voCan = !voOpened && !voMine && !!m.mediaURL && !m._pend;
@@ -10738,7 +10825,7 @@ async function renderMessages(keepScroll){
     }
     else if (m.mediaURL) {
       const mt = m.mediaType || '';
-      if (mt === 'image') inner += `<span class="iw shim" data-open="${m.key}"><img data-mk="${m.key}" alt="${m.sticker ? 'sticker' : 'photo'}"></span>`;
+      if (mt === 'image') inner += `<span class="iw shim${m.gif ? ' gif' : ''}" data-open="${m.key}"><img data-mk="${m.key}" alt="${m.sticker ? 'sticker' : m.gif ? 'GIF' : 'photo'}">${m.gif ? '<span class="gifbadge">GIF</span>' : ''}</span>`;
       else if (mt === 'video') inner += `<div class="mwrap shim" data-open="${m.key}"><video data-mk="${m.key}" playsinline muted preload="metadata"></video><span class="playbadge">▶</span></div>`;
       else if (mt === 'audio') inner += vnHTML(m);
       else inner += `<div class="file" data-file="${m.key}">📄 <div><b>${esc(m.fileName || 'File')}</b><div style="font-size:12px;opacity:.7">${m.fileSize ? fmtSize(m.fileSize) + ' · ' : ''}tap to download</div></div></div>`;
@@ -10788,6 +10875,45 @@ async function renderMessages(keepScroll){
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeUid) { markRead(); update(ref(db, `${RT_UC}/${me.uid}/${activeUid}`), { unreadCount: 0 }).catch(() => {}); } });
 
+/* tapping a reply quote: status quotes open that status, message quotes jump to the original */
+async function openQuotedStatus(d){
+  const author = d.qstatus; if (!author) return;
+  if (author !== me.uid && !canSeeStatus(author)) return toast('This status isn’t shared with you');
+  if (!stories[author]) {
+    try {
+      const snap = await get(ref(db, `stories/${author}`)), val = snap.val() || {}, live = {};
+      Object.entries(val).forEach(([k, st]) => { if (st && Date.now() - st.createdAt < STORY_TTL) live[k] = st; });
+      stories[author] = live;
+    } catch {}
+  }
+  const items = liveStories(author);
+  if (!items.length) return toast('That status is no longer available');
+  let item = d.qstatuskey ? items.find(s => s.key === d.qstatuskey) : null;
+  if (!item && +d.qstatusat) item = items.find(s => Math.abs((s.createdAt || 0) - (+d.qstatusat)) < 3000);
+  if (!item && !d.qstatuskey && !+d.qstatusat) {
+    const at = +d.qat || Date.now();
+    item = [...items].reverse().find(s => (s.createdAt || 0) <= at + 300000);
+  }
+  if (!item) return toast('That status is no longer available');
+  openStoryFor(author, item.key);
+}
+function jumpToQuoted(key, tries = 0){
+  if (!key) return;
+  const sel = `.b[data-key="${window.CSS && CSS.escape ? CSS.escape(key) : key}"]`;
+  const el = $('#msgs').querySelector(sel);
+  if (el) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('quote-flash'); void el.offsetWidth; el.classList.add('quote-flash');
+    setTimeout(() => el.classList.remove('quote-flash'), 1900);
+    return;
+  }
+  if (tries < 8 && $('#more')) { loadOlder(); setTimeout(() => jumpToQuoted(key, tries + 1), 550); return; }
+  toast('That message isn’t available anymore');
+}
+$('#msgs').addEventListener('keydown', e => {
+  const q = e.target.closest && e.target.closest('.quote.qlink');
+  if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.click(); }
+});
 /* message long-press → reactions + actions; tap media → full-screen viewer */
 let msgLpT = null, msgLpX = 0, msgLpY = 0, msgLpFired = false;
 $('#msgs').addEventListener('click', async e => {
@@ -10798,6 +10924,8 @@ $('#msgs').addEventListener('click', async e => {
   const chBtn = e.target.closest('.b-chev'); if (chBtn) { e.stopPropagation(); const b = chBtn.closest('.b'); if (b) msgPopup(b); return; }
   const voBtn = e.target.closest('[data-vo]');
   if (voBtn) { e.stopPropagation(); openViewOnce(voBtn.dataset.vo); return; }
+  const quoteEl = e.target.closest('.quote[data-qstatus],.quote[data-qkey]');
+  if (quoteEl) { e.stopPropagation(); if (quoteEl.dataset.qstatus) openQuotedStatus(quoteEl.dataset); else jumpToQuoted(quoteEl.dataset.qkey); return; }
   const vn = e.target.closest('.vn');
   if (vn) {
     if (e.target.closest('.vn-spd')) { vnRate = vnRate === 1 ? 1.5 : vnRate === 1.5 ? 2 : 1; if (vnAudio) vnAudio.playbackRate = vnRate; return vnPaint(); }
@@ -11009,7 +11137,7 @@ async function downloadFile(m){
 function startReply(key){
   const m = rawMsgs[key]; if (!m) return;
   const txt = m.viewOnce ? '🔒 View once' : m.text ? decCache.get(m.text) ?? m.text : m.mediaType === 'music' ? 'Song · ' + (m.musicTitle || 'Song') : (m.mediaType ? '📎 ' + m.mediaType : '');
-  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '' };
+  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '', gif: !!m.gif, sticker: !!m.sticker };
   $('#reply-q').innerHTML = `<b>${esc(uName(m.senderUid))}${vbadge(m.senderUid)}</b><br>${esc(txt)}`;
   $('#replybar').classList.remove('hidden'); $('#input').focus();
 }
@@ -11136,6 +11264,8 @@ function withExpiry(p){ if (disappearing > 0) p.expiresAt = p.createdAt + disapp
 async function replyPayload(peer){
   if (!replyTo) return null;
   const r = { key: replyTo.key, senderUid: replyTo.senderUid, text: replyTo.text, mediaType: replyTo.mediaType };
+  if (replyTo.gif) r.gif = true;
+  if (replyTo.sticker) r.sticker = true;
   return r;
 }
 let aiBusy = false;
@@ -11276,7 +11406,120 @@ $('#stk-file').addEventListener('change', async e => {
   openStickerEditor(f);
 });
 
-/* WhatsApp-style emoji and sticker panel, opened from the smiley inside the input capsule. */
+
+/* ---- GIFs in chats: GIPHY search + trending, tap to send as an animated GIF ---- */
+const HABA_GIPHY_KEY = (() => { try { return localStorage.getItem('hm-giphy-key') || '5JwiRyqITDtOhuRPigrrDUjdaSabu7e6'; } catch { return '5JwiRyqITDtOhuRPigrrDUjdaSabu7e6'; } })();
+const GIF_CHIPS = [['Trending',''],['😂 Laugh','laughing'],['❤️ Love','love'],['😮 Wow','wow'],['🥺 Sad','sad'],['💃 Dance','dancing'],['👍 Yes','yes'],['🙅 No','no'],['🙏 Thanks','thank you'],['🎂 Birthday','happy birthday'],['☀️ Morning','good morning'],['🔥 Fire','fire']];
+const GIF_NOTO = ['1f602','1f60d','1f525','1f389','1f44f','1f631','1f914','1f973','1f60e','1f62d','1f680','1f929'].map(c => ({ id: 'noto-' + c, title: 'GIF', thumb: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`, full: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif` }));
+const gifState = { q: '', items: [], cache: new Map(), seq: 0 };
+function gifRecent(){ try { return JSON.parse(localStorage.getItem('hm-gif-recent') || '[]'); } catch { return []; } }
+function gifSaveRecent(item){
+  try { const r = [item, ...gifRecent().filter(x => x.id !== item.id)].slice(0, 12); localStorage.setItem('hm-gif-recent', JSON.stringify(r)); } catch {}
+}
+async function gifFetch(q){
+  const key = q || '__trending';
+  if (gifState.cache.has(key)) return gifState.cache.get(key);
+  const url = q
+    ? `https://api.giphy.com/v1/gifs/search?api_key=${HABA_GIPHY_KEY}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13&lang=en`
+    : `https://api.giphy.com/v1/gifs/trending?api_key=${HABA_GIPHY_KEY}&limit=24&rating=pg-13`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('giphy ' + r.status);
+  const j = await r.json();
+  const items = (j.data || []).map(g => {
+    const im = g.images || {};
+    const thumb = (im.fixed_width_small || im.fixed_height_small || im.fixed_width || {}).url || '';
+    const full = (im.fixed_height || im.downsized_medium || im.downsized || im.original || {}).url || thumb;
+    return { id: g.id, title: g.title || 'GIF', thumb, full };
+  }).filter(x => x.thumb && x.full);
+  if (!items.length) throw new Error('no gifs');
+  gifState.cache.set(key, items);
+  return items;
+}
+function gifResultsHTML(items, label){
+  return (label ? `<div class="lbl">${label}</div>` : '') + items.map((x, i) => `<button type="button" data-gif="${i}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('');
+}
+async function gifLoad(root){
+  const box = root.querySelector('.gif-results'); if (!box) return;
+  const seq = ++gifState.seq, q = gifState.q.trim();
+  box.innerHTML = '<div class="none">Loading GIFs…</div>';
+  try {
+    const items = await gifFetch(q);
+    if (seq !== gifState.seq || !root.isConnected) return;
+    const recent = q ? [] : gifRecent();
+    gifState.items = [...recent, ...items];
+    box.innerHTML = (recent.length ? gifResultsHTML(recent, 'Recent') : '')
+      + gifResultsHTML(items, q ? '' : 'Trending').replace(/data-gif="(\d+)"/g, (m, n) => `data-gif="${Number(n) + recent.length}"`)
+      + '<div class="gif-attr">Powered by GIPHY</div>';
+  } catch (err) {
+    if (seq !== gifState.seq || !root.isConnected) return;
+    const recent = gifRecent();
+    gifState.items = [...recent, ...GIF_NOTO];
+    box.innerHTML = (recent.length ? gifResultsHTML(recent, 'Recent') : '')
+      + gifResultsHTML(GIF_NOTO, 'GIFs').replace(/data-gif="(\d+)"/g, (m, n) => `data-gif="${Number(n) + recent.length}"`)
+      + '<div class="none">Couldn’t reach GIPHY, showing a few GIFs instead.</div>';
+  }
+  box.scrollTop = 0;
+}
+function paintGifPanel(root, target){
+  root.dataset.gifTarget = target;
+  root.innerHTML = `<div class="gif-search"><input type="search" class="gif-q" placeholder="Search GIFs" autocomplete="off" value="${esc(gifState.q)}"></div>`
+    + '<div class="gif-chips">' + GIF_CHIPS.map(([label, q]) => `<button type="button" data-gif-chip="${esc(q)}" class="${gifState.q === q ? 'on' : ''}">${label}</button>`).join('') + '</div>'
+    + '<div class="gif-results"></div>';
+  if (!root.dataset.gifWired) {
+    root.dataset.gifWired = '1';
+    let deb = null;
+    root.addEventListener('input', e => {
+      if (!e.target.classList.contains('gif-q')) return;
+      clearTimeout(deb);
+      deb = setTimeout(() => { gifState.q = e.target.value; root.querySelectorAll('[data-gif-chip]').forEach(c => c.classList.toggle('on', c.dataset.gifChip === gifState.q.trim())); gifLoad(root); }, 450);
+    });
+    root.addEventListener('click', e => {
+      const chip = e.target.closest('[data-gif-chip]');
+      if (chip) {
+        gifState.q = chip.dataset.gifChip;
+        const inp = root.querySelector('.gif-q'); if (inp) inp.value = gifState.q;
+        root.querySelectorAll('[data-gif-chip]').forEach(c => c.classList.toggle('on', c === chip));
+        gifLoad(root); return;
+      }
+      const b = e.target.closest('button[data-gif]');
+      if (b) gifPick(gifState.items[Number(b.dataset.gif)], root.dataset.gifTarget);
+    });
+  }
+  gifLoad(root);
+}
+async function gifPick(item, target){
+  if (!item) return;
+  if (target === 'dm') {
+    if (!activeUid || iBlocked || theyBlocked) return;
+    $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false');
+  } else {
+    if (!grCur || !grMine.has(grCur)) return;
+    grCloseStickerPanel();
+  }
+  gifSaveRecent(item);
+  try {
+    let blob = null;
+    for (const u of [item.full, item.thumb]) {
+      try { const r = await fetch(u); if (r.ok) { blob = await r.blob(); if (blob.size) break; } } catch {}
+    }
+    if (!blob || !blob.size) throw new Error('download failed');
+    if (blob.size > 10 * 1048576) return toast('That GIF is too large to send');
+    const file = new File([blob], 'haba.gif', { type: 'image/gif' });
+    if (target === 'dm') sendMediaFile(file, activeUid, threadId, '', false, true);
+    else grSendGif(file);
+  } catch (err) { toast('Couldn’t send that GIF'); console.error(err); }
+}
+async function grSendGif(file){
+  const id = grCur; if (!id || !grMine.has(id)) return;
+  try {
+    const path = `dm_media/group_${id}/${Date.now()}_gif.gif`;
+    const snap = await uploadBytes(sRef(storage, path), file, { contentType: 'image/gif' });
+    const url = await getDownloadURL(snap.ref);
+    await grPostSpecial(id, { gif: true, mediaType: 'image', mediaURL: url }, '🎞️ GIF');
+  } catch (err) { toast('Couldn’t send GIF'); console.error(err); }
+}
+
+/* WhatsApp-style emoji, sticker and GIF panel, opened from the smiley inside the input capsule. */
 (() => {
   const comp = $('#composer'), btn = $('#btn-emoji'), panel = $('#emopanel'), grid = $('#emogrid');
   const EMO = '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 🤔 🤗 🤭 😏 😌 😴 😎 🤓 🥳 😢 😭 😤 😡 🥺 😱 😳 🙄 😬 🤯 🥵 🥶 😷 🤒 🤝 👍 👎 👏 🙌 🙏 💪 👋 ✌️ 🤞 👌 🤙 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💖 🔥 ✨ 🎉 🎊 💯 ✅ ❌ ⭐ 🌟 💥 💫 🌈 ☀️ 🌙 ⚡ ❄️ 🌹 🌸 🍀 🐶 🐱 🐻 🦁 🐼 🐵 🦋 🍕 🍔 🍟 🍿 🍩 🍫 🍺 🍷 ☕ 🎂 ⚽ 🏀 🎵 🎮 📷 💼 📱 💻 🚗 ✈️ 🏠 🌍 🇿🇦'.split(' ');
@@ -11289,6 +11532,8 @@ $('#stk-file').addEventListener('change', async e => {
   async function render(){
     panel.querySelectorAll('.emotabs button').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
     grid.classList.toggle('stk', tab === 'stk');
+    grid.classList.toggle('gif', tab === 'gif');
+    if (tab === 'gif') { freeUrls(); paintGifPanel(grid, 'dm'); return; }
     if (tab === 'emoji') {
       freeUrls();
       grid.innerHTML = (recent.length ? '<div class="lbl">Frequently used</div>' + recent.map(b).join('') + '<div class="lbl">All emoji</div>' : '<div class="lbl">Smileys & people</div>') + EMO.map(b).join('');
@@ -11373,14 +11618,15 @@ $('#mc-send').onclick = () => {
   if (iBlocked || theyBlocked) { closeMediaCaption(); return toast('You can’t send messages to this chat'); }
   const f = mcFile, cap = $('#mc-cap').value.trim(), peer = activeUid, tid = threadId, vo = mcViewOnce;
   closeMediaCaption();
-  sendMediaFile(f, peer, tid, cap, false, vo);
+  sendMediaFile(f, peer, tid, cap, false, false, vo);
 };
 function sendPhotoFile(file, peer, tid, caption){ return sendMediaFile(file, peer, tid, caption); }
-async function sendMediaFile(file, peer, tid, caption = '', sticker = false, viewOnce = false){
-  const vid = !sticker && file.type.startsWith('video/'), kind = vid ? 'video' : 'image', label = sticker ? '🏷️ Sticker' : vid ? '🎥 Video' : '📷 Photo';
-  if (!sticker) toast(viewOnce ? 'Sending view once…' : vid ? 'Sending video…' : 'Sending photo…');
+async function sendMediaFile(file, peer, tid, caption = '', sticker = false, gif = false, viewOnce = false){
+  gif = gif || (!sticker && file.type === 'image/gif');
+  const vid = !sticker && file.type.startsWith('video/'), kind = vid ? 'video' : 'image', label = sticker ? '🏷️ Sticker' : gif ? '🎞️ GIF' : vid ? '🎥 Video' : '📷 Photo';
+  if (!sticker) toast(viewOnce ? 'Sending view once…' : vid ? 'Sending video…' : gif ? 'Sending GIF…' : 'Sending photo…');
   try {
-    const prepared = (vid || sticker) ? file : await prepImage(file);
+    const prepared = (vid || sticker || gif) ? file : await prepImage(file);
     const mime = prepared.type || (vid ? 'video/mp4' : 'image/jpeg');
     const { blob, encrypted } = await encFile(peer, prepared);
     const capEnc = caption ? await encText(peer, caption) : '';
@@ -11391,6 +11637,7 @@ async function sendMediaFile(file, peer, tid, caption = '', sticker = false, vie
       if (encrypted) { pl.mediaEncrypted = true; pl.mediaMimeType = mime; }
       if (capEnc) pl.text = capEnc;
       if (sticker) pl.sticker = true;
+      if (gif) pl.gif = true;
       if (viewOnce) pl.viewOnce = true;
       if (vid) pl.fileName = file.name || 'video.mp4', pl.fileSize = file.size;
       return pl;
@@ -11408,7 +11655,7 @@ async function sendMediaFile(file, peer, tid, caption = '', sticker = false, vie
     const rp = await replyPayload(peer); if (rp) payload.replyToMessage = rp;
     $('#reply-x').click();
     await pushMessage(peer, payload, preview);
-  } catch (err) { if (!lockedGuard(err, () => sendMediaFile(file, peer, tid, caption, sticker, viewOnce))) { toast(sticker ? 'Couldn’t send sticker' : vid ? 'Couldn’t send video' : 'Couldn’t send photo'); console.error(err); } }
+  } catch (err) { if (!lockedGuard(err, () => sendMediaFile(file, peer, tid, caption, sticker, gif, viewOnce))) { toast(sticker ? 'Couldn’t send sticker' : vid ? 'Couldn’t send video' : gif ? 'Couldn’t send GIF' : 'Couldn’t send photo'); console.error(err); } }
 }
 function prepImage(file){
   return new Promise(res => {
@@ -12452,6 +12699,7 @@ const CT_USERPLUS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circl
 function hideContacts(){ $('#contacts').classList.add('hidden'); }
 function closeContacts(){ hideContacts(); if (contactsHist) { contactsHist = false; skipPop = true; history.back(); } }
 function goChat(uid){
+  if (callsHist) { callsHist = false; hideCalls(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (groupsHist) { groupsHist = false; hideGroups(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (pagesHist) { pagesHist = false; hidePages(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (contactsHist) { contactsHist = false; hideContacts(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
@@ -12970,38 +13218,12 @@ let svAudio = null;
 function svDropVideo(){ const o = sv.video; if (!o) return; sv.video = null; o.onloadeddata = o.onerror = null; try { o.pause(); o.removeAttribute('src'); o.load(); } catch {} }
 function svStopMusic(){ if (svAudio) { const a = svAudio; a.pause(); musicIslandHide(a, true); svAudio = null; } }
 const sv = { list: [], ai: 0, uid: null, items: [], i: 0, elapsed: 0, dur: 5000, last: null, paused: false, loaded: false, raf: 0, video: null, vs: 0 };
+let svFocus = null;
 /* ---- Haba ads in statuses: a transparent sponsored card at the bottom of some statuses, picked at random ---- */
 let habaAds = [], habaAdsAt = 0, svAdGap = 1, svAdLast = '', svAdT = null;
 const adSafe = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
-async function loadHabaAds(){
-  if (Date.now() - habaAdsAt < 10 * 60 * 1000) return;
-  habaAdsAt = Date.now();
-  try {
-    const snap = await get(query(ref(db, 'posts'), orderByChild('timestamp'), limitToLast(80)));
-    const out = []; snap.forEach(c => { const p = c.val(); if (p && p.isAd && adSafe(p.adUrl)) out.push({ id: c.key, ...p }); });
-    habaAds = out;
-  } catch (e) { habaAdsAt = 0; console.error('ads', e); }
-}
-function svAdHide(){ clearTimeout(svAdT); const el = $('#sv-ad'); if (el) el.classList.add('hidden'); $('#sv').classList.remove('has-ad'); }
-function svAdMaybe(uid){
-  svAdHide();
-  if (!me || !habaAds.length) return;   /* shows on your own statuses too, like everyone else's */
-  svAdGap++;
-  if (svAdGap < 2) return;   /* first status, then every other one */
-  const pool = habaAds.length > 1 ? habaAds.filter(a => a.id !== svAdLast) : habaAds, ad = pool[Math.floor(Math.random() * pool.length)];
-  const media = adSafe(ad.imageUrl || (ad.imageUrls && ad.imageUrls[0]) || ad.videoThumbnail || ad.photoURL || '');
-  const el = $('#sv-ad'), who = ad.userName || ad.name || ad.adTitle || 'Sponsored', head = ad.adTitle || ad.text || who, auid = ad.userId || ad.uid || ad.authorId || '';
-  el.innerHTML = `<div class="ad-th"${media ? ` style="background-image:url('${cssUrl(media)}')"` : ''}>${media ? '' : esc(String(who).charAt(0).toUpperCase())}</div><div class="ad-body"><b class="ad-t">${esc(head)}</b><div class="ad-meta"><span class="ad-n">${esc(who)}</span>${auid ? vbadge(auid) : ''}<span class="ad-tag">Ad</span></div></div><span class="ad-x" data-x="1" role="button" aria-label="Hide ad"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span class="ad-m" data-m="1" role="button" aria-label="Ad options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span>`;
-  el.dataset.url = adSafe(ad.adUrl); el.dataset.who = who; el.classList.remove('hidden'); $('#sv').classList.add('has-ad');
-  svAdGap = 0; svAdLast = ad.id;
-  const cur = sv.items[sv.i];
-  svAdT = setTimeout(() => {   /* count a view once, after 1s on screen, the same way Haba does */
-    if (sv.items[sv.i] !== cur || el.classList.contains('hidden')) return;
-    runTransaction(ref(db, `post_views/${ad.id}/${me.uid}`), c => c === true ? undefined : true)
-      .then(r => { if (r.committed) update(ref(db, `posts/${ad.id}`), { impressionCount: increment(1) }).catch(() => {}); }).catch(() => {});
-  }, 1000);
-}
-$('#sv-ad').addEventListener('click', e => {
+async function loadHabaAds(){ habaAds = []; } function svAdHide(){ clearTimeout(svAdT); const el = $('#sv-ad'); if (el) el.classList.add('hidden'); $('#sv').classList.remove('has-ad'); }
+function svAdMaybe(uid){ svAdHide(); } $('#sv-ad').addEventListener('click', e => {
   e.stopPropagation();
   const el = $('#sv-ad'), menu = el.querySelector('.ad-menu');
   if (e.target.closest('[data-x]') || e.target.closest('[data-hide]')) return svAdHide();
@@ -13015,9 +13237,9 @@ $('#sv-ad').addEventListener('click', e => {
   const u = el.dataset.url; if (u) window.open(u, '_blank', 'noopener,noreferrer');
 });
 
-function openStoryFor(uid){
+function openStoryFor(uid, focusKey){
+  svFocus = focusKey ? { uid, key: focusKey } : null;
   if (!uid || (uid !== me.uid && !canSeeStatus(uid))) { toast('This status isn’t shared with you'); return; }
-  loadHabaAds();
   const others = Object.keys(stories).filter(u => u !== me.uid && canSeeStatus(u) && liveStories(u).length);
   const known = u => (chats[u] || contactIds.includes(u)) ? 1 : 0, lastOf = u => { const a = liveStories(u); return a[a.length - 1].createdAt; };
   const fresh = others.filter(u => !liveStories(u).every(storySeen)).sort((a, b) => known(b) - known(a) || lastOf(b) - lastOf(a));
@@ -13033,7 +13255,10 @@ function loadAuthor(ai, firstUnseen){
   const uid = sv.list[ai], items = liveStories(uid);
   if (!items.length) return ai + 1 < sv.list.length ? loadAuthor(ai + 1, true) : closeStory();
   sv.ai = ai; sv.uid = uid; sv.items = items;
-  const fu = items.findIndex(s => !storySeen(s)); sv.i = (firstUnseen && uid !== me.uid && fu >= 0) ? fu : 0;
+  const fu = items.findIndex(s => !storySeen(s));
+  const fi = svFocus && svFocus.uid === uid ? items.findIndex(s => s.key === svFocus.key) : -1;
+  sv.i = fi >= 0 ? fi : (firstUnseen && uid !== me.uid && fu >= 0) ? fu : 0;
+  if (svFocus && svFocus.uid === uid) svFocus = null;
   $('#sv-av').style.backgroundImage = `url('${cssUrl(uAvatar(uid))}')`;
   $('#sv-name').innerHTML = esc(uid === me.uid ? 'My status' : uName(uid)) + (uid === me.uid ? '' : vbadge(uid));
   showItem();
@@ -13174,7 +13399,7 @@ async function sendStatusReply(peer, s, text){
     if (b1.val() === true || b2.val() === true) throw new Error('BLOCKED');
   }
   const enc = await encText(peer, text), qenc = await encText(peer, quoteRaw);
-  const payload = { text: enc, senderUid: me.uid, createdAt: now, replyToMessage: { senderUid: peer, text: qenc } };
+  const payload = { text: enc, senderUid: me.uid, createdAt: now, replyToMessage: { senderUid: peer, text: qenc, status: true, statusAuthor: peer, statusKey: s.key || '', statusAt: s.createdAt || 0, statusType: s.type || '' } };
   if (online) {
     try { const d = (await get(ref(db, `${RT_DM}/${tid}/settings/disappearingSeconds`))).val() || 0; if (d > 0) payload.expiresAt = now + d * 1000; } catch {}
     await pushMessage(peer, payload, enc);
@@ -13674,7 +13899,9 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    let content = m.sticker && m.mediaURL
+    let content = m.gif && m.mediaURL
+      ? `<span class="gr-gif-wrap"><img class="gr-gif-img" src="${esc(m.mediaURL)}" alt="GIF" loading="lazy"><span class="gifbadge">GIF</span></span>`
+      : m.sticker && m.mediaURL
       ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
       : `<div class="t">${linkify(esc(m.text || ''))}</div>`;
     if (m.poll && Array.isArray(m.poll.options)) {
@@ -13878,15 +14105,24 @@ $('#gr-tabs').onclick = e => { const b = e.target.closest('.pill'); if (b) { grT
 $('#gr-send').onclick = () => { grSend(); $('#gr-input').focus(); };
 $('#gr-tools').onclick = openGroupTools;
 const grStickerPanel = $('#gr-sticker-panel');
-let grStickerUrls = [];
+let grStickerUrls = [], grPanelTab = 'stk';
+const grPanelTabs = () => `<div class="gr-panel-tabs"><button type="button" data-gr-tab="stk" class="${grPanelTab === 'stk' ? 'on' : ''}">Stickers</button><button type="button" data-gr-tab="gif" class="${grPanelTab === 'gif' ? 'on' : ''}">GIF</button></div>`;
 function grCloseStickerPanel(){ grStickerPanel.classList.add('hidden'); grStickerUrls.forEach(URL.revokeObjectURL); grStickerUrls = []; }
 async function grOpenStickerPanel(){
   grCloseStickerPanel();
+  if (grPanelTab === 'gif') {
+    grStickerPanel.classList.add('gif-mode');
+    grStickerPanel.innerHTML = grPanelTabs() + '<div class="gr-gif-host"></div>';
+    paintGifPanel(grStickerPanel.querySelector('.gr-gif-host'), 'group');
+    grStickerPanel.classList.remove('hidden');
+    return;
+  }
+  grStickerPanel.classList.remove('gif-mode');
   let list = []; try { list = await stkDB.list(me.uid); } catch {}
   if (!list.length) {
-    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
+    grStickerPanel.innerHTML = grPanelTabs() + '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
   } else {
-    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
+    grStickerPanel.innerHTML = grPanelTabs() + '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
       const url = URL.createObjectURL(x.blob); grStickerUrls.push(url);
       return `<button type="button" data-gr-stk="${esc(x.id)}" title="Send sticker"><img src="${url}" alt="Sticker"></button>`;
     }).join('');
@@ -13895,6 +14131,8 @@ async function grOpenStickerPanel(){
 }
 $('#gr-sticker-btn').onclick = grOpenStickerPanel;
 grStickerPanel.addEventListener('click', async e => {
+  const gt = e.target.closest('[data-gr-tab]');
+  if (gt) { grPanelTab = gt.dataset.grTab; grOpenStickerPanel(); return; }
   const add = e.target.closest('[data-gr-stk-add]');
   if (add) { grCloseStickerPanel(); $('#gr-stk-file').click(); return; }
   const b = e.target.closest('[data-gr-stk]'); if (!b) return;
@@ -13973,10 +14211,12 @@ function layerSync(){
 })();
 
 /* =============== BOTTOM NAV =============== */
+let callsHist = false;
 const SCREENS = {
   updates: { el: '#updates', scroll: '#up-list', state: 'hmUpdates', open: () => openUpdates(), hide: () => hideUpdates(), close: () => closeUpdates(), get hist(){ return updatesHist; }, set hist(v){ updatesHist = v; } },
   groups: { el: '#groups', scroll: '#gr-body', state: 'hmGroups', open: () => openGroups(), hide: () => hideGroups(), close: () => closeGroups(), get hist(){ return groupsHist; }, set hist(v){ groupsHist = v; } },
   pages: { el: '#pages', scroll: '#pg-body', state: 'hmPages', open: () => openPages(), hide: () => hidePages(), close: () => closePages(), get hist(){ return pagesHist; }, set hist(v){ pagesHist = v; } },
+  calls: { el: '#calls', scroll: '#calls-list', state: 'hmCalls', open: () => openCalls(), hide: () => hideCalls(), close: () => closeCalls(), get hist(){ return callsHist; }, set hist(v){ callsHist = v; } },
   contacts: { el: '#contacts', scroll: '#ct-list', state: 'hmContacts', open: () => openContacts(), hide: () => hideContacts(), close: () => closeContacts(), get hist(){ return contactsHist; }, set hist(v){ contactsHist = v; } },
   settings: { el: '#settings', scroll: '#settings', state: 'hmSettings', open: () => openSettings(), hide: () => hideSettings(), close: () => closeSettings(), get hist(){ return settingsHist; }, set hist(v){ settingsHist = v; } }
 };
@@ -13997,6 +14237,13 @@ function syncSectionEmpty(t){
 }
 function syncNav(){ paintNavAv(); const t = navCur(); document.querySelectorAll('#bnav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); syncSectionEmpty(t); }
 function setNavBadge(n){ const b = $('#nb-chats'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }
+function openCalls(){
+  $('#calls').classList.remove('hidden');
+  if (!callsHist) { history.pushState({ hmCalls: 1 }, ''); callsHist = true; }
+  if (window.__habaRenderCalls) window.__habaRenderCalls();
+}
+function hideCalls(){ $('#calls').classList.add('hidden'); }
+function closeCalls(){ hideCalls(); if (callsHist) { callsHist = false; skipPop = true; history.back(); } }
 function navTo(tab){
   const cur = navCur();
   if (tab === 'chats') { try { renderChatList(); } catch {} }
@@ -14008,12 +14255,12 @@ function navTo(tab){
 }
 document.querySelectorAll('#bnav button[data-tab]').forEach(b => b.onclick = () => navTo(b.dataset.tab));
 $('#rail-profile').onclick = () => editProfile();
-['#contacts', '#settings', '#updates', '#pages', '#groups'].forEach(sel => new MutationObserver(syncNav).observe($(sel), { attributes: true, attributeFilter: ['class'] }));
+['#contacts', '#settings', '#updates', '#pages', '#groups', '#calls'].forEach(sel => new MutationObserver(syncNav).observe($(sel), { attributes: true, attributeFilter: ['class'] }));
 syncNav();
 
 /* swipe left/right to switch bottom-nav tabs */
 (() => {
-  const ORDER = ['chats', 'updates', 'pages', 'settings'];
+  const ORDER = ['chats', 'updates', 'pages', 'calls', 'settings'];
   let sx = 0, sy = 0, st = 0, ok = false;
   const blocked = t => !t || t.closest('input,textarea,select,#pills,#pg-tabs,#gr-tabs,#groups.chat,#msgs,#thread,#updates,#up-list,#sv,#stx,#smd,#viewer,#modal-root,#menu,#notif');
   document.addEventListener('touchstart', e => {
@@ -14186,7 +14433,7 @@ async function showProfile(uid){
   if (!$('#modal-root')) return;
   const u = users[uid] || {};
   const showPr = canSeePresence(uid), online = showPr && u.status === 'online';
-  const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtListTime(u.lastSeen) : ''));
+  const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtLastSeen(u.lastSeen) : ''));
   const showPhoto = canSeeAvatar(uid), showBio = canSeeAbout(uid) && !!u.bio;
   const ov = modal(`<div style="text-align:center">
     <div class="av" id="pf-av" ${showPhoto ? 'title="View photo"' : ''} style="width:104px;height:104px;margin:4px auto 12px;cursor:${showPhoto ? 'pointer' : 'default'};background-image:url('${cssUrl(uAvatar(uid))}')" data-uid="${esc(uid)}"></div>
@@ -14382,10 +14629,11 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
   const items = [
     ['chats', 'Chats', 'M12 4c5 0 9 3.400 9 7.500S17 19 12 19q-1.500 0-3-.400L4 20l1.300-4C3.900 14.700 3 13.200 3 11.500 3 7.400 7 4 12 4z'],
     ['updates', 'Stories', 'M9 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M3.500 7v10'],
-    ['pages', 'Channels', 'M4 10v4h4l9 5V5l-9 5zM20 9v6']
+    ['pages', 'Channels', 'M4 10v4h4l9 5V5l-9 5zM20 9v6'],
+    ['calls', 'Calls', 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z']
   ].map(([tab, label, d]) => {
     const old = bnav.querySelector(`button[data-tab="${tab}"]`);
-    const item = button('', label, `<span>${svg(d)}<b hidden></b></span>${label}`, () => old.click());
+    const item = button('h3-' + tab, label, `<span>${svg(d)}<b hidden></b></span>${label}`, () => old.click());
     nav.append(item);
     return { old, item };
   });
@@ -14688,6 +14936,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       if (call.kind === 'group' && call.role === 'host' && code === 'left') hvLogGroup(call);
     }
     hvSyncButtons();
+    setTimeout(() => { const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCalls(true); }, 700);
     if (wasMinimized) { toast(reason); hvHideOverlay(); return; }
     hvPaint(call, reason);
     const token = ++hvUiToken;
@@ -15075,6 +15324,14 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       groupBtn.classList.toggle('hv-live', live || !!(hv && hv.kind === 'group'));
       groupBtn.title = live && !(hv && hv.kind === 'group') ? 'Join voice call' : 'Voice call';
     }
+    const nd = document.getElementById('nd-calls');
+    let liveSig = hv ? 'hv:' + hv.id + ':' + hv.state : '';
+    if (me && !hvIsPreview()) {
+      for (const [peer, meta] of Object.entries(chats)) { const vc = meta && meta.voiceCall; if (vc && vc.caller === peer && vc.status === 'ringing' && Date.now() - (vc.createdAt || 0) < 75000) liveSig += '|r:' + peer; }
+      for (const [gid, v] of hvGroupCalls) if (v && v.status === 'active' && v.participants && Object.keys(v.participants).length && !v.participants[me.uid] && Date.now() - (v.updatedAt || v.startedAt || 0) < 90000) liveSig += '|g:' + gid;
+    }
+    if (nd) nd.classList.toggle('hidden', !liveSig || !!hv);
+    if (liveSig !== callsLiveSig) { callsLiveSig = liveSig; const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCallsList(); }
   }
   function hvSyncGroupWatchers() {
     if (!me || hvIsPreview()) return;
@@ -15083,7 +15340,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     desired.forEach(gid => {
       if (hvGroupWatch.has(gid)) return;
       const r = ref(db, hvGroupPath(gid));
-      const cb = onValue(r, s => { hvGroupCalls.set(gid, s.val()); hvSyncButtons(); }, () => {});
+      const cb = onValue(r, s => { hvGroupCalls.set(gid, s.val()); hvSyncButtons(); const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCallsList(); }, () => {});
       hvGroupWatch.set(gid, () => off(r, 'value', cb));
     });
     [...hvGroupWatch.keys()].forEach(gid => {
@@ -15145,6 +15402,208 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         hvFinish('ended', 'Call ended');
     }
   }
+
+  /* ---------- Calls tab: recent calls + start a call ---------- */
+  let callsQ = '', callsRecent = null, callsRecentAt = 0, callsScanning = false, callsLiveSig = '', callsGrFor = '', callsCtFor = '';
+  let callsRecentShown = 15, callsPeopleShown = 20, callsGroupsShown = 10, callsScanLevel = 0, callsHasMoreRecent = false;
+  const callsVisible = () => { const el = document.getElementById('calls'); return !!el && !el.classList.contains('hidden'); };
+  function callsWhen(ts){
+    if (!ts) return '';
+    const d = new Date(ts), now = new Date();
+    const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    if (same(d, now)) return fmtTime(ts);
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (same(d, y)) return 'Yesterday ' + fmtTime(ts);
+    const opts = { day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString([], opts) + ' ' + fmtTime(ts);
+  }
+  function callsPeople(){
+    if (!me) return [];
+    const seen = new Set(), out = [];
+    Object.entries(chats || {}).sort((a, b) => (Number(b[1] && b[1].timestamp) || 0) - (Number(a[1] && a[1].timestamp) || 0))
+      .forEach(([uid, c]) => { if (!uid || uid === me.uid || uid === AI_UID || !c || c.hidden || seen.has(uid)) return; seen.add(uid); out.push(uid); });
+    (contactIds || []).forEach(uid => { if (!uid || uid === me.uid || uid === AI_UID || seen.has(uid)) return; seen.add(uid); out.push(uid); });
+    return out;
+  }
+  function callsRinging(uid){
+    const vc = chats[uid] && chats[uid].voiceCall;
+    return vc && vc.caller === uid && vc.status === 'ringing' && Date.now() - (vc.createdAt || 0) < 75000 ? vc : null;
+  }
+  function callsGroupLive(gid){
+    const v = hvGroupCalls.get(gid);
+    return v && v.status === 'active' && v.participants && Object.keys(v.participants).length && Date.now() - (v.updatedAt || v.startedAt || 0) < 90000 ? v : null;
+  }
+  async function callsScan(){
+    if (callsScanning) return;
+    if (!me || hvIsPreview()) { callsRecent = []; callsRecentAt = Date.now(); return; }
+    callsScanning = true;
+    const uid = me.uid;
+    const lvl = callsScanLevel, chatLimit = [20, 40, 80, 160][lvl], groupLimit = [10, 20, 40, 80][lvl],
+      msgLimit = [80, 160, 240, 320][lvl], perChat = 10 + lvl * 15;
+    const peopleAll = callsPeople(), groupsAll = myGroups();
+    let truncated = false;
+    try {
+      const jobs = [];
+      peopleAll.slice(0, chatLimit).forEach(peer => jobs.push((async () => {
+        try {
+          const s = await get(query(ref(db, `${RT_DM}/${threadIdFor(uid, peer)}/messages`), orderByChild('createdAt'), limitToLast(msgLimit)));
+          const rows = []; s.forEach(c => { const m = c.val(); if (m && m.callLog) rows.push(m); });
+          if (rows.length >= perChat || s.numChildren() >= msgLimit) truncated = true;
+          const out = [];
+          for (const m of rows.slice(-perChat)) {
+            let text = 'Voice call';
+            try { text = await decText(peer, m.text) || text; } catch {}
+            out.push({ kind: 'direct', peer, ts: Number(m.createdAt) || 0, from: m.senderUid || '', text: String(text) });
+          }
+          return out;
+        } catch { return []; }
+      })()));
+      groupsAll.slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).slice(0, groupLimit).forEach(g => jobs.push((async () => {
+        try {
+          const s = await get(query(ref(db, `${RT_GM}/${g.id}`), orderByKey(), limitToLast(msgLimit + 40)));
+          const out = [];
+          s.forEach(c => { const m = c.val(); if (m && m.callLog) out.push({ kind: 'group', gid: g.id, ts: Number(m.createdAt) || 0, from: m.authorUid || '', text: String(m.text || 'Group voice call') }); });
+          if (out.length >= perChat || s.numChildren() >= msgLimit + 40) truncated = true;
+          return out.slice(-perChat);
+        } catch { return []; }
+      })()));
+      const all = (await Promise.all(jobs)).flat();
+      if (!me || me.uid !== uid) return;
+      all.sort((a, b) => b.ts - a.ts);
+      callsRecent = all.slice(0, 200);
+      callsHasMoreRecent = peopleAll.length > chatLimit || groupsAll.length > groupLimit || truncated;
+      callsRecentAt = Date.now();
+    } finally { callsScanning = false; }
+  }
+  function callsRecentLabel(r){
+    const clean = String(r.text || '').replace('📞', '').trim();
+    if (r.kind === 'group') {
+      const dur = clean.split('·').slice(1).join('·').trim();
+      const who = r.from === me.uid ? 'You started' : uName(r.from) + ' started';
+      return { label: who + (dur ? ' · ' + dur : ''), missed: /no answer/i.test(clean), dir: 'group' };
+    }
+    const outgoing = r.from === me.uid;
+    if (/^missed/i.test(clean)) return { label: outgoing ? 'No answer' : 'Missed', missed: !outgoing, dir: outgoing ? 'outgoing' : 'incoming' };
+    const rest = clean.replace(/^voice call/i, '').replace(/^·/, '').trim();
+    return { label: (outgoing ? 'Outgoing' : 'Incoming') + (rest ? ' · ' + rest : ''), missed: false, dir: outgoing ? 'outgoing' : 'incoming' };
+  }
+  function renderCallsList(){
+    if (hvIsPreview()) return;
+    const list = document.getElementById('calls-list');
+    if (!list) return;
+    const scroll = list.scrollTop;
+    if (!me) { list.innerHTML = '<div class="calls-empty">Sign in to see your calls and call people on Haba.</div>'; return; }
+    const q = callsQ;
+    const match = (...parts) => !q || parts.join(' ').toLowerCase().includes(q);
+    let h = '';
+    if (hv) {
+      const st = hv.state === 'incoming' ? 'Incoming call' : hv.state === 'calling' ? 'Calling…' : hv.state === 'connecting' ? 'Connecting…' : 'Call in progress';
+      h += `<div class="calls-active"><div class="mid"><b>${esc(hv.name || 'Voice call')}</b><span>${st}</span></div><button type="button" class="call-btn pill" data-return-call="1">Return</button></div>`;
+    }
+    const recentAll = (callsRecent || []).filter(r => {
+      const name = r.kind === 'group' ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
+      return match(name, callsRecentLabel(r).label);
+    });
+    const recent = recentAll.slice(0, callsRecentShown);
+    h += '<div class="calls-sec">Recent</div>';
+    if (callsRecent === null) h += '<div class="calls-empty">Loading recent calls…</div>';
+    else if (!recent.length) h += `<div class="calls-empty">${q ? 'No recent calls match your search.' : 'No calls yet. Start one below.'}</div>`;
+    else h += recent.map(r => {
+      const info = callsRecentLabel(r), isGroup = r.kind === 'group';
+      const name = isGroup ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
+      if (!isGroup && !users[r.peer]) loadUser(r.peer).then(() => { if (callsVisible()) renderCallsList(); });
+      const avatar = isGroup ? pgAv(grAll[r.gid] || { name }, 48) : `<div class="av" style="background-image:url('${cssUrl(uAvatar(r.peer))}')"></div>`;
+      const arrow = info.dir === 'outgoing'
+        ? '<svg class="call-dir" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+        : info.dir === 'incoming' ? `<svg class="call-dir ${info.missed ? 'missed' : ''}" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></svg>` : '';
+      return `<div class="call-row" ${isGroup ? `data-open-group="${esc(r.gid)}"` : `data-open-peer="${esc(r.peer)}"`}>${avatar}<div class="mid"><b><span class="nm">${esc(name)}</span>${isGroup ? '' : vbadge(r.peer)}</b><span class="${info.missed ? 'missed' : ''}">${arrow}${esc(info.label)} · ${esc(callsWhen(r.ts))}</span></div><button type="button" class="call-btn" ${isGroup ? `data-call-group="${esc(r.gid)}"` : `data-call-peer="${esc(r.peer)}"`} aria-label="Call ${esc(name)}">${PHONE_SVG}</button></div>`;
+    }).join('');
+    if (callsRecent !== null && (recentAll.length > callsRecentShown || (!q && callsHasMoreRecent && callsScanLevel < 3)))
+      h += `<button type="button" class="calls-more" data-more-recent="1" ${callsScanning ? 'disabled' : ''}>${callsScanning ? 'Loading…' : 'Load more calls'}</button>`;
+    const groupsAll = myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).filter(g => match(g.name || 'Group'));
+    const groups = groupsAll.slice(0, callsGroupsShown);
+    if (groups.length) {
+      h += '<div class="calls-sec">Groups</div>' + groups.map(g => {
+        const live = callsGroupLive(g.id), n = live ? Object.keys(live.participants).length : 0;
+        const sub = live ? `Call in progress · ${n} in call` : (g.memberCount ? grCount(g.memberCount) : 'Group voice call');
+        return `<div class="call-row" data-open-group="${esc(g.id)}">${pgAv(g, 48)}<div class="mid"><b><span class="nm">${esc(g.name || 'Group')}</span></b><span>${esc(sub)}</span></div>${live ? `<button type="button" class="call-btn pill" data-call-group="${esc(g.id)}">Join</button>` : `<button type="button" class="call-btn" data-call-group="${esc(g.id)}" aria-label="Call ${esc(g.name || 'group')}">${PHONE_SVG}</button>`}</div>`;
+      }).join('');
+      if (groupsAll.length > callsGroupsShown) h += '<button type="button" class="calls-more" data-more-groups="1">Load more groups</button>';
+    }
+    const peopleAll = callsPeople().filter(uid => match(uName(uid), (users[uid] && users[uid].username) || ''));
+    const people = peopleAll.slice(0, callsPeopleShown);
+    h += '<div class="calls-sec">Start a call</div>';
+    if (!people.length) h += `<div class="calls-empty">${q ? 'No people match your search.' : 'No people yet. Start a chat first, then call them from here.'}</div>`;
+    else h += people.map(uid => {
+      if (!users[uid]) loadUser(uid).then(() => { if (callsVisible()) renderCallsList(); });
+      const ring = callsRinging(uid), un = users[uid] && users[uid].username;
+      const sub = ring ? 'Calling you now' : blockedIds.has(uid) ? 'Blocked' : un ? '@' + String(un).replace(/^@+/, '') : 'Voice call';
+      return `<div class="call-row" data-open-peer="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b><span class="nm">${esc(uName(uid))}</span>${vbadge(uid)}</b><span>${esc(sub)}</span></div>${ring ? `<button type="button" class="call-btn pill" data-call-peer="${esc(uid)}">Answer</button>` : `<button type="button" class="call-btn" data-call-peer="${esc(uid)}" aria-label="Call ${esc(uName(uid))}">${PHONE_SVG}</button>`}</div>`;
+    }).join('');
+    if (peopleAll.length > callsPeopleShown) h += '<button type="button" class="calls-more" data-more-people="1">Load more people</button>';
+    list.innerHTML = h;
+    list.scrollTop = scroll;
+  }
+  function renderCalls(force){
+    if (hvIsPreview()) return;
+    if (me && callsGrFor !== me.uid) { callsGrFor = me.uid; try { grLoad().then(() => { if (callsVisible()) renderCallsList(); }); } catch {} }
+    if (me && !contactIds.length && callsCtFor !== me.uid) {
+      callsCtFor = me.uid;
+      get(ref(db, 'contacts/' + me.uid)).then(s => {
+        s.forEach(c => { if (c.val() && c.key !== me.uid && c.key !== AI_UID && !contactIds.includes(c.key)) contactIds.push(c.key); });
+        if (callsVisible()) renderCallsList();
+      }).catch(() => {});
+    }
+    renderCallsList();
+    if (force || !callsRecentAt || Date.now() - callsRecentAt > 20000) callsScan().then(() => { if (callsVisible()) renderCallsList(); });
+  }
+  window.__habaRenderCalls = () => renderCalls(false);
+  const callsQEl = document.getElementById('calls-q');
+  if (callsQEl) callsQEl.addEventListener('input', e => { callsQ = e.target.value.trim().toLowerCase(); callsRecentShown = 15; callsPeopleShown = 20; callsGroupsShown = 10; renderCallsList(); });
+  const callsRefEl = document.getElementById('calls-refresh');
+  if (callsRefEl) callsRefEl.onclick = () => { callsScanLevel = 0; callsRecentShown = 15; callsPeopleShown = 20; callsGroupsShown = 10; renderCalls(true); };
+  const callsListEl = document.getElementById('calls-list');
+  if (callsListEl) callsListEl.addEventListener('click', e => {
+    if (e.target.closest('[data-more-recent]')) {
+      callsRecentShown += 15;
+      if (callsHasMoreRecent && callsRecentShown > (callsRecent ? callsRecent.length : 0) && callsScanLevel < 3) {
+        callsScanLevel++; renderCallsList();
+        callsScan().then(() => { if (callsVisible()) renderCallsList(); });
+      } else renderCallsList();
+      return;
+    }
+    if (e.target.closest('[data-more-people]')) { callsPeopleShown += 20; renderCallsList(); return; }
+    if (e.target.closest('[data-more-groups]')) { callsGroupsShown += 10; renderCallsList(); return; }
+    if (e.target.closest('[data-return-call]')) { if (hv) hvShow(); return; }
+    const cp = e.target.closest('[data-call-peer]');
+    if (cp) {
+      const uid = cp.dataset.callPeer;
+      if (hv) { hvShow(); return; }
+      const ring = callsRinging(uid);
+      if (ring) { hvShowIncomingDirect(uid, ring); return; }
+      if (blockedIds.has(uid)) { toast('Unblock this contact to call them'); return; }
+      hvStartDirect(uid); return;
+    }
+    const cg = e.target.closest('[data-call-group]');
+    if (cg) {
+      if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === cg.dataset.callGroup)) { hvShow(); return; }
+      hvJoinGroup(cg.dataset.callGroup); return;
+    }
+    const op = e.target.closest('[data-open-peer]');
+    if (op) {
+      hideCalls();
+      if (callsHist) { callsHist = false; history.replaceState({ hmChat: 1 }, ''); chatHist = true; }
+      goChat(op.dataset.openPeer); return;
+    }
+    const og = e.target.closest('[data-open-group]');
+    if (og) {
+      hideCalls();
+      if (callsHist) { callsHist = false; history.replaceState({ hmGroups: 1 }, ''); groupsHist = true; }
+      openGroupFromChats(og.dataset.openGroup); return;
+    }
+  });
+
   hvSyncButtons();
   setInterval(hvSync, 1000);
   window.__habaVoiceWired = true;
@@ -17435,7 +17894,7 @@ html:root[data-theme="dark"],:root[data-theme="dark"] body,:root[data-theme="dar
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-play svg.pl path,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-play svg.pl{fill:#f5f5f5!important;stroke:none!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.in .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.out .vn-wave i,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .mu-bar i{background:#2c2c2c!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.in .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .b.out .vn-wave i.on,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .mu-bar i.on{background:#111111!important}
-:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:first-child,:root:root[data-theme="dark"] #auth .verified-badge path:first-child,:root:root[data-theme="dark"] #modal-root .verified-badge path:first-child{fill:#f5f5f5!important}
+:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #calls, #upbar, #rx-root, #modal-root) .verified-badge:not(.business-badge) path:first-child,:root:root[data-theme="dark"] #auth .verified-badge:not(.business-badge) path:first-child,:root:root[data-theme="dark"] #modal-root .verified-badge:not(.business-badge) path:first-child{fill:#1d9bf0!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .verified-badge path:last-child,:root:root[data-theme="dark"] #auth .verified-badge path:last-child,:root:root[data-theme="dark"] #modal-root .verified-badge path:last-child{stroke:#ffffff!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-item.hs-story .hs-av,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av circle,:root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av path{border-color:#999999!important;color:#f5f5f5!important;stroke:#f5f5f5!important;fill:none!important}
 :root:root[data-theme="dark"] :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .hs-add-av{background:#181818!important}
@@ -18056,5 +18515,92 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
   }, 1000);
 })();
 </script>
+<style id="haba-calls-tab">
+#calls{position:fixed;inset:0;z-index:72;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+#calls.hidden{display:none!important}
+@media(min-width:761px){#calls{right:auto;width:380px;border-right:1px solid var(--border)}}
+.calls-search{padding:8px 14px 4px}
+.calls-search input{width:100%;box-sizing:border-box;padding:11px 16px;border-radius:50px;border:none;background:var(--input);color:var(--text);outline:none;font-size:15px}
+#calls-list{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav-h) + 24px);-webkit-overflow-scrolling:touch}
+.calls-sec{padding:18px 16px 6px;font-size:15px;font-weight:800}
+.call-row{display:flex;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;color:var(--text)}
+.call-row:hover{background:var(--alt)}
+#calls .av{flex:0 0 48px}
+.call-row .mid{flex:1;min-width:0}
+.call-row .mid b{display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden}
+.call-row .mid b .nm{overflow:hidden;text-overflow:ellipsis}
+.call-row .mid span{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-row .mid span.missed{color:var(--danger,#ea0038)}
+.call-dir{width:15px;height:15px;flex:0 0 15px;stroke:#00a884;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.call-dir.missed{stroke:var(--danger,#ea0038)}
+.call-btn{flex:0 0 auto;width:42px;height:42px;border:0;border-radius:50%;background:var(--alt);color:#00a884;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.call-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-btn:active{transform:scale(.94)}
+.call-btn.pill{width:auto;height:36px;padding:0 16px;border-radius:50px;background:#00a884;color:#fff;font-weight:700;font-size:13.5px}
+.calls-empty{padding:14px 24px;color:var(--muted);font-size:14px;line-height:1.45}
+.calls-active{margin:12px 16px 2px;padding:14px 16px;border-radius:16px;background:var(--alt);display:flex;align-items:center;gap:12px}
+.calls-active .mid{flex:1;min-width:0}
+.calls-active b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calls-active span{color:#00a884;font-size:13px;font-weight:600}
+#app.wa-redesign #bnav .bn-pill button[data-tab="calls"]{display:flex!important}
+#nd-calls{background:#1d9bf0!important}
+.h3-nav div.h3-calls b{background:#1d9bf0!important}
+.calls-more{display:block;width:calc(100% - 32px);margin:10px 16px 4px;padding:12px;border:0;border-radius:50px;background:var(--alt);color:#1d9bf0;font-weight:700;font-size:14px;cursor:pointer}
+.calls-more:active{transform:scale(.98)}
+.calls-more[disabled]{opacity:.55;cursor:default}
+</style>
+<style id="haba-blue-badge-final">
+html body #app .verified-badge:not(.business-badge) path:first-child,
+html body #settings .verified-badge:not(.business-badge) path:first-child,
+html body #updates .verified-badge:not(.business-badge) path:first-child,
+html body #pages .verified-badge:not(.business-badge) path:first-child,
+html body #groups .verified-badge:not(.business-badge) path:first-child,
+html body #contacts .verified-badge:not(.business-badge) path:first-child,
+html body #calls .verified-badge:not(.business-badge) path:first-child,
+html body #auth .verified-badge:not(.business-badge) path:first-child,
+html body #modal-root .verified-badge:not(.business-badge) path:first-child{fill:#0095f6!important;stroke:none!important}
+html body #bnav .nb,html body #bnav .nd,html body .h3-nav b{background:#0095f6!important;background-color:#0095f6!important;color:#fff!important;border-color:#0095f6!important}
+</style>
+<style id="haba-blue-ticks-final">
+:root{--seen:#0095f6!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(.tick,.prev-tick) svg path{stroke-width:2.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body .tick svg circle{stroke-width:2!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(.tick,.prev-tick):not(.seen),
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(.tick,.prev-tick):not(.seen) *{color:#8696a0!important;stroke:#8696a0!important;fill:none!important;opacity:1!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(.tick.seen,.prev-tick.seen),
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(.tick.seen,.prev-tick.seen) *{color:#0095f6!important;stroke:#0095f6!important;fill:none!important;opacity:1!important}
+</style>
+<style id="haba-white-vn-dark">
+html:root[data-theme="dark"]:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body .vn-wave i{background:rgba(255,255,255,.35)!important;background-color:rgba(255,255,255,.35)!important;opacity:1!important}
+html:root[data-theme="dark"]:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body .vn-wave i.on{background:#ffffff!important;background-color:#ffffff!important;opacity:1!important}
+</style>
+<style id="haba-no-status-ads">#sv-ad{display:none!important}</style>
+<style id="haba-last-seen-header">
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status{display:block!important;font-size:12.5px!important;font-weight:500!important;margin-top:1px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;opacity:.8!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status:empty{display:none!important}
+</style>
+<style id="haba-gifs">
+#emogrid.gif{display:block!important;max-height:320px!important}
+.gif-search{padding:2px 0 8px}
+.gif-search .gif-q{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--input,var(--surface));color:var(--text);border-radius:50px;padding:9px 14px;font:inherit;font-size:14px;outline:none}
+.gif-chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.gif-chips::-webkit-scrollbar{display:none}
+.gif-chips button{flex:0 0 auto;width:auto!important;height:auto!important;padding:6px 12px!important;border-radius:50px!important;background:var(--input,rgba(127,127,127,.14))!important;color:var(--text)!important;font-size:12.5px!important;font-weight:600}
+.gif-chips button.on{background:var(--text)!important;color:var(--surface)!important}
+.gif-results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gif-results .lbl,.gif-results .none,.gif-results .gif-attr{grid-column:1/-1}
+.gif-results .lbl{font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px 0}
+.gif-results .none{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center}
+.gif-results .gif-attr{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.4px;text-align:center;padding:6px 0 2px}
+.gif-results>button{padding:0!important;height:auto!important;border-radius:12px!important;overflow:hidden;background:rgba(127,127,127,.14)}
+.gif-results>button img{display:block;width:100%;height:104px;object-fit:cover;pointer-events:none}
+.gifbadge{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:5px;pointer-events:none}
+#gr-sticker-panel.gif-mode{display:block!important;max-height:340px}
+.gr-panel-tabs{grid-column:1/-1;display:flex;gap:6px;padding-bottom:8px}
+.gr-panel-tabs button{flex:1;min-height:0!important;padding:7px 10px!important;border-radius:50px!important;background:transparent;color:var(--muted);font-size:13px;font-weight:700}
+.gr-panel-tabs button.on{background:var(--input,rgba(127,127,127,.16));color:var(--text)}
+.gr-gif-wrap{position:relative;display:inline-block;line-height:0}
+.gr-gif-img{display:block;width:min(280px,65vw);border-radius:14px}
+</style>
 </body>
 </html>

@@ -7213,6 +7213,7 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
     <button type="button" data-tab="chats" class="on"><span class="pl"><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1.1L3.5 20l1.1-4.4A8.5 8.5 0 1 1 20.5 11.5Z" stroke-linejoin="round"/></svg><span class="nb hidden" id="nb-chats"></span></span><span class="nav-label">Chats</span></button>
     <button type="button" data-tab="updates"><span class="pl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M18.4 4.6A9.3 9.3 0 0 1 21.3 12M19.7 16.8A9.3 9.3 0 0 1 11 21.2M3.4 15.2A9.3 9.3 0 0 1 6.2 4.9"/></svg><span class="nd hidden" id="nd-upd"></span></span><span class="nav-label">Updates</span></button>
     <button type="button" data-tab="pages"><span class="pl"><svg viewBox="0 0 24 24"><path d="M19 5.5v13l-9.5-3.5H5a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 5 9h4.5L19 5.5Z"/><path d="M8 15.5l1.2 4h3l-1-4.5M21 9.5a4 4 0 0 1 0 5"/></svg><span class="nd hidden" id="nd-pg"></span></span><span class="nav-label">Channels</span></button>
+    <button type="button" data-tab="calls"><span class="pl"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span class="nd hidden" id="nd-calls"></span></span><span class="nav-label">Calls</span></button>
     <button type="button" data-tab="settings"><span class="pl"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></svg></span><span class="nav-label">Settings</span></button>
     </div>
     <button type="button" class="rail-only" id="rail-profile" title="Your profile" aria-label="Your profile"><span class="pl"><i class="nav-av" id="nav-av"></i></span></button>
@@ -7228,6 +7229,11 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
     <button id="up-cam" title="Photo or video"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
   </div>
   <input type="file" id="up-file" accept="image/*,video/*" multiple class="hidden">
+</div>
+<div id="calls" class="hidden">
+  <div class="bar"><div class="grow" style="font-weight:800;font-size:20px">Calls</div><button class="icon" id="calls-refresh" title="Refresh calls" aria-label="Refresh calls"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button></div>
+  <div class="calls-search"><input id="calls-q" type="search" placeholder="Search calls or people" autocomplete="off"></div>
+  <div id="calls-list"></div>
 </div>
 <div id="sv" class="hidden">
   <div id="sv-stage"></div>
@@ -7577,7 +7583,7 @@ window.WA_Emoji = (function(){
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); });
 
   /* ---------- Navigation and right-hand welcome panels ---------- */
-  const SCREENS = ['updates', 'pages', 'settings', 'contacts', 'groups'];
+  const SCREENS = ['updates', 'pages', 'calls', 'settings', 'contacts', 'groups'];
   let currentTab = 'chats', sectionTab = '';
   function syncBottom(tab) {
     $$('#bnav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -7613,10 +7619,36 @@ window.WA_Emoji = (function(){
       hideScreens('pages'); $('#pages').classList.remove('hidden');
       if (!curChannel) setSectionPane('pages'); else setSectionPane('');
       renderChannels(); syncBottom('pages');
+    } else if (tab === 'calls') {
+      hideScreens('calls'); $('#calls').classList.remove('hidden');
+      setSectionPane(''); renderPvCalls(); syncBottom('calls');
     } else if (tab === 'settings') {
       hideScreens('settings'); $('#settings').classList.remove('hidden');
       setSectionPane(''); renderSettings(); syncBottom('settings');
     }
+  }
+
+
+  let pvCallsQ = '';
+  function renderPvCalls() {
+    const list = $('#calls-list'); if (!list) return;
+    const q = pvCallsQ, match = n => !q || String(n).toLowerCase().includes(q);
+    const phone = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>';
+    const row = (id, name, av, sub, missed) => `<div class="call-row" data-pv-open="${esc(id)}"><div class="av" style="background-image:url('${av}')"></div><div class="mid"><b><span class="nm">${esc(name)}</span></b><span class="${missed ? 'missed' : ''}">${esc(sub)}</span></div><button type="button" class="call-btn" data-pv-call="${esc(id)}" aria-label="Call ${esc(name)}">${phone}</button></div>`;
+    const fam = chats.find(c => c.id === 'family');
+    const recent = [
+      ['amina', 'Amina Khumalo', AV.amina, 'Outgoing · 2:34 · Today', 0],
+      ['thabo', 'Thabo Mokoena', AV.thabo, 'Missed · Yesterday', 1],
+      ['family', fam ? fam.name : 'Family', AV.family, 'You started · 5:12 · Yesterday', 0],
+      ['lerato', 'Lerato Ndlovu', AV.lerato, 'Incoming · 0:48 · Monday', 0]
+    ].filter(r => match(r[1]));
+    const groups = chats.filter(c => c.group && match(c.name || 'Group'));
+    const ppl = people.filter(p => match(p.name));
+    list.innerHTML = '<div class="calls-sec">Recent</div>'
+      + (recent.length ? recent.map(r => row(r[0], r[1], r[2], r[3], r[4])).join('') : '<div class="calls-empty">No recent calls match your search.</div>')
+      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice call')).join('') : '')
+      + '<div class="calls-sec">Start a call</div>'
+      + (ppl.length ? ppl.map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice call')).join('') : '<div class="calls-empty">No people match your search.</div>');
   }
 
   /* ---------- Chat list, archive and filters ---------- */
@@ -8520,6 +8552,15 @@ window.WA_Emoji = (function(){
 
   /* Bottom navigation + touch tab swiping */
   $$('#bnav button[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  const pvCallsQEl = $('#calls-q');
+  if (pvCallsQEl) pvCallsQEl.addEventListener('input', e => { pvCallsQ = e.target.value.trim().toLowerCase(); renderPvCalls(); });
+  const pvCallsList = $('#calls-list');
+  if (pvCallsList) pvCallsList.addEventListener('click', e => {
+    const c = e.target.closest('[data-pv-call]');
+    if (c) { openChat(c.dataset.pvCall); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); return; }
+    const o = e.target.closest('[data-pv-open]');
+    if (o) openChat(o.dataset.pvOpen);
+  });
   (() => {
     let sx = 0, sy = 0, st = 0;
     document.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
@@ -8528,7 +8569,7 @@ window.WA_Emoji = (function(){
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       if (e.target.closest('input,textarea,#msgs,#pages.chan')) return;
-      const order = ['chats', 'updates', 'pages', 'settings'], i = order.indexOf(currentTab) + (dx < 0 ? 1 : -1);
+      const order = ['chats', 'updates', 'pages', 'calls', 'settings'], i = order.indexOf(currentTab) + (dx < 0 ? 1 : -1);
       if (i >= 0 && i < order.length) showTab(order[i]);
     }, { passive: true });
   })();
@@ -9326,7 +9367,7 @@ function teardown(){
   closeThread(true);
   Object.keys(chats).forEach(k => delete chats[k]); Object.keys(previews).forEach(k => delete previews[k]); Object.keys(prevSrc).forEach(k => delete prevSrc[k]);
   Object.values(typingWatch).forEach(f => f()); Object.keys(typingWatch).forEach(k => delete typingWatch[k]); Object.keys(typingMap).forEach(k => delete typingMap[k]); Object.values(disWatch).forEach(f => f()); Object.keys(disWatch).forEach(k => delete disWatch[k]); Object.keys(disMap).forEach(k => delete disMap[k]); Object.values(listReceiptWatch).forEach(f => f()); Object.keys(listReceiptWatch).forEach(k => delete listReceiptWatch[k]); Object.keys(listReceiptState).forEach(k => delete listReceiptState[k]);
-  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); stopStories(); cancelAllUploads();
+  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); hideCalls(); callsHist = false; stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
   resetPrivacyState();
@@ -10118,6 +10159,7 @@ async function openGroupFromChats(id){
     try { grLoaded = await grLoad(); } catch { grLoaded = false; }
   }
   if (!grMine.has(id) || !grAll[id]) return;
+  if (callsHist) { callsHist = false; hideCalls(); if (!groupsHist) { history.replaceState({ hmGroups: 1 }, ''); groupsHist = true; } }
   grFromChats = true; grCur = id;
   if (!groupsHist) { history.pushState({ hmGroups: 1 }, ''); groupsHist = true; }
   $('#groups').classList.remove('hidden'); renderGroups();
@@ -10540,6 +10582,7 @@ window.addEventListener('popstate', () => {
   if (contactsHist) { contactsHist = false; hideContacts(); return; }
   if (groupsHist) { groupsHist = false; hideGroups(); return; }
   if (pagesHist) { pagesHist = false; hidePages(); return; }
+  if (callsHist) { callsHist = false; hideCalls(); return; }
   if (!chatHist) return; chatHist = false; if (activeUid) closeThread();
 });
 function closeThread(silent){
@@ -12335,6 +12378,7 @@ const CT_USERPLUS = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circl
 function hideContacts(){ $('#contacts').classList.add('hidden'); }
 function closeContacts(){ hideContacts(); if (contactsHist) { contactsHist = false; skipPop = true; history.back(); } }
 function goChat(uid){
+  if (callsHist) { callsHist = false; hideCalls(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (groupsHist) { groupsHist = false; hideGroups(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (pagesHist) { pagesHist = false; hidePages(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   if (contactsHist) { contactsHist = false; hideContacts(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
@@ -13856,10 +13900,12 @@ function layerSync(){
 })();
 
 /* =============== BOTTOM NAV =============== */
+let callsHist = false;
 const SCREENS = {
   updates: { el: '#updates', scroll: '#up-list', state: 'hmUpdates', open: () => openUpdates(), hide: () => hideUpdates(), close: () => closeUpdates(), get hist(){ return updatesHist; }, set hist(v){ updatesHist = v; } },
   groups: { el: '#groups', scroll: '#gr-body', state: 'hmGroups', open: () => openGroups(), hide: () => hideGroups(), close: () => closeGroups(), get hist(){ return groupsHist; }, set hist(v){ groupsHist = v; } },
   pages: { el: '#pages', scroll: '#pg-body', state: 'hmPages', open: () => openPages(), hide: () => hidePages(), close: () => closePages(), get hist(){ return pagesHist; }, set hist(v){ pagesHist = v; } },
+  calls: { el: '#calls', scroll: '#calls-list', state: 'hmCalls', open: () => openCalls(), hide: () => hideCalls(), close: () => closeCalls(), get hist(){ return callsHist; }, set hist(v){ callsHist = v; } },
   contacts: { el: '#contacts', scroll: '#ct-list', state: 'hmContacts', open: () => openContacts(), hide: () => hideContacts(), close: () => closeContacts(), get hist(){ return contactsHist; }, set hist(v){ contactsHist = v; } },
   settings: { el: '#settings', scroll: '#settings', state: 'hmSettings', open: () => openSettings(), hide: () => hideSettings(), close: () => closeSettings(), get hist(){ return settingsHist; }, set hist(v){ settingsHist = v; } }
 };
@@ -13880,6 +13926,13 @@ function syncSectionEmpty(t){
 }
 function syncNav(){ paintNavAv(); const t = navCur(); document.querySelectorAll('#bnav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); syncSectionEmpty(t); }
 function setNavBadge(n){ const b = $('#nb-chats'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }
+function openCalls(){
+  $('#calls').classList.remove('hidden');
+  if (!callsHist) { history.pushState({ hmCalls: 1 }, ''); callsHist = true; }
+  if (window.__habaRenderCalls) window.__habaRenderCalls();
+}
+function hideCalls(){ $('#calls').classList.add('hidden'); }
+function closeCalls(){ hideCalls(); if (callsHist) { callsHist = false; skipPop = true; history.back(); } }
 function navTo(tab){
   const cur = navCur();
   if (tab === 'chats') { try { renderChatList(); } catch {} }
@@ -13891,12 +13944,12 @@ function navTo(tab){
 }
 document.querySelectorAll('#bnav button[data-tab]').forEach(b => b.onclick = () => navTo(b.dataset.tab));
 $('#rail-profile').onclick = () => editProfile();
-['#contacts', '#settings', '#updates', '#pages', '#groups'].forEach(sel => new MutationObserver(syncNav).observe($(sel), { attributes: true, attributeFilter: ['class'] }));
+['#contacts', '#settings', '#updates', '#pages', '#groups', '#calls'].forEach(sel => new MutationObserver(syncNav).observe($(sel), { attributes: true, attributeFilter: ['class'] }));
 syncNav();
 
 /* swipe left/right to switch bottom-nav tabs */
 (() => {
-  const ORDER = ['chats', 'updates', 'pages', 'settings'];
+  const ORDER = ['chats', 'updates', 'pages', 'calls', 'settings'];
   let sx = 0, sy = 0, st = 0, ok = false;
   const blocked = t => !t || t.closest('input,textarea,select,#pills,#pg-tabs,#gr-tabs,#groups.chat,#msgs,#thread,#updates,#up-list,#sv,#stx,#smd,#viewer,#modal-root,#menu,#notif');
   document.addEventListener('touchstart', e => {
@@ -14571,6 +14624,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       if (call.kind === 'group' && call.role === 'host' && code === 'left') hvLogGroup(call);
     }
     hvSyncButtons();
+    setTimeout(() => { const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCalls(true); }, 700);
     if (wasMinimized) { toast(reason); hvHideOverlay(); return; }
     hvPaint(call, reason);
     const token = ++hvUiToken;
@@ -14958,6 +15012,14 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       groupBtn.classList.toggle('hv-live', live || !!(hv && hv.kind === 'group'));
       groupBtn.title = live && !(hv && hv.kind === 'group') ? 'Join voice call' : 'Voice call';
     }
+    const nd = document.getElementById('nd-calls');
+    let liveSig = hv ? 'hv:' + hv.id + ':' + hv.state : '';
+    if (me && !hvIsPreview()) {
+      for (const [peer, meta] of Object.entries(chats)) { const vc = meta && meta.voiceCall; if (vc && vc.caller === peer && vc.status === 'ringing' && Date.now() - (vc.createdAt || 0) < 75000) liveSig += '|r:' + peer; }
+      for (const [gid, v] of hvGroupCalls) if (v && v.status === 'active' && v.participants && Object.keys(v.participants).length && !v.participants[me.uid] && Date.now() - (v.updatedAt || v.startedAt || 0) < 90000) liveSig += '|g:' + gid;
+    }
+    if (nd) nd.classList.toggle('hidden', !liveSig || !!hv);
+    if (liveSig !== callsLiveSig) { callsLiveSig = liveSig; const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCallsList(); }
   }
   function hvSyncGroupWatchers() {
     if (!me || hvIsPreview()) return;
@@ -14966,7 +15028,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     desired.forEach(gid => {
       if (hvGroupWatch.has(gid)) return;
       const r = ref(db, hvGroupPath(gid));
-      const cb = onValue(r, s => { hvGroupCalls.set(gid, s.val()); hvSyncButtons(); }, () => {});
+      const cb = onValue(r, s => { hvGroupCalls.set(gid, s.val()); hvSyncButtons(); const cs = document.getElementById('calls'); if (cs && !cs.classList.contains('hidden')) renderCallsList(); }, () => {});
       hvGroupWatch.set(gid, () => off(r, 'value', cb));
     });
     [...hvGroupWatch.keys()].forEach(gid => {
@@ -15028,6 +15090,183 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         hvFinish('ended', 'Call ended');
     }
   }
+
+  /* ---------- Calls tab: recent calls + start a call ---------- */
+  let callsQ = '', callsRecent = null, callsRecentAt = 0, callsScanning = false, callsLiveSig = '', callsGrFor = '', callsCtFor = '';
+  const callsVisible = () => { const el = document.getElementById('calls'); return !!el && !el.classList.contains('hidden'); };
+  function callsWhen(ts){
+    if (!ts) return '';
+    const d = new Date(ts), now = new Date();
+    const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    if (same(d, now)) return fmtTime(ts);
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (same(d, y)) return 'Yesterday ' + fmtTime(ts);
+    const opts = { day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString([], opts) + ' ' + fmtTime(ts);
+  }
+  function callsPeople(){
+    if (!me) return [];
+    const seen = new Set(), out = [];
+    Object.entries(chats || {}).sort((a, b) => (Number(b[1] && b[1].timestamp) || 0) - (Number(a[1] && a[1].timestamp) || 0))
+      .forEach(([uid, c]) => { if (!uid || uid === me.uid || uid === AI_UID || !c || c.hidden || seen.has(uid)) return; seen.add(uid); out.push(uid); });
+    (contactIds || []).forEach(uid => { if (!uid || uid === me.uid || uid === AI_UID || seen.has(uid)) return; seen.add(uid); out.push(uid); });
+    return out;
+  }
+  function callsRinging(uid){
+    const vc = chats[uid] && chats[uid].voiceCall;
+    return vc && vc.caller === uid && vc.status === 'ringing' && Date.now() - (vc.createdAt || 0) < 75000 ? vc : null;
+  }
+  function callsGroupLive(gid){
+    const v = hvGroupCalls.get(gid);
+    return v && v.status === 'active' && v.participants && Object.keys(v.participants).length && Date.now() - (v.updatedAt || v.startedAt || 0) < 90000 ? v : null;
+  }
+  async function callsScan(){
+    if (callsScanning) return;
+    if (!me || hvIsPreview()) { callsRecent = []; callsRecentAt = Date.now(); return; }
+    callsScanning = true;
+    const uid = me.uid;
+    try {
+      const jobs = [];
+      callsPeople().slice(0, 20).forEach(peer => jobs.push((async () => {
+        try {
+          const s = await get(query(ref(db, `${RT_DM}/${threadIdFor(uid, peer)}/messages`), orderByChild('createdAt'), limitToLast(80)));
+          const rows = []; s.forEach(c => { const m = c.val(); if (m && m.callLog) rows.push(m); });
+          const out = [];
+          for (const m of rows.slice(-10)) {
+            let text = 'Voice call';
+            try { text = await decText(peer, m.text) || text; } catch {}
+            out.push({ kind: 'direct', peer, ts: Number(m.createdAt) || 0, from: m.senderUid || '', text: String(text) });
+          }
+          return out;
+        } catch { return []; }
+      })()));
+      myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).slice(0, 10).forEach(g => jobs.push((async () => {
+        try {
+          const s = await get(query(ref(db, `${RT_GM}/${g.id}`), orderByKey(), limitToLast(120)));
+          const out = [];
+          s.forEach(c => { const m = c.val(); if (m && m.callLog) out.push({ kind: 'group', gid: g.id, ts: Number(m.createdAt) || 0, from: m.authorUid || '', text: String(m.text || 'Group voice call') }); });
+          return out.slice(-10);
+        } catch { return []; }
+      })()));
+      const all = (await Promise.all(jobs)).flat();
+      if (!me || me.uid !== uid) return;
+      all.sort((a, b) => b.ts - a.ts);
+      callsRecent = all.slice(0, 50);
+      callsRecentAt = Date.now();
+    } finally { callsScanning = false; }
+  }
+  function callsRecentLabel(r){
+    const clean = String(r.text || '').replace('📞', '').trim();
+    if (r.kind === 'group') {
+      const dur = clean.split('·').slice(1).join('·').trim();
+      const who = r.from === me.uid ? 'You started' : uName(r.from) + ' started';
+      return { label: who + (dur ? ' · ' + dur : ''), missed: /no answer/i.test(clean), dir: 'group' };
+    }
+    const outgoing = r.from === me.uid;
+    if (/^missed/i.test(clean)) return { label: outgoing ? 'No answer' : 'Missed', missed: !outgoing, dir: outgoing ? 'outgoing' : 'incoming' };
+    const rest = clean.replace(/^voice call/i, '').replace(/^·/, '').trim();
+    return { label: (outgoing ? 'Outgoing' : 'Incoming') + (rest ? ' · ' + rest : ''), missed: false, dir: outgoing ? 'outgoing' : 'incoming' };
+  }
+  function renderCallsList(){
+    if (hvIsPreview()) return;
+    const list = document.getElementById('calls-list');
+    if (!list) return;
+    const scroll = list.scrollTop;
+    if (!me) { list.innerHTML = '<div class="calls-empty">Sign in to see your calls and call people on Haba.</div>'; return; }
+    const q = callsQ;
+    const match = (...parts) => !q || parts.join(' ').toLowerCase().includes(q);
+    let h = '';
+    if (hv) {
+      const st = hv.state === 'incoming' ? 'Incoming call' : hv.state === 'calling' ? 'Calling…' : hv.state === 'connecting' ? 'Connecting…' : 'Call in progress';
+      h += `<div class="calls-active"><div class="mid"><b>${esc(hv.name || 'Voice call')}</b><span>${st}</span></div><button type="button" class="call-btn pill" data-return-call="1">Return</button></div>`;
+    }
+    const recent = (callsRecent || []).filter(r => {
+      const name = r.kind === 'group' ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
+      return match(name, callsRecentLabel(r).label);
+    });
+    h += '<div class="calls-sec">Recent</div>';
+    if (callsRecent === null) h += '<div class="calls-empty">Loading recent calls…</div>';
+    else if (!recent.length) h += `<div class="calls-empty">${q ? 'No recent calls match your search.' : 'No calls yet. Start one below.'}</div>`;
+    else h += recent.map(r => {
+      const info = callsRecentLabel(r), isGroup = r.kind === 'group';
+      const name = isGroup ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
+      if (!isGroup && !users[r.peer]) loadUser(r.peer).then(() => { if (callsVisible()) renderCallsList(); });
+      const avatar = isGroup ? pgAv(grAll[r.gid] || { name }, 48) : `<div class="av" style="background-image:url('${cssUrl(uAvatar(r.peer))}')"></div>`;
+      const arrow = info.dir === 'outgoing'
+        ? '<svg class="call-dir" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+        : info.dir === 'incoming' ? `<svg class="call-dir ${info.missed ? 'missed' : ''}" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></svg>` : '';
+      return `<div class="call-row" ${isGroup ? `data-open-group="${esc(r.gid)}"` : `data-open-peer="${esc(r.peer)}"`}>${avatar}<div class="mid"><b><span class="nm">${esc(name)}</span>${isGroup ? '' : vbadge(r.peer)}</b><span class="${info.missed ? 'missed' : ''}">${arrow}${esc(info.label)} · ${esc(callsWhen(r.ts))}</span></div><button type="button" class="call-btn" ${isGroup ? `data-call-group="${esc(r.gid)}"` : `data-call-peer="${esc(r.peer)}"`} aria-label="Call ${esc(name)}">${PHONE_SVG}</button></div>`;
+    }).join('');
+    const groups = myGroups().slice().sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0)).filter(g => match(g.name || 'Group'));
+    if (groups.length) {
+      h += '<div class="calls-sec">Groups</div>' + groups.map(g => {
+        const live = callsGroupLive(g.id), n = live ? Object.keys(live.participants).length : 0;
+        const sub = live ? `Call in progress · ${n} in call` : (g.memberCount ? grCount(g.memberCount) : 'Group voice call');
+        return `<div class="call-row" data-open-group="${esc(g.id)}">${pgAv(g, 48)}<div class="mid"><b><span class="nm">${esc(g.name || 'Group')}</span></b><span>${esc(sub)}</span></div>${live ? `<button type="button" class="call-btn pill" data-call-group="${esc(g.id)}">Join</button>` : `<button type="button" class="call-btn" data-call-group="${esc(g.id)}" aria-label="Call ${esc(g.name || 'group')}">${PHONE_SVG}</button>`}</div>`;
+      }).join('');
+    }
+    const people = callsPeople().filter(uid => match(uName(uid), (users[uid] && users[uid].username) || '')).slice(0, 60);
+    h += '<div class="calls-sec">Start a call</div>';
+    if (!people.length) h += `<div class="calls-empty">${q ? 'No people match your search.' : 'No people yet. Start a chat first, then call them from here.'}</div>`;
+    else h += people.map(uid => {
+      if (!users[uid]) loadUser(uid).then(() => { if (callsVisible()) renderCallsList(); });
+      const ring = callsRinging(uid), un = users[uid] && users[uid].username;
+      const sub = ring ? 'Calling you now' : blockedIds.has(uid) ? 'Blocked' : un ? '@' + String(un).replace(/^@+/, '') : 'Voice call';
+      return `<div class="call-row" data-open-peer="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b><span class="nm">${esc(uName(uid))}</span>${vbadge(uid)}</b><span>${esc(sub)}</span></div>${ring ? `<button type="button" class="call-btn pill" data-call-peer="${esc(uid)}">Answer</button>` : `<button type="button" class="call-btn" data-call-peer="${esc(uid)}" aria-label="Call ${esc(uName(uid))}">${PHONE_SVG}</button>`}</div>`;
+    }).join('');
+    list.innerHTML = h;
+    list.scrollTop = scroll;
+  }
+  function renderCalls(force){
+    if (hvIsPreview()) return;
+    if (me && callsGrFor !== me.uid) { callsGrFor = me.uid; try { grLoad().then(() => { if (callsVisible()) renderCallsList(); }); } catch {} }
+    if (me && !contactIds.length && callsCtFor !== me.uid) {
+      callsCtFor = me.uid;
+      get(ref(db, 'contacts/' + me.uid)).then(s => {
+        s.forEach(c => { if (c.val() && c.key !== me.uid && c.key !== AI_UID && !contactIds.includes(c.key)) contactIds.push(c.key); });
+        if (callsVisible()) renderCallsList();
+      }).catch(() => {});
+    }
+    renderCallsList();
+    if (force || !callsRecentAt || Date.now() - callsRecentAt > 20000) callsScan().then(() => { if (callsVisible()) renderCallsList(); });
+  }
+  window.__habaRenderCalls = () => renderCalls(false);
+  const callsQEl = document.getElementById('calls-q');
+  if (callsQEl) callsQEl.addEventListener('input', e => { callsQ = e.target.value.trim().toLowerCase(); renderCallsList(); });
+  const callsRefEl = document.getElementById('calls-refresh');
+  if (callsRefEl) callsRefEl.onclick = () => renderCalls(true);
+  const callsListEl = document.getElementById('calls-list');
+  if (callsListEl) callsListEl.addEventListener('click', e => {
+    if (e.target.closest('[data-return-call]')) { if (hv) hvShow(); return; }
+    const cp = e.target.closest('[data-call-peer]');
+    if (cp) {
+      const uid = cp.dataset.callPeer;
+      if (hv) { hvShow(); return; }
+      const ring = callsRinging(uid);
+      if (ring) { hvShowIncomingDirect(uid, ring); return; }
+      if (blockedIds.has(uid)) { toast('Unblock this contact to call them'); return; }
+      hvStartDirect(uid); return;
+    }
+    const cg = e.target.closest('[data-call-group]');
+    if (cg) {
+      if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === cg.dataset.callGroup)) { hvShow(); return; }
+      hvJoinGroup(cg.dataset.callGroup); return;
+    }
+    const op = e.target.closest('[data-open-peer]');
+    if (op) {
+      hideCalls();
+      if (callsHist) { callsHist = false; history.replaceState({ hmChat: 1 }, ''); chatHist = true; }
+      goChat(op.dataset.openPeer); return;
+    }
+    const og = e.target.closest('[data-open-group]');
+    if (og) {
+      hideCalls();
+      if (callsHist) { callsHist = false; history.replaceState({ hmGroups: 1 }, ''); groupsHist = true; }
+      openGroupFromChats(og.dataset.openGroup); return;
+    }
+  });
+
   hvSyncButtons();
   setInterval(hvSync, 1000);
   window.__habaVoiceWired = true;
@@ -17939,5 +18178,34 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
   }, 1000);
 })();
 </script>
+<style id="haba-calls-tab">
+#calls{position:fixed;inset:0;z-index:72;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+#calls.hidden{display:none!important}
+@media(min-width:761px){#calls{right:auto;width:380px;border-right:1px solid var(--border)}}
+.calls-search{padding:8px 14px 4px}
+.calls-search input{width:100%;box-sizing:border-box;padding:11px 16px;border-radius:50px;border:none;background:var(--input);color:var(--text);outline:none;font-size:15px}
+#calls-list{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav-h) + 24px);-webkit-overflow-scrolling:touch}
+.calls-sec{padding:18px 16px 6px;font-size:15px;font-weight:800}
+.call-row{display:flex;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;color:var(--text)}
+.call-row:hover{background:var(--alt)}
+#calls .av{flex:0 0 48px}
+.call-row .mid{flex:1;min-width:0}
+.call-row .mid b{display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden}
+.call-row .mid b .nm{overflow:hidden;text-overflow:ellipsis}
+.call-row .mid span{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.call-row .mid span.missed{color:var(--danger,#ea0038)}
+.call-dir{width:15px;height:15px;flex:0 0 15px;stroke:#00a884;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.call-dir.missed{stroke:var(--danger,#ea0038)}
+.call-btn{flex:0 0 auto;width:42px;height:42px;border:0;border-radius:50%;background:var(--alt);color:#00a884;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.call-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-btn:active{transform:scale(.94)}
+.call-btn.pill{width:auto;height:36px;padding:0 16px;border-radius:50px;background:#00a884;color:#fff;font-weight:700;font-size:13.5px}
+.calls-empty{padding:14px 24px;color:var(--muted);font-size:14px;line-height:1.45}
+.calls-active{margin:12px 16px 2px;padding:14px 16px;border-radius:16px;background:var(--alt);display:flex;align-items:center;gap:12px}
+.calls-active .mid{flex:1;min-width:0}
+.calls-active b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calls-active span{color:#00a884;font-size:13px;font-weight:600}
+#app.wa-redesign #bnav .bn-pill button[data-tab="calls"]{display:flex!important}
+</style>
 </body>
 </html>

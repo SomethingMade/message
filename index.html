@@ -4130,6 +4130,58 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   #app.wa-redesign #bnav button.on .pl{background:var(--chip-on-bg)!important;color:var(--primary)!important}
 }
 </style>
+<style id="chatlist-green-theme">
+:root,:root[data-theme="light"]{--bg:#fff!important;--surface:#fff!important;--sheet-bg:#fff!important;--header-bg:#fff!important;--rail-bg:#fff!important;--alt:#f6f5f4!important;--input:#f6f5f4!important;--field-bg:#f6f5f4!important;--composer-box:#f6f5f4!important;--text:#111b21!important;--muted:#667781!important;--primary:#1daa61!important;--accent:#1daa61!important;--ring-green:#1daa61!important;--badge-green:#1daa61!important;--ch-green:#1daa61!important;--ch-green-d:#1daa61!important;--chip-bg:#fff!important;--chip-text:#667781!important;--chip-on-bg:#d9fdd3!important;--chip-on-text:#15603e!important;--out-bg:#d9fdd3!important;--out-text:#111b21!important;--chat-bg:#f5f1eb!important;--ch-wall:#f5f1eb!important;--border:#e2e2e2!important;--in-bg:#fff!important;--in-text:#111b21!important;--composer-bg:#f5f1eb!important;--menu-bg:#fff!important;--row-hover:#f6f5f4!important;--row-active:#f6f5f4!important;--seen:#53BDEB!important;--hero-grad:#fff!important}
+:root[data-theme="dark"]{--bg:#0b1014!important;--surface:#0b1014!important;--sheet-bg:#0b1014!important;--header-bg:#0b1014!important;--rail-bg:#0b1014!important;--alt:#23282c!important;--input:#23282c!important;--field-bg:#23282c!important;--composer-box:#23282c!important;--text:#e9edef!important;--muted:#8d9598!important;--primary:#21c063!important;--accent:#21c063!important;--ring-green:#21c063!important;--badge-green:#21c063!important;--ch-green:#21c063!important;--ch-green-d:#21c063!important;--chip-bg:#0b1014!important;--chip-text:#8d9598!important;--chip-on-bg:#103529!important;--chip-on-text:#d8fdd2!important;--out-bg:#144d37!important;--out-text:#e9edef!important;--chat-bg:#0b1014!important;--ch-wall:#0b1014!important;--border:#2c3236!important;--in-bg:#1f272a!important;--in-text:#e9edef!important;--composer-bg:#0b1014!important;--menu-bg:#1f272a!important;--row-hover:#23282c!important;--row-active:#23282c!important;--seen:#53BDEB!important;--hero-grad:#0b1014!important}
+#app.wa-redesign .side-hero{background:var(--bg)!important;box-shadow:none!important;border-radius:0!important}
+#app.wa-redesign .hero-title{color:var(--primary)!important;font:700 23px/1.2 Roboto,system-ui,sans-serif!important}
+#app.wa-redesign .hero-ic{color:var(--text)!important;background:transparent!important}
+#app.wa-redesign #hero-strip,#app.wa-redesign .sheet-handle{display:none!important}
+#app.wa-redesign .side-sheet{background:var(--bg)!important;border-radius:0!important;box-shadow:none!important;margin-top:0!important}
+#app.wa-redesign .searchwrap{display:flex!important;align-items:center;height:48px!important;margin:4px 12px 10px!important;border-radius:999px!important;background:var(--input)!important;border:0!important}
+#app.wa-redesign .searchwrap input{background:transparent!important}
+#app.wa-redesign #pills .pill,#app.wa-redesign #pills .pill-add{height:34px!important;border:1px solid var(--border)!important;border-radius:999px!important;font-size:14px!important}
+#app.wa-redesign #pills .pill.on{background:var(--chip-on-bg)!important;color:var(--chip-on-text)!important;border-color:transparent!important}
+#app.wa-redesign #chatlist .ci{min-height:74px!important;padding:10px 16px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#app.wa-redesign #chatlist .ci .av{width:50px!important;height:50px!important;min-width:50px!important}
+#app.wa-redesign #chatlist .ci .name{font-size:16.5px!important;font-weight:600!important}
+#app.wa-redesign #chatlist .ci .time{font-size:12px!important}
+#app.wa-redesign #chatlist .ci.unread .time{color:var(--primary)!important}
+#app.wa-redesign #chatlist .ci .badge{background:var(--primary)!important;color:#fff!important}
+#app.wa-redesign #fab{width:56px!important;height:56px!important;border-radius:16px!important;box-shadow:0 3px 10px rgba(0,0,0,.2)!important}
+@media(max-width:760px){
+#app.wa-redesign #bnav,#app.wa-redesign #bnav .bn-pill{background:var(--bg)!important;border-radius:0!important;box-shadow:none!important}
+#app.wa-redesign #bnav{left:0!important;right:0!important;bottom:0!important;border-top:1px solid var(--border)!important}
+#app.wa-redesign #bnav .bn-pill{margin:0!important;width:100%!important;max-width:none!important;border:0!important}
+#app.wa-redesign #bnav button.on .pl{background:var(--chip-on-bg)!important;border-radius:999px!important}
+}
+</style>
+<style id="phone-registration">
+#auth#auth{--g:#1daa61;background:var(--bg)!important;overflow:auto!important}
+#auth#auth .auth-visual,#auth#auth .auth-mode-switch{display:none!important}
+#auth#auth .wa-auth-shell{display:block!important;width:100%!important;max-width:430px!important;min-height:100%!important;margin:0 auto!important;background:var(--bg)!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#auth#auth .auth-form-panel{display:flex!important;flex-direction:column;min-height:100dvh;margin:0!important;padding:calc(var(--sat) + 28px) 28px calc(var(--sab) + 24px)!important;background:var(--bg)!important;border-radius:0!important;box-shadow:none!important;text-align:center}
+#auth#auth .reg-head h2{margin:0 0 14px;font-size:21px;font-weight:600;color:var(--text)}
+#auth#auth .reg-head p{margin:0 0 24px;font-size:14px;line-height:1.5;color:var(--muted)}
+#auth#auth .reg-head .v,#auth#auth .auth-form-panel:has(#phone-step2:not(.hidden)) .reg-head .n{display:none}
+#auth#auth .auth-form-panel:has(#phone-step2:not(.hidden)) .reg-head .v{display:block}
+#auth#auth .field{border:0!important;border-bottom:2px solid var(--g)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--text)!important}
+#auth#auth #code,#auth#auth #mfa-code{text-align:center;letter-spacing:12px;font-size:22px;max-width:240px;margin:0 auto 16px;display:block}
+#auth#auth .card{margin:0 auto!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+#auth#auth .btn:not(.ghost){background:var(--g)!important;color:#fff!important;border-radius:999px!important;margin-top:28px!important}
+#auth#auth .btn.ghost{background:transparent!important;color:var(--g)!important}
+#auth#auth #btn-sendcode,#auth#auth #btn-verify{font-size:0!important}
+#auth#auth #btn-sendcode::after,#auth#auth #btn-verify::after{font-size:15px;content:"Next"}
+#auth#auth .auth-methods{order:9;margin:auto 0 0!important;background:transparent!important;justify-content:center}
+#auth#auth .auth-methods button{flex:0 0 auto!important;background:transparent!important;box-shadow:none!important;color:var(--g)!important;font-size:13px}
+#auth#auth .auth-methods button.on{display:none!important}
+#auth#auth #tab-email::after{content:" instead"}
+#auth#auth #tab-phone::after{content:" instead"}
+#reg-welcome{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;background:var(--bg);color:var(--text);text-align:center}
+#reg-welcome i{width:180px;height:180px;border-radius:50%;background:#1daa61;color:#fff;display:grid;place-items:center;font:700 84px/1 system-ui}
+#reg-welcome p{color:var(--muted);line-height:1.5}
+#reg-welcome button{width:100%;max-width:360px;padding:14px;border-radius:999px;background:#1daa61;color:#fff;font-weight:600}
+</style>
 </head>
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>
@@ -4196,6 +4248,11 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
       <h1 id="auth-hero-title" class="auth-hero-title">Let’s get you<br>signed in!</h1>
     </section>
     <section class="wa-auth-panel auth-form-panel" aria-label="Sign in or sign up">
+      <div id="reg-welcome"><i aria-hidden="true">H</i><h2>Welcome to Haba</h2><p>Tap “Agree and continue” to accept the Terms of Service and Privacy Policy.</p><button type="button" onclick="this.parentNode.remove()">Agree and continue</button></div>
+      <div class="reg-head">
+        <div class="n"><h2>Enter your phone number</h2><p>Haba will send an SMS to verify your number.</p></div>
+        <div class="v"><h2>Verifying your number</h2><p>Enter the 6-digit code we sent you by SMS.</p></div>
+      </div>
       <div class="auth-mode-switch"><span id="auth-mode-copy">You don’t have an account yet?</span><button type="button" id="auth-mode-toggle">Sign Up</button></div>
       <div class="tabs auth-methods" role="tablist" aria-label="Sign-in method"><button type="button" id="tab-phone" class="on" role="tab" aria-selected="true">Phone</button><button type="button" id="tab-email" role="tab" aria-selected="false">Email</button></div>
       <div id="signup-name-wrap" class="hidden"><input class="field" id="signup-name" type="text" placeholder="Your name" autocomplete="name" maxlength="60"></div>

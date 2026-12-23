@@ -14318,7 +14318,8 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
   const items = [
     ['chats', 'Chats', 'M12 4c5 0 9 3.400 9 7.500S17 19 12 19q-1.500 0-3-.400L4 20l1.300-4C3.900 14.700 3 13.200 3 11.500 3 7.400 7 4 12 4z'],
     ['updates', 'Stories', 'M9 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M3.500 7v10'],
-    ['pages', 'Channels', 'M4 10v4h4l9 5V5l-9 5zM20 9v6']
+    ['pages', 'Channels', 'M4 10v4h4l9 5V5l-9 5zM20 9v6'],
+    ['calls', 'Calls', 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z']
   ].map(([tab, label, d]) => {
     const old = bnav.querySelector(`button[data-tab="${tab}"]`);
     const item = button('', label, `<span>${svg(d)}<b hidden></b></span>${label}`, () => old.click());

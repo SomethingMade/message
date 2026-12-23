@@ -6,28 +6,28 @@
     <title>Web Messenger.</title>
 
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0A84FF">
+    <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Messenger">
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/Bv3sQWxd/1783111354171.png">
-    <link rel="icon" href="https://i.postimg.cc/Bv3sQWxd/1783111354171.png">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            var(--primary-blue): #0A84FF;
-            var(--accent-purple): #5E5CE6;
-            var(--danger-red): #FF453A;
-            var(--success-green): #34C759;
-            var(--bg-body): #FFFFFF;
-            var(--text-main): #111111;
-            var(--text-muted): #888888;
-            var(--border-light): #F0F0F0;
-            var(--radius-pill): 50px;
-            var(--shadow-soft): 0 10px 25px rgba(0,0,0,0.05);
-            var(--gradient-brand): linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%);
+            --primary-blue: #111111;
+            --accent-purple: #555555;
+            --danger-red: #b3261e;
+            --success-green: #111111;
+            --bg-body: #FFFFFF;
+            --text-main: #111111;
+            --text-muted: #666666;
+            --border-light: #E5E5E5;
+            --radius-pill: 50px;
+            --shadow-soft: 0 10px 25px rgba(0,0,0,0.05);
+            --gradient-brand: linear-gradient(135deg, #f5f5f5 0%, #e5e5e5 100%);
         }
         
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
@@ -58,7 +58,7 @@
         }
         #loading-overlay.active { opacity: 1; visibility: visible; }
         
-        .spinner { width: 40px; height: 40px; border: 3px solid #F0F0F0; border-top-color: #0A84FF; border-radius: 50%; animation: spin 1s linear infinite; margin-top: 32px; }
+        .spinner { width: 40px; height: 40px; border: 3px solid #F0F0F0; border-top-color: #111111; border-radius: 50%; animation: spin 1s linear infinite; margin-top: 32px; }
         .spinner-sm { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,0.4); border-top-color: #FFF; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
         
@@ -70,7 +70,7 @@
         .modal-overlay.active { opacity: 1; visibility: visible; }
         .custom-modal { background: #FFFFFF; width: 100%; max-width: 400px; border-radius: 24px; padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); transform: translateY(20px); transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); text-align: center; }
         .modal-overlay.active .custom-modal { transform: translateY(0); }
-        .custom-modal h3 { color: #0A84FF; font-size: 20px; margin-bottom: 12px; }
+        .custom-modal h3 { color: #111111; font-size: 20px; margin-bottom: 12px; }
         .custom-modal p { color: #888888; font-size: 15px; margin-bottom: 24px; line-height: 1.5; }
         .modal-actions { display: flex; gap: 12px; }
         .modal-actions button { flex: 1; }
@@ -84,40 +84,40 @@
         .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; text-align: center; }
 
         .sheet-avatar-upload { position: relative; width: 96px; height: 96px; margin: 0 auto 20px; cursor: pointer; }
-        .sheet-avatar-upload .avatar-circle { width: 96px; height: 96px; border-radius: 50%; background-color: #F0F0F0; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #0A84FF; font-weight: 700; border: 3px solid #FFF; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-        .sheet-avatar-upload .camera-badge { position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); display: flex; align-items: center; justify-content: center; border: 3px solid #FFF; color: white; }
+        .sheet-avatar-upload .avatar-circle { width: 96px; height: 96px; border-radius: 50%; background-color: #F0F0F0; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #111111; font-weight: 700; border: 3px solid #FFF; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .sheet-avatar-upload .camera-badge { position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #111111 0%, #555555 100%); display: flex; align-items: center; justify-content: center; border: 3px solid #FFF; color: white; }
         .sheet-avatar-upload .camera-badge svg { width: 15px; height: 15px; }
         .sheet-upload-spinner { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); border-radius: 50%; }
         .sheet-avatar-upload.uploading .sheet-upload-spinner { display: flex; }
 
         .user-id-box { text-align: center; margin-bottom: 24px; }
         .user-id-label { font-size: 12px; color: #888888; display: block; margin-bottom: 6px; }
-        .user-id-pill { background: #FAFAFA; border: 1px dashed #F0F0F0; padding: 8px 16px; border-radius: 50px; display: inline-flex; align-items: center; gap: 8px; font-family: monospace; color: #0A84FF; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .user-id-pill:hover { background: #F0F8FF; border-color: #0A84FF; }
+        .user-id-pill { background: #FAFAFA; border: 1px dashed #F0F0F0; padding: 8px 16px; border-radius: 50px; display: inline-flex; align-items: center; gap: 8px; font-family: monospace; color: #111111; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .user-id-pill:hover { background: #f5f5f5; border-color: #111111; }
 
         /* ── AUTHENTICATION SCREEN ── */
         #auth-screen { position: fixed; inset: 0; z-index: 9999; display: none; background: #FFFFFF; }
-        #auth-image-side { flex: 1.2; background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 60px; position: relative; overflow: hidden;}
+        #auth-image-side { flex: 1.2; background: linear-gradient(135deg, #111111 0%, #555555 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 60px; position: relative; overflow: hidden;}
         #auth-image-side::after { content:''; position: absolute; top: -50%; right: -20%; width: 100%; height: 150%; background: rgba(255,255,255,0.05); transform: rotate(15deg); border-radius: 100px; }
         .auth-brand-overlay { position: relative; z-index: 1; color: #FFFFFF; }
         .auth-brand-overlay h1 { font-size: 48px; font-weight: 700; margin-bottom: 12px; letter-spacing: -1px; }
         
         #auth-form-side { flex: 1; display: flex; align-items: center; justify-content: center; background: #FFFFFF; }
         .auth-card { width: 100%; max-width: 380px; padding: 40px; }
-        .auth-card h2 { color: #0A84FF; font-size: 28px; margin-bottom: 8px; }
+        .auth-card h2 { color: #111111; font-size: 28px; margin-bottom: 8px; }
         .auth-card p { color: #888888; font-size: 14px; margin-bottom: 32px; }
         
         .pill-input { width: 100%; padding: 14px 20px; border: 1px solid #F0F0F0; border-radius: 50px; font-size: 15px; outline: none; background: #FAFAFA; margin-bottom: 16px; transition: border-color 0.2s ease; }
-        .pill-input:focus { border-color: #0A84FF; }
+        .pill-input:focus { border-color: #111111; }
         
         .btn-pill { width: 100%; padding: 14px 24px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s;}
-        .btn-primary { background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); color: white; }
-        .btn-primary:hover { opacity: 0.9; box-shadow: 0 4px 15px rgba(10, 132, 255, 0.3); }
+        .btn-primary { background: linear-gradient(135deg, #111111 0%, #555555 100%); color: white; }
+        .btn-primary:hover { opacity: 0.9; box-shadow: 0 4px 15px rgba(17, 17, 17, 0.3); }
         .btn-outline { background: transparent; border: 1px solid #F0F0F0; color: #111111; }
         .btn-outline:hover { background: #FAFAFA; }
         
         .toggle-auth { margin-top: 24px; font-size: 14px; color: #888888; text-align: center; }
-        .toggle-auth span { color: #0A84FF; font-weight: 600; cursor: pointer; }
+        .toggle-auth span { color: #111111; font-weight: 600; cursor: pointer; }
 
         /* ── MAIN MESSENGER APP (3-Pane Grid) ── */
         #messenger-screen { display: none; height: 100vh; width: 100vw; background: #FFFFFF; }
@@ -127,23 +127,23 @@
         .side-nav { border-right: 1px solid #F0F0F0; display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 28px; background: #FFF; z-index: 10; }
         .nav-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #D1D5DB; cursor: pointer; transition: 0.2s; font-size: 11px; font-weight: 500; }
         .nav-item:hover { color: #888888; }
-        .nav-item.active { color: #0A84FF; }
+        .nav-item.active { color: #111111; }
         .nav-item svg { width: 24px; height: 24px; stroke-width: 2; }
-        .nav-item.active svg { stroke: #0A84FF; }
+        .nav-item.active svg { stroke: #111111; }
         
         /* Unread Badge on Nav Tab */
         .nav-badge { position: absolute; top: -6px; right: 18px; background: #FF453A; color: white; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 2px 6px; min-width: 18px; text-align: center; border: 2px solid #FFF; }
 
         .nav-item-profile { margin-top: auto; }
-        .profile-btn { width: 36px; height: 36px; border-radius: 50%; background-color: rgba(10, 132, 255, 0.1); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; color: #0A84FF; font-weight: bold; font-size: 14px; transition: 0.2s; margin-bottom: 4px; }
-        .nav-item-profile:hover .profile-btn { border-color: #0A84FF; transform: scale(1.05); }
+        .profile-btn { width: 36px; height: 36px; border-radius: 50%; background-color: rgba(17, 17, 17, 0.1); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; color: #111111; font-weight: bold; font-size: 14px; transition: 0.2s; margin-bottom: 4px; }
+        .nav-item-profile:hover .profile-btn { border-color: #111111; transform: scale(1.05); }
 
         /* Middle Pane: Chat List & Tabs */
         .chat-pane { display: flex; flex-direction: column; border-right: 1px solid #F0F0F0; background: #FFF; position: relative; overflow: hidden; }
         .tab-content { display: none; flex-direction: column; height: 100%; }
         .tab-content.active-tab { display: flex; }
 
-        .chat-header-area { background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); border-bottom-left-radius: 40px; padding: 40px 24px 24px; color: white; flex-shrink: 0; }
+        .chat-header-area { background: linear-gradient(135deg, #111111 0%, #555555 100%); border-bottom-left-radius: 40px; padding: 40px 24px 24px; color: white; flex-shrink: 0; }
         .chat-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .chat-header-top h1 { font-size: 24px; font-weight: 600; }
         
@@ -158,9 +158,9 @@
         .stories-scroll.uploading { opacity: 0.5; pointer-events: none; }
         .story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; cursor: pointer; width: 58px; }
         .story-ring { width: 54px; height: 54px; border-radius: 50%; padding: 2.5px; background: rgba(255,255,255,0.35); flex-shrink: 0;}
-        .story-ring.has-story { background: linear-gradient(135deg, #FFB800 0%, #FF453A 50%, #5E5CE6 100%); }
+        .story-ring.has-story { background: linear-gradient(135deg, #777777 0%, #FF453A 50%, #555555 100%); }
         .story-ring-inner { width: 100%; height: 100%; border-radius: 50%; background: rgba(255,255,255,0.9); padding: 2px; }
-        .story-avatar-img { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; background-color: #E5E7EB; display:flex; align-items:center; justify-content:center; font-weight:700; color: #0A84FF; font-size: 16px; position: relative; }
+        .story-avatar-img { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; background-color: #E5E7EB; display:flex; align-items:center; justify-content:center; font-weight:700; color: #111111; font-size: 16px; position: relative; }
         .story-label { font-size: 11px; color: rgba(255,255,255,0.9); max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .chat-list-container { flex: 1; overflow-y: auto; padding: 12px 16px; }
@@ -168,7 +168,7 @@
         .chat-item:hover { background: #FAFAFA; }
         .chat-item.active-chat { background: #EAF4FF; }
         .chat-item.active-chat:hover { background: #EAF4FF; }
-        .chat-item:hover .chat-preview h3 { color: #0A84FF; }
+        .chat-item:hover .chat-preview h3 { color: #111111; }
         .chat-preview { flex: 1; }
         .chat-preview h3 { font-size: 15px; font-weight: 600; color: #111111; margin-bottom: 4px; transition: color 0.2s; }
         .chat-preview p { font-size: 13px; color: #888888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
@@ -185,18 +185,18 @@
         .chat-request-info { flex: 1; min-width: 0; }
         .chat-request-info h4 { font-size: 14px; font-weight: 600; color: #111111; }
         .chat-request-info p { font-size: 12px; color: #888888; }
-        .btn-add-contact { flex-shrink: 0; padding: 8px 16px; border-radius: 50px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); color: white; transition: 0.2s; }
+        .btn-add-contact { flex-shrink: 0; padding: 8px 16px; border-radius: 50px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; background: linear-gradient(135deg, #111111 0%, #555555 100%); color: white; transition: 0.2s; }
         .btn-add-contact:hover { opacity: 0.9; }
         .btn-add-contact:disabled { opacity: 0.6; cursor: default; }
 
         /* Add Friend Floating Button */
-        .fab-add { position: absolute; bottom: 32px; right: 32px; width: 60px; height: 60px; border-radius: 50%; background: #0A84FF; color: white; border: none; font-size: 32px; cursor: pointer; box-shadow: 0 10px 25px rgba(10, 132, 255, 0.4); display: flex; align-items: center; justify-content: center; transition: 0.2s; z-index: 50; }
-        .fab-add:hover { transform: scale(1.05); background: #5E5CE6; }
+        .fab-add { position: absolute; bottom: 32px; right: 32px; width: 60px; height: 60px; border-radius: 50%; background: #111111; color: white; border: none; font-size: 32px; cursor: pointer; box-shadow: 0 10px 25px rgba(17, 17, 17, 0.4); display: flex; align-items: center; justify-content: center; transition: 0.2s; z-index: 50; }
+        .fab-add:hover { transform: scale(1.05); background: #555555; }
 
         /* Right Pane: Empty State (no chat selected) */
         .workspace-pane { position: relative; background: #F7F8FA; display: flex; align-items: center; justify-content: center; padding: 40px; }
         .workspace-empty { text-align: center; max-width: 380px; }
-        .workspace-empty-icon { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, rgba(10,132,255,0.1) 0%, rgba(94,92,230,0.1) 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto 28px; color: #0A84FF; }
+        .workspace-empty-icon { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, rgba(17,17,17,0.1) 0%, rgba(85,85,85,0.1) 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto 28px; color: #111111; }
         .workspace-empty h2 { font-size: 24px; font-weight: 700; color: #111111; margin-bottom: 10px; }
         .workspace-empty p { font-size: 14px; color: #888888; line-height: 1.6; }
 
@@ -207,14 +207,14 @@
         .chat-view-back { width: 22px; height: 22px; cursor: pointer; color: #111111; flex-shrink: 0; }
         .chat-view-avatar { width: 40px; height: 40px; border-radius: 50%; background-size: cover; background-position: center; background-color: #E5E7EB; flex-shrink: 0; }
         .chat-view-info h4 { font-size: 15px; font-weight: 600; }
-        .chat-view-info p { font-size: 12px; color: #34C759; }
+        .chat-view-info p { font-size: 12px; color: #111111; }
         .chat-view-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
         .msg-bubble { max-width: 68%; padding: 10px 16px; border-radius: 18px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
         .msg-bubble.in { align-self: flex-start; background: #F3F4F6; color: #111111; border-bottom-left-radius: 4px; }
-        .msg-bubble.out { align-self: flex-end; background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); color: #FFF; border-bottom-right-radius: 4px; }
+        .msg-bubble.out { align-self: flex-end; background: linear-gradient(135deg, #111111 0%, #555555 100%); color: #FFF; border-bottom-right-radius: 4px; }
         .chat-view-input-row { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid #F0F0F0; flex-shrink: 0; }
         .chat-view-input-row input { flex: 1; padding: 12px 18px; border-radius: 50px; border: 1px solid #F0F0F0; background: #FAFAFA; outline: none; font-size: 14px; }
-        .chat-view-send { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .chat-view-send { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #111111 0%, #555555 100%); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         
         #btn-install-app { display: none; align-items: center; justify-content: center; cursor: pointer; }
 
@@ -286,11 +286,12 @@
             .fab-add { position: fixed; bottom: 100px; right: 24px; z-index: 99; }
         }
     </style>
+    <link rel="stylesheet" href="./white-theme.css?v=7">
 </head>
 <body>
 
     <div id="loading-overlay" class="active">
-        <img src="https://i.postimg.cc/G2mGF81c/1000057023-removebg-preview.png" alt="Loading Logo" style="width: 140px;">
+        <img src="./icon.svg" alt="Haba Messenger" style="width: 140px;">
         <div class="spinner"></div>
     </div>
     
@@ -359,7 +360,7 @@
     <div id="auth-screen">
         <div id="auth-image-side">
             <div class="auth-brand-overlay">
-                <img src="https://i.postimg.cc/Bv3sQWxd/1783111354171.png" alt="Brand Logo" style="width: 150px; margin-bottom: 24px;">
+                <img src="./icon.svg" alt="Haba Messenger" style="width: 150px; margin-bottom: 24px;">
                 <h1>Web<br>Messenger.</h1>
                 <p style="font-size: 18px; opacity: 0.9;">Secure, real-time connection seamlessly bridging mobile and desktop.</p>
             </div>
@@ -525,7 +526,7 @@
         function notify(message, type = "success") {
             const toast = document.getElementById("toast-notification");
             toast.textContent = message;
-            toast.style.backgroundColor = type === "success" ? "#34C759" : "#FF453A";
+            toast.style.backgroundColor = type === "success" ? "#111111" : "#FF453A";
             toast.style.display = "block";
             setTimeout(() => { toast.style.display = "none"; }, 4000);
         }
@@ -687,7 +688,7 @@
 
         let notifSwRegistration = null;
         const btnEnableNotifications = document.getElementById('btn-enable-notifications');
-        const NOTIF_ICON = "https://i.postimg.cc/Bv3sQWxd/1783111354171.png";
+        const NOTIF_ICON = new URL('./icon.svg', document.baseURI).href;
 
         async function registerNotificationSW() {
             if (!('serviceWorker' in navigator)) return null;
@@ -1132,8 +1133,8 @@
             inner.className = 'story-ring-inner';
             const avatarDiv = document.createElement('div');
             avatarDiv.className = 'story-avatar-img';
-            avatarDiv.style.backgroundColor = '#F0F8FF';
-            avatarDiv.style.color = '#0A84FF';
+            avatarDiv.style.backgroundColor = '#f5f5f5';
+            avatarDiv.style.color = '#111111';
             avatarDiv.style.fontSize = '24px';
             avatarDiv.textContent = '+';
             
@@ -1246,7 +1247,7 @@
                 avatarEl.textContent = "";
             } else {
                 avatarEl.style.backgroundImage = "none";
-                avatarEl.style.backgroundColor = "#0A84FF";
+                avatarEl.style.backgroundColor = "#111111";
                 avatarEl.style.color = "#FFFFFF";
                 avatarEl.style.display = "flex";
                 avatarEl.style.alignItems = "center";
@@ -1612,7 +1613,7 @@
                     avatarWrap.setAttribute('data-full', profile.photoURL);
                 } else {
                     avatarWrap.className = 'avatar';
-                    avatarWrap.style.backgroundColor = '#0A84FF';
+                    avatarWrap.style.backgroundColor = '#111111';
                     avatarWrap.style.color = 'white';
                     avatarWrap.style.display = 'flex';
                     avatarWrap.style.alignItems = 'center';
@@ -1686,7 +1687,7 @@
             const initial = displayName.charAt(0).toUpperCase();
             const avatarHtml = profile.photoURL 
                 ? `<div class="avatar" data-full="${profile.photoURL}" style="background-image: url('${profile.photoURL}'); border: none;"></div>` 
-                : `<div class="avatar" style="background-color: #0A84FF; color: white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">${initial}</div>`;
+                : `<div class="avatar" style="background-color: #111111; color: white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:18px;">${initial}</div>`;
             
             let metaHtml = "";
             let snippetHtml = "";
@@ -1777,7 +1778,7 @@
             
             if (otherProfile.status === 'online') {
                 statusEl.textContent = 'Online';
-                statusEl.style.color = '#34C759';
+                statusEl.style.color = '#111111';
             } else {
                 statusEl.style.color = '#888888';
                 if (otherProfile.lastSeen) {
@@ -1802,7 +1803,7 @@
                 avatarEl.textContent = "";
             } else {
                 avatarEl.style.backgroundImage = "none";
-                avatarEl.style.backgroundColor = "#0A84FF";
+                avatarEl.style.backgroundColor = "#111111";
                 avatarEl.style.color = "#FFFFFF";
                 avatarEl.style.display = "flex";
                 avatarEl.style.alignItems = "center";

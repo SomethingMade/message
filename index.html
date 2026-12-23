@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <title>Haba Messenger</title>
-<script>try{var t=localStorage.getItem('hm-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%201024%201024%22%3E%3Crect%20width=%221024%22%20height=%221024%22%20rx=%22224%22%20fill=%22%23000%22/%3E%3Cg%20transform=%22translate(212%20212)%20scale(1.63934)%20translate(-585%20-393)%22%20fill=%22%23fff%22%20fill-rule=%22evenodd%22%3E%3Cpath%20d=%22M588%20393%20L585%20396%20L586%20518%20L749%20572%20L752%20577%20L585%20634%20L585%20755%20L588%20758%20L710%20757%20L765%20592%20L769%20591%20L826%20758%20L947%20758%20L950%20755%20L949%20633%20L784%20578%20L783%20574%20L950%20517%20L949%20395%20L826%20393%20L771%20557%20L766%20560%20L710%20394%20Z%20M832%20638%20L943%20640%20L941%20751%20L830%20749%20Z%20M594%20638%20L705%20640%20L703%20751%20L592%20749%20Z%20M832%20400%20L943%20402%20L941%20513%20L830%20511%20Z%20M594%20400%20L705%20402%20L703%20513%20L592%20511%20Z%22/%3E%3C/g%3E%3C/svg%3E">
+<script>document.documentElement.dataset.theme='light';try{localStorage.setItem('hm-theme','light')}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%201024%201024%22%3E%3Crect%20width=%221024%22%20height=%221024%22%20rx=%22224%22%20fill=%22%23ffffff%22/%3E%3Cg%20transform=%22translate(212%20212)%20scale(1.63934)%20translate(-585%20-393)%22%20fill=%22%23111111%22%20fill-rule=%22evenodd%22%3E%3Cpath%20d=%22M588%20393%20L585%20396%20L586%20518%20L749%20572%20L752%20577%20L585%20634%20L585%20755%20L588%20758%20L710%20757%20L765%20592%20L769%20591%20L826%20758%20L947%20758%20L950%20755%20L949%20633%20L784%20578%20L783%20574%20L950%20517%20L949%20395%20L826%20393%20L771%20557%20L766%20560%20L710%20394%20Z%20M832%20638%20L943%20640%20L941%20751%20L830%20749%20Z%20M594%20638%20L705%20640%20L703%20751%20L592%20749%20Z%20M832%20400%20L943%20402%20L941%20513%20L830%20511%20Z%20M594%20400%20L705%20402%20L703%20513%20L592%20511%20Z%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
 <style>
 :root{
   --bg:#fff; --surface:#fff; --alt:#F7F8FA; --input:#F0F2F5; --border:#EDEDED;
@@ -851,7 +852,7 @@ body.gr-chat #bnav{display:none}
 <style id="wa-theme">
 
 /* ==========================================================================
-   WhatsApp-inspired interface skin — Haba Messenger
+   Haba Messenger interface skin — private messaging
    Clean conversation list, desktop icon rail, doodle wallpaper, familiar bubbles
    and Material-inspired navigation. Placed after the legacy stylesheet on purpose.
    ========================================================================== */
@@ -2527,8 +2528,6 @@ button { font-family: inherit; }
   height: 76px!important; min-height: 76px!important; border: 0; background-color: transparent!important; background-image: none!important;
   color: var(--text)!important; cursor: pointer; transition: background-color .12s; box-shadow: none;
 }
-#chatlist .ci::after { content: ""; position: absolute; left: 90px; right: 22px; bottom: 0; height: 1px; background-color: var(--divider); pointer-events: none; }
-#chatlist .ci:last-child::after { display: none; }
 :root:not([data-theme="dark"]) #chatlist .ci:hover, :root:not([data-theme="dark"]) #chatlist .ci:hover:active { background-color: #f8f9f8!important; }
 :root[data-theme="dark"] #chatlist .ci:hover, :root[data-theme="dark"] #chatlist .ci:active { background-color: #353535!important; }
 :root:not([data-theme="dark"]) #chatlist .ci.active, #chatlist .ci.active:active { background-color: #eef8f1!important; }
@@ -3071,7 +3070,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 @media (max-width: 375px) {
   .hero-bar { padding-left: 18px; padding-right: 14px; }
   #chatlist .ci { padding: 0 18px!important; gap: 14px; }
-  #chatlist .ci::after { left: 82px; right: 18px; }
   .seg-track { margin-left: 20px; margin-right: 20px; }
   #bnav { left: 16px!important; }
   #side #fab { right: 16px!important; }
@@ -3134,7 +3132,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 .hs-av {
   width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; position: relative;
-  background: transparent!important; background-color: transparent!important; background-image: none!important;
   border: 0!important; box-shadow: none!important; overflow: visible;
 }
 .hs-item.hs-story .hs-av { border: 2.5px solid #00da88!important; }
@@ -3159,7 +3156,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 #chatlist .ci, #chatlist .ci:hover, :root[data-theme="dark"] #chatlist .ci {
   padding: 0 22px 0 24px!important; gap: 16px; height: 76px!important; min-height: 76px!important; background-color: transparent!important;
 }
-#chatlist .ci::after { left: 90px; right: 22px; height: 1px; background-color: var(--divider)!important; }
 :root { --divider: rgba(0,0,0,.045)!important; }
 :root[data-theme="dark"] { --divider: rgba(255,255,255,.065)!important; }
 #chatlist .ci .av { width: 50px!important; height: 50px!important; min-width: 50px!important; flex: 0 0 50px!important; box-shadow: none!important; }
@@ -4009,6 +4005,30 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 
 
 </style>
+<style id="haba-white-hero">
+/* White hero header: the plum gradient header becomes white while the
+   Chats | Communities segmented tabs keep their purple accent. */
+#side .side-hero{
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#29263b!important;
+}
+#side .hero-bar .hero-ic,#side .hero-bar .icon.hero-ic{color:#29263b!important;}
+#side .hero-bar .hero-ic svg{stroke:#29263b!important;color:#29263b!important;}
+#side #btn-hero-search.hero-ic svg circle{stroke:#29263b!important;}
+#side #btn-settings.hero-ic svg circle{fill:#29263b!important;stroke:none!important;}
+#side .hero-bar .hero-ic:hover,#side .hero-bar .hero-ic:focus-visible{background-color:rgba(41,38,59,.08)!important;}
+#side .wa-wordmark{color:#29263b!important;}
+#side .hero-logo svg{color:#29263b!important;}
+#side .hero-strip .hs-item{color:#29263b!important;}
+#side .hero-strip .hs-name{color:#777389!important;}
+#side .hero-strip .hs-add-av svg circle{stroke:rgba(41,38,59,.55)!important;fill:rgba(41,38,59,.05)!important;}
+#side .hero-strip .hs-add-av svg path{stroke:#29263b!important;}
+#side .hero-strip .hs-add:hover .hs-add-av svg circle{stroke:#29263b!important;}
+</style>
+<link rel="stylesheet" href="haba-redesign.css">
+<link rel="stylesheet" href="./white-theme.css?v=7">
+
 <style id="whatsapp-like-app-redesign">
 /* Cohesive WhatsApp-inspired shell, using Haba's plum/lavender palette. */
 :root, :root[data-theme="light"] {
@@ -4226,10 +4246,10 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
   <aside id="side">
     <div class="side-hero" id="side-hero">
       <div class="hero-bar">
-        <div class="hero-brand"><span class="hero-logo"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span class="wa-wordmark" id="own-header-name"><span class="own-header-label">Haba</span><span class="own-header-badge hidden"></span></span></div>
+        <div class="hero-brand"><span class="hero-title">Chats</span><span class="hero-logo" style="display:none"><svg class="hb-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span><span class="wa-wordmark hidden" id="own-header-name"><span class="own-header-label">Haba</span><span class="own-header-badge hidden"></span></span></div>
         <div class="hero-actions">
           <button type="button" class="icon hero-ic" id="btn-hero-search" title="Search chats" aria-label="Search chats" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-          <button type="button" class="icon hero-ic" id="btn-settings" title="Menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19.2" r="2"/></svg></button>
+          <button type="button" class="icon hero-ic" id="btn-settings" title="Menu" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="19.4" r="2.6"/></svg></button>
         </div>
       </div>
       <div class="hero-util" style="display:none" aria-hidden="true">
@@ -4306,7 +4326,6 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
       <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
       <div id="composer">
         <input type="file" id="file-img" accept="image/*,video/*" class="hidden">
-        <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         <div id="recbar">
           <button type="button" class="icon" id="rec-cancel" title="Delete recording"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
           <span class="recdot"></span><span id="rec-time">0:00</span>
@@ -4315,7 +4334,8 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
         <div id="reclock">🔒<small>▲</small></div>
         <div class="composer-box">
           <button type="button" id="btn-emoji" aria-label="Emoji and stickers" aria-expanded="false" title="Emoji and stickers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
-          <textarea id="input" rows="1" placeholder="Type a message" autocomplete="off"></textarea>
+          <textarea id="input" rows="1" placeholder="Type here" autocomplete="off"></textarea>
+          <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         </div>
         <button type="button" class="icon" id="btn-mic" title="Hold to record a voice message" aria-label="Voice message"><svg class="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg><svg class="ic-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>
         <button type="button" class="icon hidden" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>
@@ -4380,7 +4400,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 <div id="msheet" class="hidden"><div class="sheet"><div style="width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 12px"></div><div style="position:relative"><svg viewBox="0 0 24 24" style="position:absolute;left:14px;top:13px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="mq" placeholder="Search songs" autocomplete="off" style="padding-left:44px"></div><div id="mtabs"><button class="pill on" data-t="sug">Suggested</button><button class="pill" data-t="mood">Mood</button><button class="pill" data-t="genre">Genre</button><button class="pill" data-t="star">Starred</button></div><div id="msub" class="hidden"></div><div id="mres"></div><button class="btn ghost" id="mclear" style="margin-top:8px">No music</button></div></div>
 <div id="groups" class="hidden"><div class="bar"><button class="icon hidden" id="gr-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="gr-head" style="min-width:0"><div id="gr-title" style="font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Groups</div><div id="gr-sub" class="hidden" style="font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="gr-info" title="Group info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button><button class="icon" id="gr-new" title="Create group"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="gr-tabs"><button class="pill on" data-t="mine">Your Groups</button><button class="pill" data-t="discover">Discover</button></div><div id="gr-body"></div><div id="gr-sticker-panel" class="hidden" aria-label="Choose a sticker"></div><input type="file" id="gr-stk-file" accept="image/*" class="hidden"><div id="gr-composer" class="hidden"><button class="icon" id="gr-tools" title="Create a poll or event" aria-label="Create a poll or event"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon" id="gr-sticker-btn" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg></button><textarea id="gr-input" rows="1" maxlength="2000" placeholder="Message" autocomplete="off"></textarea><button class="icon" id="gr-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
 <div id="pages" class="hidden"><div class="bar"><button class="icon hidden" id="pg-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="pg-title" style="font-weight:800;font-size:20px">Channels</div><button class="icon" id="pg-new" title="Create channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon hidden" id="pg-more" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div><div id="pg-tabs"><button class="pill on" data-t="fol">Following</button><button class="pill" data-t="discover">Explore</button><button class="pill" data-t="mine">Yours</button></div><div id="pg-search"><input id="pg-q" type="search" placeholder="Search channels" autocomplete="off"></div><div id="pg-body"></div></div>
-<div id="contacts" class="hidden"><div class="bar"><button class="icon" id="ct-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><div id="ct-title" style="font-weight:500;font-size:20px">New chat</div><div id="ct-count" style="font-size:12px;color:var(--muted)"></div></div><button class="icon" id="ct-searchbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div><div class="searchwrap hidden" id="ct-sw"><input id="ct-q" placeholder="Search contacts" autocomplete="off"></div><div id="ct-list"></div></div>
+<div id="contacts" class="hidden"><div class="bar"><button class="icon" id="ct-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><div id="ct-title" style="font-weight:500;font-size:20px">People on Haba</div><div id="ct-count" style="font-size:12px;color:var(--muted)"></div></div><button class="icon" id="ct-searchbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div><div class="searchwrap hidden" id="ct-sw"><input id="ct-q" placeholder="Search people by name or username" autocomplete="off"></div><div id="ct-list"></div></div>
 <div id="settings" class="hidden"></div>
 <div id="mcap" class="hidden"><div class="mc-top"><button class="icon" id="mc-x" title="Cancel"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="mc-name"></div></div><div id="mc-stage"></div><div class="mc-bar"><textarea id="mc-cap" rows="1" maxlength="1000" placeholder="Add a caption…" autocomplete="off"></textarea><button class="icon" id="mc-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
 <div id="viewer" class="hidden"><div class="vbar"><button class="icon" id="v-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="vmeta"><b id="v-name"></b><span id="v-time"></span></div><a class="icon" id="v-dl" title="Save"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a></div><div id="v-stage"></div></div>
@@ -4442,7 +4462,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 (function(){
   var q = new URLSearchParams(location.search);
   if (q.get('preview') === '1' || q.get('demo') === '1') {
-    document.write('<script src="./preview-emoji.js?v=8"><\/script><script src="./preview.js?v=8"><\/script>');
+    document.write('<script src="./preview-emoji.js?v=8"><\/script><script src="./preview.js?v=10"><\/script>');
   }
 })();
 </script>
@@ -4450,7 +4470,7 @@ input[type="checkbox"], input[type="radio"], .grpick .res input { accent-color: 
 (function () {
   var q = new URLSearchParams(location.search);
   if (q.get('preview') === '1' || q.get('demo') === '1') return;
-  import('./app.js?v=10').then(function () {
+  import('./app.js?v=13').then(function () {
     document.documentElement.classList.add('app-ready');
     var pe=document.getElementById('auth-err'); if(pe && pe.textContent==='Connecting to secure sign-in…') pe.textContent='';
     var pending=window.__waPendingAuth; window.__waPendingAuth=null; if(pending && document.getElementById(pending)) document.getElementById(pending).click();

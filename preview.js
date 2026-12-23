@@ -788,20 +788,44 @@
     ]);
   };
 
-  /* Hero avatar strip, Chats | Communities segments and search reveal (preview mode) */
+  /* Hero story cards, Chats | Communities segments and search reveal (preview mode).
+     This mirrors the production redesign markup while using the offline demo data. */
+  const HS_ADD_PLUS_PV = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const pvCssUrl = value => String(value || '').replace(/['"()\\\s]/g, c => encodeURIComponent(c));
+  const pvSafeBg = value => (typeof value === 'string' && /^(#[0-9a-f]{3,8}|linear-gradient\([#0-9a-zA-Z(),.% -]+\))$/i.test(value)) ? value : '#f4f4f4';
+  function pvStoryVisual(uid, items) {
+    const person = personById(uid);
+    const avatarUrl = uid === 'me' ? AV.me : (person.av || AV.group);
+    const avatarStyle = `background-image:url('${pvCssUrl(avatarUrl)}')`;
+    const latest = items && items.length ? items[items.length - 1] : null;
+    let cover = avatarStyle, initial = '';
+    if (latest && latest.img) cover = `background-image:url('${pvCssUrl(latest.img)}')`;
+    else if (latest && latest.video) cover = 'background:#f4f4f4';
+    else if (latest && latest.text) {
+      cover = `background:${pvSafeBg(latest.bg)}`;
+      initial = `<span class="hs-init">${esc(Array.from(String(latest.text).trim()).slice(0, 2).join('') || 'Aa')}</span>`;
+    }
+    const videoBadge = latest && latest.video
+      ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
+    return { avatarStyle, cover, initial, videoBadge };
+  }
   function renderHeroStripPv() {
     const box = $('#hero-strip'); if (!box) return;
     try {
       const all = stories.filter(s => s && s.items && s.items.length).map(s => s.uid).filter((v, i, a) => a.indexOf(v) === i);
       const sl = box.scrollLeft;
-      const addSvg = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(17,17,17,.05)" stroke="rgba(17,17,17,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
-      let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${addSvg}</button>`;
+      const mine = pvStoryVisual('me', myStories), addVisual = pvStoryVisual('me', []);
+      let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update"><span class="hs-cover" style="${addVisual.cover}"></span><span class="hs-av hs-add-av">${HS_ADD_PLUS_PV}</span><span class="hs-name">Create story</span></button>`;
+      if (myStories.length) {
+        html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="me" title="My status" aria-label="View my status"><span class="hs-cover" style="${mine.cover}">${mine.initial}</span><span class="hs-av" style="${mine.avatarStyle}"><i class="hs-pic" style="${mine.avatarStyle}"></i>${mine.videoBadge}</span><span class="hs-name">My story</span></button>`;
+      }
       html += all.map(uid => {
-        const p = personById(uid), name = String(p.name || uid), first = name.trim().split(/\s+/)[0] || name;
-        const av = uid === 'me' ? AV.me : (p.av || AV.group);
-        return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(name)}" aria-label="Status: ${esc(name)}"><span class="hs-av"><i class="hs-pic" style="background-image:url('${av}')"></i></span><span class="hs-name">${esc(first)}</span></button>`;
+        const person = personById(uid), name = String(person.name || uid), first = name.trim().split(/\s+/)[0] || name;
+        const items = (stories.find(s => s.uid === uid) || {}).items || [];
+        const visual = pvStoryVisual(uid, items);
+        return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(name)}" aria-label="Status: ${esc(name)}"><span class="hs-cover" style="${visual.cover}">${visual.initial}</span><span class="hs-av" style="${visual.avatarStyle}"><i class="hs-pic" style="${visual.avatarStyle}"></i>${visual.videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
       }).join('');
-      const sig = html.length + ':' + all.length;
+      const sig = html;
       if (box.dataset.sig !== sig || !box.firstElementChild) { box.dataset.sig = sig; box.innerHTML = html; }
       box.scrollLeft = sl;
     } catch {}

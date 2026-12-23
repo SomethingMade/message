@@ -6,6 +6,8 @@
 :root,
 :root[data-theme="dark"],
 :root[data-theme="light"],
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no),
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no)[data-theme="dark"],
 html {
   color-scheme: light !important;
   --bg: #ffffff !important;
@@ -1822,5 +1824,692 @@ body:has(.app-grid) #btn-google-auth svg path {
   :root #groups.chat #gr-body {
     padding-left: 17px !important;
     padding-right: 17px !important;
+  }
+}
+
+/* Compatibility with haba-redesign.css. The redesign's specificity booster is
+   intentionally matched here; these rules affect chat colours only and leave
+   avatar artwork and media elements untouched. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b {
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(11, 20, 26, .13) !important;
+  overflow: visible !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in:hover {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #111b21 !important;
+  border-color: #e5e5e5 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out:hover {
+  background: #d9fdd3 !important;
+  background-color: #d9fdd3 !important;
+  background-image: none !important;
+  color: #111b21 !important;
+  border-color: #c9e8d6 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in .t,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in .tx,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in .txt,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in .gname,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out .t,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out .tx,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out .txt {
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .meta,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .meta *,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .tick,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .tick * {
+  color: #667781 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b a,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .t a {
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .tick.seen,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .tick.seen * {
+  color: #53bdeb !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .quote {
+  background: #f4f4f4 !important;
+  background-color: #f4f4f4 !important;
+  border-left-color: #8696a0 !important;
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out .quote {
+  background: #e8f5df !important;
+  background-color: #e8f5df !important;
+  border-left-color: #0b6e4f !important;
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .quote b,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b .quote span {
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.in .b-chev {
+  background: #ffffff !important;
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.out .b-chev {
+  background: #d9fdd3 !important;
+  color: #111b21 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.in {
+  border-top-left-radius: 0 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.out {
+  border-top-right-radius: 0 !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.in::after,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.out::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 0 !important;
+  width: 9px !important;
+  height: 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background-image: none !important;
+  clip-path: polygon(100% 0, 0 0, 100% 100%) !important;
+  pointer-events: none !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.in::after {
+  left: -7px !important;
+  right: auto !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #groups) :is(#msgs, #gr-msgs) .b.tail.out::after {
+  left: auto !important;
+  right: -7px !important;
+  background: #d9fdd3 !important;
+  background-color: #d9fdd3 !important;
+  clip-path: polygon(0 0, 100% 0, 0 100%) !important;
+}
+
+/* Shell compatibility with the redesigned stylesheet. Keep the white/neutral
+   Messenger skin, rectangular story cards, and working responsive navigation.
+   Avatar background images and video elements are deliberately not reset. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #msgs,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #groups.chat #gr-body,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #groups.chat #gr-msgs {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side .side-hero {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side .hero-bar .hero-ic,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side .hero-bar .icon.hero-ic {
+  color: #111111 !important;
+  background: transparent !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side .hero-bar .hero-ic svg,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side .hero-bar .icon.hero-ic svg {
+  color: #111111 !important;
+  stroke: #111111 !important;
+  fill: none !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side #btn-settings.hero-ic svg circle {
+  fill: #111111 !important;
+  stroke: none !important;
+}
+
+/* The redesign uses rectangular cover cards, not the legacy circular strip. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip {
+  padding: 12px 12px 14px !important;
+  gap: 10px !important;
+  align-items: stretch !important;
+  background: transparent !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-item {
+  flex: 0 0 106px !important;
+  width: 106px !important;
+  min-width: 106px !important;
+  height: 172px !important;
+  position: relative !important;
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  text-align: left !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 1px #e0e0e0 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-item::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 64px !important;
+  pointer-events: none !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.96) 100%) !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-cover {
+  position: absolute !important;
+  inset: 0 !important;
+  background-color: #f4f4f4 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-init {
+  position: absolute !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  color: #667781 !important;
+  font-size: 34px !important;
+  font-weight: 700 !important;
+  pointer-events: none !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-item .hs-av {
+  position: absolute !important;
+  left: 50% !important;
+  top: 10px !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  flex: 0 0 40px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 50% !important;
+  background-color: #f4f4f4 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  color: #111111 !important;
+  overflow: visible !important;
+  z-index: 2 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-item.hs-story .hs-av {
+  border-color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-av .hs-pic {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  display: block !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-color: #f4f4f4 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  color: #111111 !important;
+  overflow: hidden !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-item .hs-av.hs-add-av {
+  top: auto !important;
+  bottom: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  flex-basis: 36px !important;
+  border: 0 !important;
+  background: #eeeeee !important;
+  background-color: #eeeeee !important;
+  background-image: none !important;
+  color: #111111 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .16) !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-add-av svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+  color: currentColor !important;
+  stroke: currentColor !important;
+  fill: none !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-add-av path {
+  stroke: currentColor !important;
+  fill: none !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-add:hover .hs-add-av {
+  background: #dddddd !important;
+  color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-name {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 3 !important;
+  max-width: none !important;
+  padding: 8px 10px 10px !important;
+  background: transparent !important;
+  color: #111111 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-video-badge {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  border-radius: 50% !important;
+  background: rgba(17,17,17,.72) !important;
+  z-index: 4 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #hero-strip .hs-video-badge svg {
+  width: 10px !important;
+  height: 10px !important;
+  fill: #ffffff !important;
+  stroke: none !important;
+}
+
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #chatlist .ci .badge,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #chatlist .ci .ub-dot,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) .badge {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side #fab,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #fab,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #send,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #btn-mic,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #gr-send {
+  background: #eeeeee !important;
+  background-image: none !important;
+  color: #111111 !important;
+  border-color: #dddddd !important;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .12) !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side #fab svg,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #fab svg,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #send svg,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #btn-mic svg,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #gr-send svg {
+  color: #111111 !important;
+  stroke: #111111 !important;
+  fill: none !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side #fab svg path,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #fab svg path,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #send svg path,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #btn-mic svg path,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #gr-send svg path {
+  color: #111111 !important;
+  stroke: #111111 !important;
+  fill: none !important;
+}
+
+@media (min-width: 761px) {
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav {
+    position: relative !important;
+    order: -1 !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    width: var(--rail-w) !important;
+    height: 100% !important;
+    flex: 0 0 var(--rail-w) !important;
+    margin: 0 !important;
+    padding: 18px 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    z-index: 40 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .bn-pill {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab] {
+    flex: 0 0 auto !important;
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    min-height: 52px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    color: #111111 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+    box-shadow: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab].on {
+    background: #eeeeee !important;
+    color: #111111 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button .pl,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button.on .pl {
+    position: relative !important;
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    color: inherit !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button.on .pl {
+    background: #eeeeee !important;
+    color: #111111 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button .nav-label {
+    display: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button svg,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button svg * {
+    width: 24px !important;
+    height: 24px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+    fill: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .rail-only,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile.rail-only {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    display: flex !important;
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px !important;
+    min-height: 56px !important;
+    flex: 0 0 56px !important;
+    margin: auto 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: #111111 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile .pl {
+    width: 56px !important;
+    height: 56px !important;
+    background: transparent !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile .nav-av {
+    width: 38px !important;
+    height: 38px !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .nb,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .nd {
+    background: #111111 !important;
+    color: #ffffff !important;
+    border: 0 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #side {
+    width: var(--pane-w) !important;
+    max-width: var(--pane-w) !important;
+    flex: 0 0 var(--pane-w) !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #main {
+    padding-bottom: 0 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #updates,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #pages,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #groups,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #contacts,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #settings {
+    left: var(--rail-w) !important;
+    right: auto !important;
+    width: var(--pane-w) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav {
+    position: fixed !important;
+    left: 24px !important;
+    right: auto !important;
+    bottom: calc(var(--sab) + 22px) !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    z-index: 85 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .bn-pill {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 5px 9px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #f7f8f9 !important;
+    box-shadow: 0 8px 24px rgba(20,45,35,.14), 0 1px 4px rgba(0,0,0,.06) !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab="pages"],
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab="settings"] {
+    display: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab="chats"],
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab="updates"] {
+    flex: 0 0 auto !important;
+    width: 44px !important;
+    height: 40px !important;
+    min-width: 44px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #667781 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+    box-shadow: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button[data-tab].on {
+    background: transparent !important;
+    color: #111111 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .bn-pill .pl {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button .nav-label,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .nb,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav .nd {
+    display: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button svg,
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav button svg * {
+    width: 23px !important;
+    height: 23px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+    fill: none !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #app.chat-open #bnav {
+    display: none !important;
+  }
+}
+
+/* Unread badges stay white-on-dark in every panel, including channels. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .badge,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .ci .badge {
+  background: #111111 !important;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .badge *,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .ci .badge * {
+  color: #ffffff !important;
+}
+
+/* Empty-state and pagination actions need the same neutral contrast as the
+   rest of the white interface, including the redesign's boosted selectors. */
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn.on,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn.ghost {
+  background: #eeeeee !important;
+  background-color: #eeeeee !important;
+  background-image: none !important;
+  color: #111111 !important;
+  border-color: #dddddd !important;
+}
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn *,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn.on *,
+:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) :is(#app, #settings, #updates, #pages, #groups, #contacts, #upbar, #rx-root, #modal-root) .pgbtn.ghost * {
+  color: #111111 !important;
+}
+
+/* The profile is a separate floating action on small screens. The redesign's
+   boosted rail-only rule otherwise hides it along with the desktop rail. */
+@media (max-width: 760px) {
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile.rail-only {
+    position: fixed !important;
+    left: auto !important;
+    right: 16px !important;
+    bottom: calc(var(--sab) + 20px) !important;
+    top: auto !important;
+    display: flex !important;
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+    flex: 0 0 54px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: 0 8px 24px rgba(20,45,35,.13), 0 1px 4px rgba(0,0,0,.05) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 86 !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile .pl {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 54px !important;
+    height: 54px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+  :root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) #bnav #rail-profile .nav-av {
+    display: block !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    box-shadow: none !important;
   }
 }

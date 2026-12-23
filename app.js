@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGenerator, getMultiFactorResolver, sendEmailVerification, RecaptchaVerifier, PhoneAuthProvider, updatePhoneNumber, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, FacebookAuthProvider, TwitterAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByChild, orderByKey, limitToLast, limitToFirst, startAt, endAt, increment, onDisconnect, serverTimestamp, remove, orderByValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByChild, orderByKey, limitToLast, limitToFirst, startAt, startAfter, endAt, increment, onDisconnect, serverTimestamp, remove, orderByValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { getStorage, ref as sRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 import { getMessaging, getToken, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-messaging.js";
@@ -1394,7 +1394,7 @@ function renderChatListInner(){
     $('#pills [data-f=unread] span').textContent = unreadChats ? 'Unread ' + unreadChats : 'Unread';
     let unread = 0;
     Object.values(chats).forEach(c => { if (c && c.unreadCount > 0 && !c.hidden) unread += c.unreadCount; });
-    document.title = (unread ? `(${unread}) ` : '') + 'Haba Messenger';
+    document.title = (unread ? `(${unread}) ` : '') + 'Signal';
     setNavBadge(unreadChats);
   } catch {}
   clearTimeout(chatExpT);
@@ -1787,7 +1787,7 @@ $('#pill-add').onclick = e => {
 $('#btn-cam').onclick = () => $('#up-cam').click();
 
 /* ---------- Forest hero strip, Chats | Communities segments & search toggle ---------- */
-const HS_ADD_SVG = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(17,17,17,.05)" stroke="rgba(17,17,17,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+const HS_ADD_PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 function renderHeroStrip(){
   const box = document.getElementById('hero-strip'); if (!box || !me) return;
   try {
@@ -1807,25 +1807,30 @@ function renderHeroStrip(){
     });
     const sl = box.scrollLeft;
     const mine = liveStories(me.uid);
-    let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${HS_ADD_SVG}</button>`;
+    const myAv = String(uAvatar(me.uid) || '');
+    const myAvStyle = myAv ? `background-image:url('${cssUrl(myAv)}')` : '';
+    const myInit = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
+    let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update"><span class="hs-cover" style="${myAvStyle}">${myAv ? '' : `<span class="hs-init">${esc(myInit)}</span>`}</span><span class="hs-av hs-add-av">${HS_ADD_PLUS}</span><span class="hs-name">Create story</span></button>`;
     if (mine.length) {
       const latest = mine[mine.length - 1];
-      const avatar = String(uAvatar(me.uid) || '');
-      let preview = avatar ? `background-image:url('${cssUrl(avatar)}')` : '';
-      let mark = (String(uName(me.uid) || 'M').trim()[0] || 'M').toUpperCase();
-      if (latest.type === 'image' && latest.mediaURL) { preview = `background-image:url('${cssUrl(latest.mediaURL)}')`; mark = ''; }
-      else if (latest.type === 'video') { mark = ''; }
-      else if (latest.type === 'text') { preview = `background:${safeBg(latest.bgColor)}`; mark = (latest.text || 'Aa').trim().slice(0, 2) || 'Aa'; }
+      let preview = myAvStyle;
+      if (latest.type === 'image' && latest.mediaURL) preview = `background-image:url('${cssUrl(latest.mediaURL)}')`;
+      else if (latest.type === 'text') preview = `background:${safeBg(latest.bgColor)}`;
       const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-av"><i class="hs-pic" style="${preview}">${esc(mark)}${videoBadge}</i></span><span class="hs-name">My status</span></button>`;
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}"></span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
     }
     html += uids.map(uid => {
       let nm = uid, first = uid;
       try { nm = String(uName(uid) || uid); } catch {}
       first = (nm || uid).trim().split(/\s+/)[0] || nm;
       const avData = storyAvatarData(uid);
-      const fallback = !avData.hasStatus && !uAvatar(uid) ? esc((first[0] || '?').toUpperCase()) : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-av"><i class="hs-pic" style="${avData.style}">${avData.inner || fallback}</i></span><span class="hs-name">${esc(first)}</span></button>`;
+      const av = String(uAvatar(uid) || '');
+      const avStyle = av ? `background-image:url('${cssUrl(av)}')` : '';
+      const cover = avData.style || avStyle || 'background:var(--chip-bg)';
+      const coverInit = (!avData.style && !av) ? `<span class="hs-init">${esc((first[0] || '?').toUpperCase())}</span>` : '';
+      const latestStory = liveStories(uid).at(-1);
+      const videoBadge = latestStory && latestStory.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
     const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');
@@ -3711,31 +3716,63 @@ function goChat(uid){
   if (contactsHist) { contactsHist = false; hideContacts(); if (!chatHist) { history.replaceState({ hmChat: 1 }, ''); chatHist = true; } }
   openThread(uid);
 }
+/* The "New chat" screen lists every account on Haba, a page at a time. */
+const PEOPLE_PAGE = 24;
+let dirPage = 0, dirStartKeys = [null], dirLastKey = null, dirHasMore = false, dirIds = [], dirQ = '', dirTotal = null, dirSeq = 0;
+function dirReset(){ dirPage = 0; dirStartKeys = [null]; dirLastKey = null; dirHasMore = false; dirIds = []; dirTotal = null; }
 async function openContacts(){
   $('#contacts').classList.remove('hidden'); $('#ct-q').value = ''; $('#ct-sw').classList.add('hidden');
+  $('#ct-title').textContent = 'People on Signal';
   if (!contactsHist) { history.pushState({ hmContacts: 1 }, ''); contactsHist = true; }
+  dirReset(); dirQ = '';
   $('#ct-list').innerHTML = '<div class="spin"></div>';
+  loadPeople(0);
+}
+async function loadPeople(dir){                                    // dir: -1 previous, 1 next, 0 (re)load current
+  if (!me) return;
+  if (dir === 1 && !dirHasMore) return;
+  if (dir === -1 && dirPage <= 0) return;
+  const seq = ++dirSeq;
+  const page = dir === 1 ? dirPage + 1 : (dir === -1 ? dirPage - 1 : dirPage);
+  const start = dir === 1 ? dirLastKey : dirStartKeys[page];
   try {
-    const [cs, bs] = await Promise.all([get(ref(db, `contacts/${me.uid}`)), get(ref(db, `blocks/${me.uid}`))]);
-    contactIds = []; cs.forEach(c => { if (c.val() && c.key !== me.uid && c.key !== AI_UID) contactIds.push(c.key); });
-    blockedIds = new Set(); bs.forEach(c => { if (c.val() === true) blockedIds.add(c.key); });
-  } catch { $('#ct-list').innerHTML = '<div class="empty">Couldn’t load contacts.</div>'; return; }
-  await Promise.all(contactIds.map(loadUser));
-  renderContacts();
+    let q = query(ref(db, 'usernames'), orderByKey(), limitToFirst(PEOPLE_PAGE + 1));
+    if (dirQ) q = query(q, endAt(dirQ + '\uf8ff'));
+    if (start) q = query(q, startAfter(start)); else if (dirQ) q = query(q, startAt(dirQ));
+    const firstLoad = dirTotal == null && !dirQ;
+    const totalP = firstLoad ? get(ref(db, 'usernames')).then(s => { dirTotal = s.size; }).catch(() => {}) : Promise.resolve();
+    const bs = firstLoad ? get(ref(db, `blocks/${me.uid}`)).catch(() => null) : Promise.resolve(null);
+    const cs = firstLoad ? get(ref(db, `contacts/${me.uid}`)).catch(() => null) : Promise.resolve(null);
+    const [sn, bsn, csn] = await Promise.all([get(q), bs, cs]);
+    if (seq !== dirSeq) return;                                    // a newer page request won the race
+    if (bsn) { blockedIds = new Set(); bsn.forEach(c => { if (c.val() === true) blockedIds.add(c.key); }); }
+    if (csn) { contactIds = []; csn.forEach(c => { if (c.val() && c.key !== me.uid && c.key !== AI_UID) contactIds.push(c.key); }); }
+    await totalP;
+    const entries = [];
+    sn.forEach(c => { if (typeof c.val() === 'string') entries.push({ key: c.key, uid: c.val() }); });
+    const more = entries.length > PEOPLE_PAGE;
+    if (more) entries.pop();
+    dirIds = entries.map(e => e.uid).filter(u => u !== me.uid && !blockedIds.has(u));
+    dirLastKey = entries.length ? entries[entries.length - 1].key : null;
+    dirPage = page; dirStartKeys[page] = start; dirHasMore = more;
+    await Promise.all(dirIds.map(loadUser));
+    if (seq !== dirSeq) return;
+    renderContacts();
+  } catch { if (seq === dirSeq) { dirSeq++; $('#ct-list').innerHTML = '<div class="empty">Couldn’t load people.</div>'; } }
 }
 function renderContacts(){
   const root = $('#contacts'); if (root.classList.contains('hidden') || !me) return;
-  const q = $('#ct-q').value.trim().toLowerCase();
-  $('#ct-count').textContent = contactIds.length + (contactIds.length === 1 ? ' contact' : ' contacts');
-  const nm = uid => uName(uid).toLowerCase();
-  const list = contactIds.filter(uid => !q || nm(uid).includes(q) || (users[uid]?.username || '').toLowerCase().includes(q)).sort((a, b) => nm(a).localeCompare(nm(b)));
+  const q = $('#ct-q').value.trim().toLowerCase().replace(/^@/, '');
+  dirQ = q;
+  $('#ct-count').textContent = (!q && dirTotal != null ? dirTotal + ' people · ' : '') + 'Page ' + (dirPage + 1);
   const sub = uid => blockedIds.has(uid) ? 'Blocked. Tap to unblock' : ((canSeeAbout(uid) && users[uid]?.bio) ? String(users[uid].bio).split('\n')[0] : (users[uid]?.username ? '@' + users[uid].username : ''));
-  const row = (uid, name, s2) => `<div class="crow${blockedIds.has(uid) ? ' blocked' : ''}" data-uid="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b>${esc(name)}${vbadge(uid)}</b>${s2 ? `<span>${esc(s2)}</span>` : ''}</div></div>`;
+  const row = uid => `<div class="crow${blockedIds.has(uid) ? ' blocked' : ''}" data-uid="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b>${esc(uName(uid))}${vbadge(uid)}</b><span>${esc(sub(uid))}</span></div></div>`;
   let html = q ? '' : `<div class="crow" data-act="newc"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERPLUS}</svg></div><div class="mid"><b>New contact</b><span>Find a friend by username</span></div></div>`;
   if (!q) html += `<div class="crow" data-act="sync"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERS}</svg></div><div class="mid"><b>Sync phone contacts</b><span>Find people in your phonebook who are on Haba</span></div></div>`;
-  html += '<div class="csec">Contacts on Haba</div>';
-  if (!q || 'my account you message yourself'.includes(q)) html += row(me.uid, ((users[me.uid]?.username ? '@' + users[me.uid].username : users[me.uid]?.name || 'My Account')) + ' (You)', 'Message yourself');
-  html += list.length ? list.map(uid => row(uid, uName(uid), sub(uid))).join('') : (q ? emptyState('search', 'No contacts found', 'Try a different name or username.') : emptyState('people', 'No contacts yet', 'Add friends by username to start chatting.', 'Add a contact', 'contact'));
+  html += '<div class="csec">People on Haba</div>';
+  const ids = dirIds.filter(u => !blockedIds.has(u));
+  html += ids.length ? ids.map(row).join('') : (q ? emptyState('search', 'No people found', 'Try a different name or username.') : emptyState('people', 'No one else here yet', 'Invite friends to Haba to start chatting.'));
+  html += `<div class="pgbar"><button class="pgbtn ghost" data-pg="-1"${dirPage === 0 ? ' disabled' : ''}>Previous</button><span class="pginfo">Page ${dirPage + 1}</span><button class="pgbtn" data-pg="1"${dirHasMore ? '' : ' disabled'}>Next</button></div>`;
   $('#ct-list').innerHTML = html;
 }
 async function unblockContact(uid){
@@ -5234,10 +5271,13 @@ syncNav();
 })();
 
 $('#ct-back').onclick = closeContacts;
-$('#ct-searchbtn').onclick = () => { const w = $('#ct-sw'); w.classList.toggle('hidden'); if (w.classList.contains('hidden')) { $('#ct-q').value = ''; renderContacts(); } else $('#ct-q').focus(); };
-$('#ct-q').addEventListener('input', renderContacts);
+$('#ct-searchbtn').onclick = () => { const w = $('#ct-sw'); w.classList.toggle('hidden'); if (w.classList.contains('hidden')) { $('#ct-q').value = ''; dirReset(); dirQ = ''; $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(0); } else $('#ct-q').focus(); };
+let ctSearchT = null;
+$('#ct-q').addEventListener('input', () => { clearTimeout(ctSearchT); ctSearchT = setTimeout(() => { dirReset(); dirQ = $('#ct-q').value.trim().toLowerCase().replace(/^@/, ''); $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(0); }, 300); });
 $('#ct-list').addEventListener('click', e => {
   if (ctLpFired) { ctLpFired = false; return; }
+  const pg = e.target.closest('[data-pg]');
+  if (pg) { const d = Number(pg.dataset.pg); if (!pg.disabled) { $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(d); } return; }
   const r = e.target.closest('.crow'); if (!r) return;
   if (r.dataset.act === 'newc') return addContactModal();
   if (r.dataset.act === 'sync') return syncPhoneContacts();
@@ -5261,10 +5301,11 @@ async function contactSheet(uid){
   await loadUser(uid);
   const bl = blockedIds.has(uid);
   const ov = modal(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="av sm" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><b>${esc(uName(uid))}${vbadge(uid)}</b></div>
-    <button class="sh" id="cc-msg">Message</button><button class="sh" id="cc-block">${bl ? 'Unblock' : 'Block'}</button><button class="sh danger" id="cc-rm">Remove contact</button>`);
+    <button class="sh" id="cc-msg">Message</button><button class="sh" id="cc-block">${bl ? 'Unblock' : 'Block'}</button>${contactIds.includes(uid) ? '<button class="sh danger" id="cc-rm">Remove contact</button>' : ''}`);
   ov.querySelector('#cc-msg').onclick = () => { closeModal(); if (bl) toast('Unblock to send messages'); else goChat(uid); };
   ov.querySelector('#cc-block').onclick = () => { closeModal(); set(ref(db, `blocks/${me.uid}/${uid}`), bl ? null : true).then(() => { bl ? blockedIds.delete(uid) : blockedIds.add(uid); renderContacts(); toast(bl ? 'Unblocked' : 'Blocked'); }).catch(() => toast('Couldn’t update')); };
-  ov.querySelector('#cc-rm').onclick = () => { closeModal(); set(ref(db, `contacts/${me.uid}/${uid}`), null).then(() => { contactIds = contactIds.filter(x => x !== uid); renderContacts(); toast('Contact removed'); }).catch(() => toast('Couldn’t remove contact')); };
+  const rm = ov.querySelector('#cc-rm');
+  if (rm) rm.onclick = () => { closeModal(); set(ref(db, `contacts/${me.uid}/${uid}`), null).then(() => { contactIds = contactIds.filter(x => x !== uid); renderContacts(); toast('Contact removed'); }).catch(() => toast('Couldn’t remove contact')); };
 }
 /* =============== PHONEBOOK SYNC (native Contact Picker with wrapper-safe fallback) =============== */
 const contactPickerOK = 'contacts' in navigator && 'ContactsManager' in window;

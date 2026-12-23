@@ -76,7 +76,11 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 .hero-bar .hero-ic, .hero-bar .icon.hero-ic {
   width:40px; height:40px; border-radius:50%; color:var(--text); background:transparent;
 }
-.hero-bar .hero-ic svg, .hero-bar .icon.hero-ic svg { stroke:var(--text); fill:none; }
+.hero-bar .hero-ic svg, .hero-bar .icon.hero-ic svg {
+  width:24px; height:24px; stroke:var(--text); fill:none; stroke-width:2.5;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#side #btn-hero-search.hero-ic svg circle { stroke:var(--text); fill:none; }
 #side #btn-settings.hero-ic svg circle { fill:var(--text); stroke:none; }
 .hero-bar .hero-ic:hover, .hero-bar .hero-ic:focus-visible { background:var(--chip-bg); outline:none; }
 #side .hero-util { display:none; }
@@ -145,7 +149,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 
 /* FAB */
 #side #fab {
-  bottom:calc(96px + var(--sab)); right:18px;
+  bottom:calc(20px + var(--sab)); right:18px;
   border-radius:20px; background:var(--primary); color:var(--inverse);
   box-shadow:0 10px 26px rgba(0,0,0,.35);
 }
@@ -206,6 +210,7 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 
 /* ---------- Bottom nav (floating bar) */
 #bnav {
+  display:none;
   position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; height:auto;
   max-width:none; margin:0; transform:none; z-index:90;
   flex-direction:row; align-items:center; justify-content:center; gap:2px;
@@ -267,6 +272,10 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
 #updates, #pages, #groups, #contacts, #settings {
   background:var(--bg); color:var(--text);
 }
+#contacts #ct-count { color:var(--muted); }
+.pgbar { display:flex; align-items:center; justify-content:center; gap:14px; padding:14px 18px calc(22px + var(--sab)); }
+.pgbar .pginfo { color:var(--muted); font-size:13px; font-weight:600; }
+.pgbtn:disabled { opacity:.45; cursor:default; }
 .pill, .ch-chip, .cchip {
   background:var(--chip-bg); color:var(--chip-text); border:0; border-radius:999px;
 }
@@ -293,6 +302,6 @@ input, textarea, .field { color:var(--text); }
   .hero-title { font-size:27px; }
 }
 @media (min-width:761px) {
-  #main { padding-bottom:calc(84px + var(--sab)); }
-  #updates, #pages, #groups, #contacts, #settings { padding-bottom:calc(84px + var(--sab)); }
+  #main { padding-bottom:calc(24px + var(--sab)); }
+  #updates, #pages, #groups, #contacts, #settings { padding-bottom:calc(24px + var(--sab)); }
 }

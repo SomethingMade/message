@@ -24,7 +24,7 @@
     if (kind === 'group') {
       inner = '<circle cx="35" cy="41" r="13" fill="#f5cbb6"/><path d="M16 79c2-17 11-25 23-25s20 8 22 25" fill="#8bd3c7"/><path d="M23 38c0-12 23-15 25 1-8-4-17-4-25-1Z" fill="#2d201b"/><circle cx="64" cy="38" r="15" fill="#d99b78"/><path d="M40 78c2-20 12-29 25-29s22 10 23 29" fill="#fff"/><path d="M49 34c1-17 28-18 30 2-9-7-20-7-30-2Z" fill="#2d2420"/>';
     } else if (kind === 'ai') {
-      inner = '<circle cx="48" cy="48" r="31" fill="#00a884" opacity=".2"/><path d="m48 20 6.8 19.2L74 46l-19.2 6.8L48 72l-6.8-19.2L22 46l19.2-6.8Z" fill="#00a884"/><circle cx="67" cy="28" r="4" fill="#fff"/>';
+      inner = '<circle cx="48" cy="48" r="31" fill="#111111" opacity=".2"/><path d="m48 20 6.8 19.2L74 46l-19.2 6.8L48 72l-6.8-19.2L22 46l19.2-6.8Z" fill="#111111"/><circle cx="67" cy="28" r="4" fill="#fff"/>';
     } else {
       inner = `<ellipse cx="48" cy="101" rx="31" ry="31" fill="${shirt}"/><path d="M43 59h10v13H43z" fill="${skin}"/><circle cx="48" cy="41" r="18" fill="${skin}"/><path d="M30 40c-1-17 9-24 20-23 11 1 18 9 16 24-4-9-11-13-21-13-5 4-10 8-15 12Z" fill="${hair}"/><circle cx="41.5" cy="42" r="1.5" fill="#2d2520"/><circle cx="54.5" cy="42" r="1.5" fill="#2d2520"/><path d="M43 50c3 2.5 7 2.5 10 0" stroke="#9b5d4c" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     }
@@ -42,7 +42,7 @@
     josh: avatar('#c2d4f7', '#7899dc', '#d59673', '#513424', '#0e7490'),
     group: avatar('#90e0c7', '#28a882', '#d99b78', '#2d2420', '#fff', 'group'),
     family: avatar('#ffd18c', '#f0a44b', '#d99b78', '#2d2420', '#fff', 'group'),
-    ai: avatar('#162d28', '#081f1b', '', '', '', 'ai'),
+    ai: avatar('#eeeeee', '#dddddd', '', '', '', 'ai'),
     weekend: avatar('#8de0e8', '#3ca6c4', '#d99b78', '#2d2420', '#fff', 'group')
   };
 
@@ -61,7 +61,7 @@
     return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><circle cx="80" cy="80" r="66" fill="${bg}"/><text x="80" y="105" font-size="78" text-anchor="middle" font-family="sans-serif">${emoji}</text></svg>`);
   }
 
-  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#0A84FF" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const badge = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#111111" d="M11 1.7 13.3 4l3.2-.4.8 3.1 2.7 1.8-1.3 2.9 1.3 2.9-2.7 1.8-.8 3.1-3.2-.4L11 21l-2.3-2.2-3.2.4-.8-3.1L2 14.3l1.3-2.9L2 8.5l2.7-1.8.8-3.1 3.2.4Z"/><path d="m7.4 11.2 2.2 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const singleTick = '<svg viewBox="0 0 18 14" aria-hidden="true"><path d="m3 7 4 4L15 3"/></svg>';
   const doubleTick = '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m1.5 7.5 4 4L15 2M8 11l1.7 1.6L20 2.5"/></svg>';
 
@@ -88,10 +88,10 @@
       { id: 'a8', mine: false, text: 'That sounds perfect — see you Friday! 😊', t: now - 3 * MIN }
     ] },
     { id: 'family', group: true, name: 'Family 🏡', groupSub: 'Mum, Dad, Lerato, Sipho and you', av: AV.family, ts: now - 8 * MIN, unread: 4, pinned: true, messages: [
-      { id: 'f1', mine: false, sender: 'Mum', authorId: 'mum', text: 'Sundays lunch at ours this week 🥘 Everyone is invited!', t: now - 4 * HOUR, color: '#c026d3' },
-      { id: 'f2', mine: false, sender: 'Lerato Ndlovu', authorId: 'lerato', text: 'I’m bringing dessert 🍰', t: now - 3.7 * HOUR, color: '#0891b2' },
+      { id: 'f1', mine: false, sender: 'Mum', authorId: 'mum', text: 'Sundays lunch at ours this week 🥘 Everyone is invited!', t: now - 4 * HOUR, color: '#555555' },
+      { id: 'f2', mine: false, sender: 'Lerato Ndlovu', authorId: 'lerato', text: 'I’m bringing dessert 🍰', t: now - 3.7 * HOUR, color: '#555555' },
       { id: 'f3', mine: true, text: 'I’ll pick up drinks and salad 🙋', t: now - 2 * HOUR, seen: true },
-      { id: 'f4', mine: false, sender: 'Sipho Ndlovu', authorId: 'sipho', text: 'Perfect, I’ll help Dad with the braai 🔥', t: now - 8 * MIN, color: '#00a884' }
+      { id: 'f4', mine: false, sender: 'Sipho Ndlovu', authorId: 'sipho', text: 'Perfect, I’ll help Dad with the braai 🔥', t: now - 8 * MIN, color: '#111111' }
     ] },
     { id: 'lerato', ts: now - 28 * MIN, unread: 0, messages: [
       { id: 'l1', mine: true, text: 'Did you get a chance to look at the new moodboard?', t: now - 2 * HOUR, seen: true },
@@ -116,41 +116,41 @@
       { id: 's2', mine: true, text: 'Got it — meet you there at 5!', t: now - 25.8 * HOUR, seen: true }
     ] },
     { id: 'bookclub', group: true, archived: true, name: 'Book Club 📚', groupSub: '8 members', av: AV.group, ts: now - 5 * DAY, unread: 0, messages: [
-      { id: 'bc1', mine: false, sender: 'Zanele Dube', authorId: 'zanele', text: 'Our next book is here: Half of a Yellow Sun 📖', t: now - 5 * DAY, color: '#db2777' },
+      { id: 'bc1', mine: false, sender: 'Zanele Dube', authorId: 'zanele', text: 'Our next book is here: Half of a Yellow Sun 📖', t: now - 5 * DAY, color: '#555555' },
       { id: 'bc2', mine: true, text: 'Adding it to my list now!', t: now - 4.9 * DAY, seen: true }
     ] }
   ];
   const chatById = id => chats.find(c => c.id === id);
 
   const stories = [
-    { uid: 'amina', items: [{ bg: 'linear-gradient(145deg,#f7a34b,#e63e6d 55%,#6b2ca5)', text: 'Friday plans loading… 🌅✨', time: now - 45 * MIN, cap: 'Can’t wait!' }] },
-    { uid: 'lerato', items: [{ bg: 'linear-gradient(145deg,#0ea5e9,#6366f1)', text: 'Coffee first, inbox later ☕', time: now - 2 * HOUR, cap: 'Morning ritual' }] },
-    { uid: 'thabo', items: [{ img: scenePhoto(1), bg: '#102a43', text: '', time: now - 3.5 * HOUR, cap: 'What a view today 🙌' }] },
-    { uid: 'zanele', items: [{ bg: 'linear-gradient(145deg,#10b981,#065f46)', text: 'Small steps.\nBig changes. 🌱', time: now - 7 * HOUR, cap: 'Seen at the studio' }] },
-    { uid: 'mum', items: [{ img: scenePhoto(2), bg: '#25173a', text: '', time: now - 16 * HOUR, cap: 'Sunset from home 💜' }] }
+    { uid: 'amina', items: [{ bg: 'linear-gradient(145deg,#ffffff,#f0f0f0)', text: 'Friday plans loading… 🌅✨', time: now - 45 * MIN, cap: 'Can’t wait!' }] },
+    { uid: 'lerato', items: [{ bg: 'linear-gradient(145deg,#fafafa,#e5e5e5)', text: 'Coffee first, inbox later ☕', time: now - 2 * HOUR, cap: 'Morning ritual' }] },
+    { uid: 'thabo', items: [{ img: scenePhoto(1), bg: '#f4f4f4', text: '', time: now - 3.5 * HOUR, cap: 'What a view today 🙌' }] },
+    { uid: 'zanele', items: [{ bg: 'linear-gradient(145deg,#f5f5f5,#dddddd)', text: 'Small steps.\nBig changes. 🌱', time: now - 7 * HOUR, cap: 'Seen at the studio' }] },
+    { uid: 'mum', items: [{ img: scenePhoto(2), bg: '#f4f4f4', text: '', time: now - 16 * HOUR, cap: 'Sunset from home 💜' }] }
   ];
   let myStories = [];
   const seenStories = new Set();
 
   const channels = [
-    { id: 'tech', name: 'TechZA Daily', category: 'Technology', about: 'South Africa’s tech news, startups and gadgets — in your feed.', followers: 28410, verified: true, follow: true, unread: 2, color1: '#0ea5e9', color2: '#1d4ed8', initials: 'TZ', last: 'New: SA developers are building world-class fintech tools', ts: now - 11 * MIN, posts: [
+    { id: 'tech', name: 'TechZA Daily', category: 'Technology', about: 'South Africa’s tech news, startups and gadgets — in your feed.', followers: 28410, verified: true, follow: true, unread: 2, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'TZ', last: 'New: SA developers are building world-class fintech tools', ts: now - 11 * MIN, posts: [
       { text: 'Good morning 👋 Here’s what’s happening in South African tech today.', t: now - 3 * HOUR, rx: ['👍 42', '❤️ 19'] },
       { text: 'New: SA developers are building world-class fintech tools — a look inside three startups making payments simpler across Africa.', t: now - 11 * MIN, rx: ['🔥 56', '👍 23'] }
     ] },
-    { id: 'local', name: 'Johannesburg Weekend', category: 'Local life', about: 'Markets, live music, food spots and things to do around Jozi.', followers: 19280, verified: false, follow: true, unread: 0, color1: '#f97316', color2: '#dc2626', initials: 'JW', last: 'Saturday market guide: 8 spots worth waking up early for', ts: now - 45 * MIN, posts: [
+    { id: 'local', name: 'Johannesburg Weekend', category: 'Local life', about: 'Markets, live music, food spots and things to do around Jozi.', followers: 19280, verified: false, follow: true, unread: 0, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'JW', last: 'Saturday market guide: 8 spots worth waking up early for', ts: now - 45 * MIN, posts: [
       { img: scenePhoto(0), text: 'Weekend plans? Save this list.', t: now - 4 * HOUR, rx: ['😍 31'] },
       { text: 'Saturday market guide: 8 spots worth waking up early for — from fresh sourdough to handmade ceramics.', t: now - 45 * MIN, rx: ['❤️ 28', '🔥 12'] }
     ] },
-    { id: 'music', name: 'Mzansi Sounds', category: 'Music', about: 'New drops, rising artists and playlists from Mzansi.', followers: 64100, verified: true, follow: false, color1: '#9333ea', color2: '#db2777', initials: 'MS', last: 'Friday playlist: amapiano essentials 🎶', ts: now - 2 * HOUR, posts: [
+    { id: 'music', name: 'Mzansi Sounds', category: 'Music', about: 'New drops, rising artists and playlists from Mzansi.', followers: 64100, verified: true, follow: false, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'MS', last: 'Friday playlist: amapiano essentials 🎶', ts: now - 2 * HOUR, posts: [
       { text: 'Friday playlist: amapiano essentials 🎶 Five tracks to start the weekend right.', t: now - 2 * HOUR, rx: ['🔥 120', '❤️ 89'] }
     ] },
-    { id: 'sport', name: 'Bafana Nation', category: 'Sports', about: 'Match updates, fixtures and supporter stories.', followers: 42800, verified: true, follow: false, color1: '#16a34a', color2: '#166534', initials: 'BN', last: 'Starting XI announced for Saturday’s match', ts: now - 6 * HOUR, posts: [
+    { id: 'sport', name: 'Bafana Nation', category: 'Sports', about: 'Match updates, fixtures and supporter stories.', followers: 42800, verified: true, follow: false, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'BN', last: 'Starting XI announced for Saturday’s match', ts: now - 6 * HOUR, posts: [
       { text: 'Starting XI announced for Saturday’s match. Drop your predictions below 👇', t: now - 6 * HOUR, rx: ['⚽ 75'] }
     ] },
-    { id: 'food', name: 'Mzanzi Kitchen', category: 'Food', about: 'Home recipes with bold local flavour.', followers: 15620, verified: false, follow: false, color1: '#ea580c', color2: '#9a3412', initials: 'MK', last: 'The crispiest braai broodjie — three ways', ts: now - 20 * HOUR, posts: [
+    { id: 'food', name: 'Mzanzi Kitchen', category: 'Food', about: 'Home recipes with bold local flavour.', followers: 15620, verified: false, follow: false, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'MK', last: 'The crispiest braai broodjie — three ways', ts: now - 20 * HOUR, posts: [
       { text: 'The crispiest braai broodjie — three ways. Save this for Saturday 🔥', t: now - 20 * HOUR, rx: ['😍 41'] }
     ] },
-    { id: 'travel', name: 'Explore Mzansi', category: 'Travel', about: 'Hidden gems, road trips and weekend escapes.', followers: 33750, verified: true, follow: false, color1: '#0d9488', color2: '#115e59', initials: 'EM', last: '5 coastal drives you need to take this summer', ts: now - 30 * HOUR, posts: [
+    { id: 'travel', name: 'Explore Mzansi', category: 'Travel', about: 'Hidden gems, road trips and weekend escapes.', followers: 33750, verified: true, follow: false, color1: '#f5f5f5', color2: '#e5e5e5', initials: 'EM', last: '5 coastal drives you need to take this summer', ts: now - 30 * HOUR, posts: [
       { img: scenePhoto(1), text: '5 coastal drives you need to take this summer 🌊', t: now - 30 * HOUR, rx: ['😍 67', '🔥 14'] }
     ] }
   ];
@@ -431,10 +431,10 @@
       const whoKey = m.authorId || (out ? 'me' : c.id);
       const firstRun = !prevSender || prevSender !== whoKey || !lastDayKey || dayLabel(m.t) !== lastDayLabel;
       prevSender = whoKey;
-      const nameHtml = c.group && !out ? `<div class="gname" style="color:${m.color || '#008069'}">${esc(m.sender || personById(m.authorId).name)}</div>` : '';
+      const nameHtml = c.group && !out ? `<div class="gname" style="color:${m.color || '#555555'}">${esc(m.sender || personById(m.authorId).name)}</div>` : '';
       let inner = nameHtml;
       if (m.quote) inner += `<div class="quote"><b>${esc(m.quote.who)}</b>${et(m.quote.text)}</div>`;
-      if (m.img) inner += `<span class="iw" data-img="${m.id}"><img src="${m.img}" alt="Photo shared in chat" style="min-height:0;background:#dfe8e5"></span>`;
+      if (m.img) inner += `<span class="iw" data-img="${m.id}"><img src="${m.img}" alt="Photo shared in chat" style="min-height:0;background:#f4f4f4"></span>`;
       if (m.sticker) inner += `<img class="stk-img" src="${m.sticker}" alt="Sticker">`;
       if (m.voice) {
         const heights = [32, 50, 78, 44, 92, 64, 40, 88, 56, 34, 70, 95, 54, 30, 64, 84, 48, 72, 90, 40, 62, 76, 36, 55, 88, 48, 68, 38, 74, 52];
@@ -467,7 +467,7 @@
       let txt = replyPool[Math.floor(Math.random() * replyPool.length)];
       if (uid === AI_ID) txt = `Here’s a quick way to think about that:\n\n• Start with the smallest useful first step\n• Keep it simple and clear\n• Build on what you already like\n\nFor “${(text || '').slice(0, 55)}”, I’d start with one small goal today and make a plan for tomorrow.`;
       else if (/friday|dinner|book/i.test(text)) txt = 'Sounds great — 6:30 is booked! I’ll share the details here. 😊';
-      const m = { id: 'r' + Date.now(), mine: false, text: txt, t: Date.now(), authorId: uid, sender: personById(uid).name, color: '#008069' };
+      const m = { id: 'r' + Date.now(), mine: false, text: txt, t: Date.now(), authorId: uid, sender: personById(uid).name, color: '#555555' };
       c.messages.push(m); c.ts = m.t;
       if (activeId === uid) { renderMessages(true); paintHeader(); } else c.unread = (c.unread || 0) + 1;
       renderChatList();
@@ -794,7 +794,7 @@
     try {
       const all = stories.filter(s => s && s.items && s.items.length).map(s => s.uid).filter((v, i, a) => a.indexOf(v) === i);
       const sl = box.scrollLeft;
-      const addSvg = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
+      const addSvg = '<span class="hs-av hs-add-av"><svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="25.5" fill="rgba(17,17,17,.05)" stroke="rgba(17,17,17,.86)" stroke-width="2" stroke-dasharray="3.5 3.7" stroke-linecap="round"/><path d="M28 20.5v15M20.5 28h15" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round"/></svg></span><span class="hs-name">Add</span>';
       let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update">${addSvg}</button>`;
       html += all.map(uid => {
         const p = personById(uid), name = String(p.name || uid), first = name.trim().split(/\s+/)[0] || name;
@@ -909,7 +909,7 @@
 
   /* ---------- Updates / Status ---------- */
   function ringHtml(unseenCount) {
-    const color = unseenCount ? '#00a884' : '#8696a0';
+    const color = unseenCount ? '#111111' : '#777777';
     return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="${color}" stroke-width="3"/></svg>`;
   }
   function renderUpdates() {
@@ -940,7 +940,7 @@
   $('#up-text').onclick = openTextStatus;
   $('#up-cam').onclick = () => $('#up-file').click();
   function openTextStatus() {
-    const bgs = ['#7c3aed', '#db2777', '#0ea5e9', '#059669', '#ea580c', '#111827'];
+    const bgs = ['#ffffff', '#fafafa', '#f5f5f5', '#f0f0f0', '#eeeeee', '#e5e5e5'];
     let bg = bgs[0];
     const s = $('#stx'); s.classList.remove('hidden'); s.style.background = bg;
     $('#stx-input').value = ''; $('#stx-input').style.fontFamily = 'inherit';
@@ -953,13 +953,14 @@
   $('#stx-close').onclick = () => $('#stx').classList.add('hidden');
   $('#stx-post').onclick = () => {
     const text = $('#stx-input').value.trim(); if (!text) return toast('Type a status update first');
-    myStories.push({ bg: $('#stx').style.background || '#7c3aed', text, t: Date.now(), time: Date.now(), cap: '' });
+    myStories.push({ bg: $('#stx').style.background || '#f0f0f0', text, t: Date.now(), time: Date.now(), cap: '' });
     $('#stx').classList.add('hidden'); renderUpdates(); toast('Status shared');
   };
   $('#up-file').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    myStories.push({ img: URL.createObjectURL(f), bg: '#111', text: '', t: Date.now(), time: Date.now(), cap: '' });
-    renderUpdates(); toast('Photo status shared');
+    const url = URL.createObjectURL(f), isVideo = f.type.startsWith('video/');
+    myStories.push({ img: isVideo ? '' : url, video: isVideo ? url : '', bg: '#f0f0f0', text: '', t: Date.now(), time: Date.now(), cap: '' });
+    renderUpdates(); toast(isVideo ? 'Video status shared' : 'Photo status shared');
   });
 
   let svState = null, svTimer = 0;
@@ -978,9 +979,10 @@
     $('#sv-av').style.backgroundImage = `url('${p.av}')`;
     $('#sv-name').textContent = p.name; $('#sv-time').textContent = ago(item.time || item.t || now);
     const stage = $('#sv-stage');
-    if (item.img) stage.innerHTML = `<img src="${item.img}" alt="Status photo">`;
+    if (item.video) stage.innerHTML = `<video src="${item.video}" alt="Status video" controls playsinline></video>`;
+    else if (item.img) stage.innerHTML = `<img src="${item.img}" alt="Status photo">`;
     else { stage.innerHTML = `<div class="svt" style="font-family:inherit">${et(item.text || '')}</div>`; }
-    stage.style.background = item.bg || '#111'; stage.style.padding = item.img ? '0' : '28px';
+    stage.style.background = item.bg || '#f0f0f0'; stage.style.padding = (item.img || item.video) ? '0' : '28px';
     $('#sv-cap').textContent = item.cap || ''; $('#sv-cap').classList.toggle('hidden', !item.cap);
     $('#sv-cc').textContent = st.uid === 'me' ? 'Seen by ' + (18 + st.list.length * 7) + ' contacts' : 'Reply to ' + p.name.split(' ')[0];
     $('#sv-like').classList.toggle('hidden', st.uid === 'me'); $('#sv-cm').classList.toggle('hidden', false);
@@ -997,7 +999,7 @@
     else if (!goNext && svState.i > 0) { svState.i--; renderStoryItem(); }
     else if (goNext) closeStory();
   };
-  $('#sv-like').onclick = e => { e.currentTarget.style.color = '#ff4d79'; e.currentTarget.style.transform = 'scale(1.2)'; setTimeout(() => e.currentTarget.style.transform = '', 200); toast('Reaction sent'); };
+  $('#sv-like').onclick = e => { e.currentTarget.style.color = '#111111'; e.currentTarget.style.transform = 'scale(1.2)'; setTimeout(() => e.currentTarget.style.transform = '', 200); toast('Reaction sent'); };
   $('#sv-cm').onclick = () => {
     if (!svState) return;
     if (svState.uid === 'me') return toast($('#sv-cc').textContent);
@@ -1057,7 +1059,7 @@
     const ov = modal('<h3>Create a channel</h3><input class="field" id="pc-nm" placeholder="Channel name" maxlength="60"><input class="field" id="pc-ab" placeholder="Tell followers what you’ll share" maxlength="180"><button class="btn" id="pc-save" style="width:100%">Create channel</button>');
     ov.querySelector('#pc-save').onclick = () => {
       const name = ov.querySelector('#pc-nm').value.trim(); if (!name) return toast('Give your channel a name');
-      const ch = { id: 'ch' + Date.now(), name, about: ov.querySelector('#pc-ab').value.trim() || 'A new channel on Haba', category: 'Community', followers: 1, verified: false, follow: true, unread: 0, color1: '#10b981', color2: '#047857', initials: name.slice(0, 2).toUpperCase(), last: 'Channel created', ts: Date.now(), posts: [{ text: 'Welcome! This channel is now live 🎉', t: Date.now(), rx: ['🎉 1'] }] };
+      const ch = { id: 'ch' + Date.now(), name, about: ov.querySelector('#pc-ab').value.trim() || 'A new channel on Haba', category: 'Community', followers: 1, verified: false, follow: true, unread: 0, color1: '#f5f5f5', color2: '#e5e5e5', initials: name.slice(0, 2).toUpperCase(), last: 'Channel created', ts: Date.now(), posts: [{ text: 'Welcome! This channel is now live 🎉', t: Date.now(), rx: ['🎉 1'] }] };
       channels.unshift(ch); pgTab = 'fol'; curChannel = ch.id; closeModal(); showTab('pages'); renderChannels();
     };
   };
@@ -1099,7 +1101,7 @@
         ${label('Privacy')}${row('receipts', 'eye', 'Read receipts', 'Show blue double ticks when messages are read', on('hm-receipts'))}${row('online', 'user', 'Online status', 'Show contacts when you are online', on('hm-online'))}${row('lock', 'lock', 'App lock', 'Unlock with your device PIN or fingerprint')}${row('privacy', 'shield', 'Privacy checkup', 'Control who can see your info')}
         ${label('Notifications')}${row('notif', 'bell', 'Message notifications', 'Show notifications for new messages', on('hm-notif'))}${row('sound', 'bell', 'Sound', 'Play sound for incoming messages', on('hm-sound'))}
         ${label('Chats')}${row('wallpaper', 'palette', 'Wallpaper', 'Change the chat background')}${row('size', 'text', 'Font size', 'Adjust message bubble text size')}${row('bav', 'text', 'Enter is send', 'Press Enter to send messages', localStorage.getItem('hm-preview-enter') !== 'off')}
-        ${label('Appearance')}${row('theme', 'palette', 'App theme', dark ? 'Dark' : 'Light', dark)}
+        ${label('Appearance')}${row('theme', 'palette', 'App theme', 'White · always on')}
         ${row('about', 'info', 'About', 'Haba Messenger · WhatsApp-inspired interface')}${row('exit', 'info', 'Exit preview & sign in', 'Return to your real account login')}
       </div></div>`;
   }
@@ -1109,10 +1111,9 @@
     const r = e.target.closest('.srow'); if (!r) return;
     const a = r.dataset.act, flip = k => { const v = localStorage.getItem(k) !== 'off'; localStorage.setItem(k, v ? 'off' : 'on'); };
     if (a === 'theme') {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next; localStorage.setItem('hm-theme', next);
-      $('meta[name="theme-color"]').setAttribute('content', '#000000');
-      applyPreviewWall(); renderSettings();
+      document.documentElement.dataset.theme = 'light'; localStorage.setItem('hm-theme', 'light');
+      $('meta[name="theme-color"]').setAttribute('content', '#ffffff');
+      applyPreviewWall(); renderSettings(); toast('White theme is always on');
     } else if (a === 'receipts') flip('hm-receipts'), renderSettings();
     else if (a === 'online') flip('hm-online'), renderSettings();
     else if (a === 'notif') flip('hm-notif'), renderSettings();
@@ -1126,18 +1127,17 @@
     else toast('This preference is ready to connect to your signed-in account');
   });
   function applyPreviewWall() {
-    const map = { wa: [null, null], sand: ['#e6d9cb', '#1b1714'], sage: ['#dfeae3', '#111d18'], sky: ['#ddeaf2', '#0f1b25'] };
-    const w = map[localStorage.getItem('hm-wall') || 'wa'] || map.wa, dark = document.documentElement.dataset.theme === 'dark';
-    const el = document.documentElement.style;
-    if (!w[0] || w[0] === 'none') el.removeProperty('--wa-bg'); else el.style.setProperty('--wa-bg', dark ? w[1] : w[0]);
+    const map = { wa: '#ffffff', sand: '#fafafa', sage: '#f7f7f7', sky: '#f5f5f5' };
+    const color = map[localStorage.getItem('hm-wall') || 'wa'] || map.wa;
+    document.documentElement.style.setProperty('--wa-bg', color, 'important');
   }
   function openWallpaperSheet() {
-    const opts = [['wa', 'Classic', '#efeae2', '#0b141a', '#d9fdd3', '#005c4b'], ['sand', 'Warm sand', '#e6d9cb', '#1b1714', '#fff0d6', '#5b4635'], ['sage', 'Soft sage', '#dfeae3', '#111d18', '#d1fae5', '#285e4d'], ['sky', 'Morning sky', '#ddeaf2', '#0f1b25', '#e0f2fe', '#155e75']];
+    const opts = [['wa', 'White', '#ffffff'], ['sand', 'Paper', '#fafafa'], ['sage', 'Cloud', '#f7f7f7'], ['sky', 'Silver', '#f5f5f5']];
     const cur = localStorage.getItem('hm-wall') || 'wa';
-    const ov = modal(`<h3>Wallpaper</h3><div class="wall-grid">${opts.map(([id, n, l, d, lo, do_], idx) => `<button class="wall-opt ${cur === id ? 'on' : ''}" data-wall="${id}" data-l="${l}" data-d="${d}" data-lo="${lo}" data-do="${do_}" style="--wc:${document.documentElement.dataset.theme === 'dark' ? d : l};--in-bg:${lo};--ob:${do_};--out-bg:${lo}"><div class="wall-thumb" style="--ib:${lo}"><i style="background:${document.documentElement.dataset.theme === 'dark' ? '#202c33' : '#fff'}"></i><i class="o" style="background:${document.documentElement.dataset.theme === 'dark' ? do_ : lo}"></i></div><span>${n}</span></button>`).join('')}</div><button class="btn ghost" id="wp-x" style="width:100%">Done</button>`);
+    const ov = modal(`<h3>Wallpaper</h3><div class="wall-grid">${opts.map(([id, n, color]) => `<button class="wall-opt ${cur === id ? 'on' : ''}" data-wall="${id}" data-l="${color}" style="--wc:${color};--in-bg:#f4f4f4;--ob:#eeeeee;--out-bg:#f0f0f0"><div class="wall-thumb" style="--ib:#f4f4f4"><i style="background:#ffffff"></i><i class="o" style="background:${color}"></i></div><span>${n}</span></button>`).join('')}</div><button class="btn ghost" id="wp-x" style="width:100%">Done</button>`);
     ov.querySelectorAll('[data-wall]').forEach(b => b.onclick = () => {
       localStorage.setItem('hm-wall', b.dataset.wall);
-      document.documentElement.style.setProperty('--wa-bg', document.documentElement.dataset.theme === 'dark' ? b.dataset.d : b.dataset.l);
+      document.documentElement.style.setProperty('--wa-bg', b.dataset.l, 'important');
       closeModal(); renderSettings(); toast('Wallpaper updated');
     });
     ov.querySelector('#wp-x').onclick = closeModal;

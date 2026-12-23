@@ -106,22 +106,23 @@ html, #app, :root[data-theme="dark"] #app { background-color:var(--bg); color:va
   background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 100%);
 }
 #hero-strip .hs-item .hs-av {
-  position:absolute; left:8px; top:8px; width:40px; height:40px; border-radius:50%;
+  position:absolute; left:50%; top:10px; transform:translateX(-50%);
+  width:40px; height:40px; border-radius:50%;
   background-color:var(--input); background-size:cover; background-position:center;
   border:3px solid #fff; box-sizing:border-box; z-index:2; display:block;
 }
 #hero-strip .hs-item.hs-story .hs-av { border-color:var(--primary); }
+#hero-strip .hs-item .hs-av.hs-add-av {
+  top:auto; bottom:36px; width:36px; height:36px;
+  background-color:var(--primary); background-image:none;
+  display:grid; place-items:center; color:#fff;
+}
 .hs-video-badge {
   position:absolute; right:0; bottom:0; width:18px; height:18px; border-radius:50%;
   background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.85);
   display:grid; place-items:center;
 }
 .hs-video-badge svg { width:10px; height:10px; fill:#fff; stroke:none; }
-.hs-add-av {
-  left:50%; top:auto; bottom:32px; transform:translateX(-50%);
-  width:36px; height:36px; background:var(--primary); border:3px solid #fff;
-  display:grid; place-items:center; color:#fff;
-}
 .hs-add-av svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; }
 .hs-add:hover .hs-add-av { background:var(--primary); border-color:#fff; }
 .hs-name {

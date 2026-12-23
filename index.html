@@ -16944,5 +16944,19 @@ html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:n
 }
 </style>
 <style id="haba-bar-bg">@media(max-width:760px){html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav .h3-nav{background:var(--bg)!important;background-image:none!important}}</style>
+<style id="haba-media-bubbles">
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk){width:min(62.5vw,340px)!important;max-width:78%!important;padding:0!important;overflow:visible!important;border-radius:24px!important;position:relative!important;display:flex!important;flex-direction:column!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk).out:not(.tail){border-top-right-radius:6px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk).out:has(+.out:not(.tail)){border-bottom-right-radius:6px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk)>:is(.iw,.mwrap){display:block!important;position:relative!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:inherit!important;line-height:0}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk)>:is(.iw,.mwrap) :is(img,video){display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:120px;max-height:82vw!important;object-fit:cover!important;margin:0!important;border-radius:0!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk):has(>.t,>.tr)>:is(.iw,.mwrap){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk)>:is(.t,.tr){padding:8px 84px 10px 16px!important;margin:0!important;font-size:17px}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk)>:is(.gname,.quote){margin:8px 10px 6px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk)>.meta{position:absolute!important;right:14px!important;bottom:9px!important;left:auto!important;margin:0!important;padding:0!important;background:none!important;float:none!important;z-index:2}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk):not(:has(>.t,>.tr))>.meta,html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk):not(:has(>.t,>.tr))>.meta .tick{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk):not(:has(>.t,>.tr))>:is(.iw,.mwrap)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+</style>
+<style id="haba-composer-fix">html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer .composer-box{margin:0!important;min-height:52px!important}html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer #btn-mic{align-self:stretch!important;height:auto!important;min-height:52px!important}html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #composer :is(#btn-attach,#send){width:52px!important;height:52px!important}</style>
 </body>
 </html>

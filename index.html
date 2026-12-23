@@ -7189,7 +7189,7 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
       <div id="msgs"></div>
       <div id="replybar" class="hidden"><div class="q" id="reply-q"></div><button class="icon" id="reply-x" aria-label="Cancel reply"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div id="blocked" class="hidden"></div>
-      <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
+      <div id="emopanel" class="hidden"><div class="emotabs"><button type="button" data-t="emoji" class="on"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/></svg>Emoji</button><button type="button" data-t="stk"><svg class="ico" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg>Stickers</button><button type="button" data-t="gif"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15v-6h3M7 12h2.5M13.5 15v-6M16.5 15v-6h3M16.5 12H19"/></svg>GIF</button></div><div id="emogrid"></div></div><input type="file" id="stk-file" accept="image/*" class="hidden">
       <div id="composer">
         <input type="file" id="file-img" accept="image/*,video/*" class="hidden">
         <div id="recbar">
@@ -7199,7 +7199,7 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
         </div>
         <div id="reclock">🔒<small>▲</small></div>
         <div class="composer-box">
-          <button type="button" id="btn-emoji" aria-label="Emoji and stickers" aria-expanded="false" title="Emoji and stickers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
+          <button type="button" id="btn-emoji" aria-label="Emoji, stickers and GIFs" aria-expanded="false" title="Emoji, stickers and GIFs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
           <textarea id="input" rows="1" placeholder="Type here" autocomplete="off"></textarea>
           <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         </div>
@@ -7984,8 +7984,10 @@ window.WA_Emoji = (function(){
   const gridImg = e => EMOJ ? `<img src="${EMOJ.url(e)}" alt="${e}" style="width:29px;height:29px">` : e;
   function renderEmojiGrid() {
     $$('#emopanel .emotabs button').forEach(b => b.classList.toggle('on', b.dataset.t === emojiTab));
-    const grid = $('#emogrid'); grid.classList.toggle('stk', emojiTab === 'stk');
-    if (emojiTab === 'emoji') {
+    const grid = $('#emogrid'); grid.classList.toggle('stk', emojiTab === 'stk'); grid.classList.toggle('gif', emojiTab === 'gif');
+    if (emojiTab === 'gif') {
+      grid.innerHTML = '<div class="gif-results">' + ['1f602','1f60d','1f525','1f389','1f44f','1f631','1f914','1f973','1f60e','1f62d','1f680','1f929'].map(c => { const u = `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`; return `<button type="button" data-pgif="${u}"><img src="${u}" alt="GIF" loading="lazy"></button>`; }).join('') + '</div>';
+    } else if (emojiTab === 'emoji') {
       let recent = []; try { recent = JSON.parse(localStorage.getItem('wa-prev-em') || '[]'); } catch {}
       if (!recent.length) recent = ['😂', '❤️', '😍', '👍', '🙏', '😊', '🔥', '🎉', '🥳', '✨', '💯', '🤔'];
       grid.innerHTML = '<div class="lbl">Frequently used</div>' + recent.map(e => `<button type="button" data-e="${e}">${gridImg(e)}</button>`).join('') + '<div class="lbl">All emoji</div>' + EMOJI.map(e => `<button type="button" data-e="${e}">${gridImg(e)}</button>`).join('');
@@ -8009,6 +8011,9 @@ window.WA_Emoji = (function(){
       const list = ['🥳', '😍', '🔥', '💯', '👏', '❤️', '😂', '🙌', '😎', '🤩', '💪', '🎉'];
       const em = list[Number(b.dataset.stk)] || '👍';
       sendLocalMedia({ sticker: EMOJ ? EMOJ.url(em) : stickerUri(em, '#fef08a') });
+      $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode');
+    } else if (b.dataset.pgif) {
+      sendLocalMedia({ img: b.dataset.pgif, gif: true });
       $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode');
     }
   });
@@ -10769,11 +10774,11 @@ async function renderMessages(keepScroll){
       inner += `<div class="quote"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}</b>${isMu ? ic('music') : ''}${esc(rt)}</div>`;
     }
     if (m.mediaType === 'music' && !m.deleted) { const mu = muFromMsg(m); if (mu) muStore.set(m.key, mu); inner += mu ? muHTML(m.key, mu) : `<div class="t">${ic('music')} Song unavailable</div>`; }
-    else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : '📷 Photo'}</div>`;
+    else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : m.gif ? '🎞️ GIF' : '📷 Photo'}</div>`;
     else if (m.viewOnce) inner += `<div class="t">🔒 View-once ${esc(m.mediaType || 'media')} — open it in the Haba app</div>`;
     else if (m.mediaURL) {
       const mt = m.mediaType || '';
-      if (mt === 'image') inner += `<span class="iw shim" data-open="${m.key}"><img data-mk="${m.key}" alt="${m.sticker ? 'sticker' : 'photo'}"></span>`;
+      if (mt === 'image') inner += `<span class="iw shim${m.gif ? ' gif' : ''}" data-open="${m.key}"><img data-mk="${m.key}" alt="${m.sticker ? 'sticker' : m.gif ? 'GIF' : 'photo'}">${m.gif ? '<span class="gifbadge">GIF</span>' : ''}</span>`;
       else if (mt === 'video') inner += `<div class="mwrap shim" data-open="${m.key}"><video data-mk="${m.key}" playsinline muted preload="metadata"></video><span class="playbadge">▶</span></div>`;
       else if (mt === 'audio') inner += vnHTML(m);
       else inner += `<div class="file" data-file="${m.key}">📄 <div><b>${esc(m.fileName || 'File')}</b><div style="font-size:12px;opacity:.7">${m.fileSize ? fmtSize(m.fileSize) + ' · ' : ''}tap to download</div></div></div>`;
@@ -11221,7 +11226,120 @@ $('#stk-file').addEventListener('change', async e => {
   openStickerEditor(f);
 });
 
-/* WhatsApp-style emoji and sticker panel, opened from the smiley inside the input capsule. */
+
+/* ---- GIFs in chats: GIPHY search + trending, tap to send as an animated GIF ---- */
+const HABA_GIPHY_KEY = (() => { try { return localStorage.getItem('hm-giphy-key') || 'dc6zaTOxFJmzC'; } catch { return 'dc6zaTOxFJmzC'; } })();
+const GIF_CHIPS = [['Trending',''],['😂 Laugh','laughing'],['❤️ Love','love'],['😮 Wow','wow'],['🥺 Sad','sad'],['💃 Dance','dancing'],['👍 Yes','yes'],['🙅 No','no'],['🙏 Thanks','thank you'],['🎂 Birthday','happy birthday'],['☀️ Morning','good morning'],['🔥 Fire','fire']];
+const GIF_NOTO = ['1f602','1f60d','1f525','1f389','1f44f','1f631','1f914','1f973','1f60e','1f62d','1f680','1f929'].map(c => ({ id: 'noto-' + c, title: 'GIF', thumb: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`, full: `https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif` }));
+const gifState = { q: '', items: [], cache: new Map(), seq: 0 };
+function gifRecent(){ try { return JSON.parse(localStorage.getItem('hm-gif-recent') || '[]'); } catch { return []; } }
+function gifSaveRecent(item){
+  try { const r = [item, ...gifRecent().filter(x => x.id !== item.id)].slice(0, 12); localStorage.setItem('hm-gif-recent', JSON.stringify(r)); } catch {}
+}
+async function gifFetch(q){
+  const key = q || '__trending';
+  if (gifState.cache.has(key)) return gifState.cache.get(key);
+  const url = q
+    ? `https://api.giphy.com/v1/gifs/search?api_key=${HABA_GIPHY_KEY}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13&lang=en`
+    : `https://api.giphy.com/v1/gifs/trending?api_key=${HABA_GIPHY_KEY}&limit=24&rating=pg-13`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('giphy ' + r.status);
+  const j = await r.json();
+  const items = (j.data || []).map(g => {
+    const im = g.images || {};
+    const thumb = (im.fixed_width_small || im.fixed_height_small || im.fixed_width || {}).url || '';
+    const full = (im.fixed_height || im.downsized_medium || im.downsized || im.original || {}).url || thumb;
+    return { id: g.id, title: g.title || 'GIF', thumb, full };
+  }).filter(x => x.thumb && x.full);
+  if (!items.length) throw new Error('no gifs');
+  gifState.cache.set(key, items);
+  return items;
+}
+function gifResultsHTML(items, label){
+  return (label ? `<div class="lbl">${label}</div>` : '') + items.map((x, i) => `<button type="button" data-gif="${i}" title="${esc(x.title)}"><img src="${esc(x.thumb)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('');
+}
+async function gifLoad(root){
+  const box = root.querySelector('.gif-results'); if (!box) return;
+  const seq = ++gifState.seq, q = gifState.q.trim();
+  box.innerHTML = '<div class="none">Loading GIFs…</div>';
+  try {
+    const items = await gifFetch(q);
+    if (seq !== gifState.seq || !root.isConnected) return;
+    const recent = q ? [] : gifRecent();
+    gifState.items = [...recent, ...items];
+    box.innerHTML = (recent.length ? gifResultsHTML(recent, 'Recent') : '')
+      + gifResultsHTML(items, q ? '' : 'Trending').replace(/data-gif="(\d+)"/g, (m, n) => `data-gif="${Number(n) + recent.length}"`)
+      + '<div class="gif-attr">Powered by GIPHY</div>';
+  } catch (err) {
+    if (seq !== gifState.seq || !root.isConnected) return;
+    const recent = gifRecent();
+    gifState.items = [...recent, ...GIF_NOTO];
+    box.innerHTML = (recent.length ? gifResultsHTML(recent, 'Recent') : '')
+      + gifResultsHTML(GIF_NOTO, 'GIFs').replace(/data-gif="(\d+)"/g, (m, n) => `data-gif="${Number(n) + recent.length}"`)
+      + '<div class="none">Couldn’t reach GIPHY, showing a few GIFs instead.</div>';
+  }
+  box.scrollTop = 0;
+}
+function paintGifPanel(root, target){
+  root.dataset.gifTarget = target;
+  root.innerHTML = `<div class="gif-search"><input type="search" class="gif-q" placeholder="Search GIFs" autocomplete="off" value="${esc(gifState.q)}"></div>`
+    + '<div class="gif-chips">' + GIF_CHIPS.map(([label, q]) => `<button type="button" data-gif-chip="${esc(q)}" class="${gifState.q === q ? 'on' : ''}">${label}</button>`).join('') + '</div>'
+    + '<div class="gif-results"></div>';
+  if (!root.dataset.gifWired) {
+    root.dataset.gifWired = '1';
+    let deb = null;
+    root.addEventListener('input', e => {
+      if (!e.target.classList.contains('gif-q')) return;
+      clearTimeout(deb);
+      deb = setTimeout(() => { gifState.q = e.target.value; root.querySelectorAll('[data-gif-chip]').forEach(c => c.classList.toggle('on', c.dataset.gifChip === gifState.q.trim())); gifLoad(root); }, 450);
+    });
+    root.addEventListener('click', e => {
+      const chip = e.target.closest('[data-gif-chip]');
+      if (chip) {
+        gifState.q = chip.dataset.gifChip;
+        const inp = root.querySelector('.gif-q'); if (inp) inp.value = gifState.q;
+        root.querySelectorAll('[data-gif-chip]').forEach(c => c.classList.toggle('on', c === chip));
+        gifLoad(root); return;
+      }
+      const b = e.target.closest('button[data-gif]');
+      if (b) gifPick(gifState.items[Number(b.dataset.gif)], root.dataset.gifTarget);
+    });
+  }
+  gifLoad(root);
+}
+async function gifPick(item, target){
+  if (!item) return;
+  if (target === 'dm') {
+    if (!activeUid || iBlocked || theyBlocked) return;
+    $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false');
+  } else {
+    if (!grCur || !grMine.has(grCur)) return;
+    grCloseStickerPanel();
+  }
+  gifSaveRecent(item);
+  try {
+    let blob = null;
+    for (const u of [item.full, item.thumb]) {
+      try { const r = await fetch(u); if (r.ok) { blob = await r.blob(); if (blob.size) break; } } catch {}
+    }
+    if (!blob || !blob.size) throw new Error('download failed');
+    if (blob.size > 10 * 1048576) return toast('That GIF is too large to send');
+    const file = new File([blob], 'haba.gif', { type: 'image/gif' });
+    if (target === 'dm') sendMediaFile(file, activeUid, threadId, '', false, true);
+    else grSendGif(file);
+  } catch (err) { toast('Couldn’t send that GIF'); console.error(err); }
+}
+async function grSendGif(file){
+  const id = grCur; if (!id || !grMine.has(id)) return;
+  try {
+    const path = `dm_media/group_${id}/${Date.now()}_gif.gif`;
+    const snap = await uploadBytes(sRef(storage, path), file, { contentType: 'image/gif' });
+    const url = await getDownloadURL(snap.ref);
+    await grPostSpecial(id, { gif: true, mediaType: 'image', mediaURL: url }, '🎞️ GIF');
+  } catch (err) { toast('Couldn’t send GIF'); console.error(err); }
+}
+
+/* WhatsApp-style emoji, sticker and GIF panel, opened from the smiley inside the input capsule. */
 (() => {
   const comp = $('#composer'), btn = $('#btn-emoji'), panel = $('#emopanel'), grid = $('#emogrid');
   const EMO = '😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 🤔 🤗 🤭 😏 😌 😴 😎 🤓 🥳 😢 😭 😤 😡 🥺 😱 😳 🙄 😬 🤯 🥵 🥶 😷 🤒 🤝 👍 👎 👏 🙌 🙏 💪 👋 ✌️ 🤞 👌 🤙 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💖 🔥 ✨ 🎉 🎊 💯 ✅ ❌ ⭐ 🌟 💥 💫 🌈 ☀️ 🌙 ⚡ ❄️ 🌹 🌸 🍀 🐶 🐱 🐻 🦁 🐼 🐵 🦋 🍕 🍔 🍟 🍿 🍩 🍫 🍺 🍷 ☕ 🎂 ⚽ 🏀 🎵 🎮 📷 💼 📱 💻 🚗 ✈️ 🏠 🌍 🇿🇦'.split(' ');
@@ -11234,6 +11352,8 @@ $('#stk-file').addEventListener('change', async e => {
   async function render(){
     panel.querySelectorAll('.emotabs button').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
     grid.classList.toggle('stk', tab === 'stk');
+    grid.classList.toggle('gif', tab === 'gif');
+    if (tab === 'gif') { freeUrls(); paintGifPanel(grid, 'dm'); return; }
     if (tab === 'emoji') {
       freeUrls();
       grid.innerHTML = (recent.length ? '<div class="lbl">Frequently used</div>' + recent.map(b).join('') + '<div class="lbl">All emoji</div>' : '<div class="lbl">Smileys & people</div>') + EMO.map(b).join('');
@@ -11318,11 +11438,12 @@ $('#mc-send').onclick = () => {
   sendMediaFile(f, peer, tid, cap);
 };
 function sendPhotoFile(file, peer, tid, caption){ return sendMediaFile(file, peer, tid, caption); }
-async function sendMediaFile(file, peer, tid, caption = '', sticker = false){
-  const vid = !sticker && file.type.startsWith('video/'), kind = vid ? 'video' : 'image', label = sticker ? '🏷️ Sticker' : vid ? '🎥 Video' : '📷 Photo';
-  if (!sticker) toast(vid ? 'Sending video…' : 'Sending photo…');
+async function sendMediaFile(file, peer, tid, caption = '', sticker = false, gif = false){
+  gif = gif || (!sticker && file.type === 'image/gif');
+  const vid = !sticker && file.type.startsWith('video/'), kind = vid ? 'video' : 'image', label = sticker ? '🏷️ Sticker' : gif ? '🎞️ GIF' : vid ? '🎥 Video' : '📷 Photo';
+  if (!sticker) toast(vid ? 'Sending video…' : gif ? 'Sending GIF…' : 'Sending photo…');
   try {
-    const prepared = (vid || sticker) ? file : await prepImage(file);
+    const prepared = (vid || sticker || gif) ? file : await prepImage(file);
     const mime = prepared.type || (vid ? 'video/mp4' : 'image/jpeg');
     const { blob, encrypted } = await encFile(peer, prepared);
     const capEnc = caption ? await encText(peer, caption) : '';
@@ -11333,6 +11454,7 @@ async function sendMediaFile(file, peer, tid, caption = '', sticker = false){
       if (encrypted) { pl.mediaEncrypted = true; pl.mediaMimeType = mime; }
       if (capEnc) pl.text = capEnc;
       if (sticker) pl.sticker = true;
+      if (gif) pl.gif = true;
       if (vid) pl.fileName = file.name || 'video.mp4', pl.fileSize = file.size;
       return pl;
     };
@@ -11349,7 +11471,7 @@ async function sendMediaFile(file, peer, tid, caption = '', sticker = false){
     const rp = await replyPayload(peer); if (rp) payload.replyToMessage = rp;
     $('#reply-x').click();
     await pushMessage(peer, payload, preview);
-  } catch (err) { if (!lockedGuard(err, () => sendMediaFile(file, peer, tid, caption, sticker))) { toast(sticker ? 'Couldn’t send sticker' : vid ? 'Couldn’t send video' : 'Couldn’t send photo'); console.error(err); } }
+  } catch (err) { if (!lockedGuard(err, () => sendMediaFile(file, peer, tid, caption, sticker, gif))) { toast(sticker ? 'Couldn’t send sticker' : vid ? 'Couldn’t send video' : gif ? 'Couldn’t send GIF' : 'Couldn’t send photo'); console.error(err); } }
 }
 function prepImage(file){
   return new Promise(res => {
@@ -13588,7 +13710,9 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    let content = m.sticker && m.mediaURL
+    let content = m.gif && m.mediaURL
+      ? `<span class="gr-gif-wrap"><img class="gr-gif-img" src="${esc(m.mediaURL)}" alt="GIF" loading="lazy"><span class="gifbadge">GIF</span></span>`
+      : m.sticker && m.mediaURL
       ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
       : `<div class="t">${linkify(esc(m.text || ''))}</div>`;
     if (m.poll && Array.isArray(m.poll.options)) {
@@ -13792,15 +13916,24 @@ $('#gr-tabs').onclick = e => { const b = e.target.closest('.pill'); if (b) { grT
 $('#gr-send').onclick = () => { grSend(); $('#gr-input').focus(); };
 $('#gr-tools').onclick = openGroupTools;
 const grStickerPanel = $('#gr-sticker-panel');
-let grStickerUrls = [];
+let grStickerUrls = [], grPanelTab = 'stk';
+const grPanelTabs = () => `<div class="gr-panel-tabs"><button type="button" data-gr-tab="stk" class="${grPanelTab === 'stk' ? 'on' : ''}">Stickers</button><button type="button" data-gr-tab="gif" class="${grPanelTab === 'gif' ? 'on' : ''}">GIF</button></div>`;
 function grCloseStickerPanel(){ grStickerPanel.classList.add('hidden'); grStickerUrls.forEach(URL.revokeObjectURL); grStickerUrls = []; }
 async function grOpenStickerPanel(){
   grCloseStickerPanel();
+  if (grPanelTab === 'gif') {
+    grStickerPanel.classList.add('gif-mode');
+    grStickerPanel.innerHTML = grPanelTabs() + '<div class="gr-gif-host"></div>';
+    paintGifPanel(grStickerPanel.querySelector('.gr-gif-host'), 'group');
+    grStickerPanel.classList.remove('hidden');
+    return;
+  }
+  grStickerPanel.classList.remove('gif-mode');
   let list = []; try { list = await stkDB.list(me.uid); } catch {}
   if (!list.length) {
-    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
+    grStickerPanel.innerHTML = grPanelTabs() + '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add an animated sticker">+</button><span class="none">Save stickers from your device to send them here.</span>';
   } else {
-    grStickerPanel.innerHTML = '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
+    grStickerPanel.innerHTML = grPanelTabs() + '<button type="button" class="gr-stk-add" data-gr-stk-add title="Add a sticker">+</button>' + list.map(x => {
       const url = URL.createObjectURL(x.blob); grStickerUrls.push(url);
       return `<button type="button" data-gr-stk="${esc(x.id)}" title="Send sticker"><img src="${url}" alt="Sticker"></button>`;
     }).join('');
@@ -13809,6 +13942,8 @@ async function grOpenStickerPanel(){
 }
 $('#gr-sticker-btn').onclick = grOpenStickerPanel;
 grStickerPanel.addEventListener('click', async e => {
+  const gt = e.target.closest('[data-gr-tab]');
+  if (gt) { grPanelTab = gt.dataset.grTab; grOpenStickerPanel(); return; }
   const add = e.target.closest('[data-gr-stk-add]');
   if (add) { grCloseStickerPanel(); $('#gr-stk-file').click(); return; }
   const b = e.target.closest('[data-gr-stk]'); if (!b) return;
@@ -18254,6 +18389,29 @@ html:root[data-theme="dark"]:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba
 <style id="haba-last-seen-header">
 html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status{display:block!important;font-size:12.5px!important;font-weight:500!important;margin-top:1px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;opacity:.8!important}
 html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status:empty{display:none!important}
+</style>
+<style id="haba-gifs">
+#emogrid.gif{display:block!important;max-height:320px!important}
+.gif-search{padding:2px 0 8px}
+.gif-search .gif-q{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--input,var(--surface));color:var(--text);border-radius:50px;padding:9px 14px;font:inherit;font-size:14px;outline:none}
+.gif-chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}
+.gif-chips::-webkit-scrollbar{display:none}
+.gif-chips button{flex:0 0 auto;width:auto!important;height:auto!important;padding:6px 12px!important;border-radius:50px!important;background:var(--input,rgba(127,127,127,.14))!important;color:var(--text)!important;font-size:12.5px!important;font-weight:600}
+.gif-chips button.on{background:var(--text)!important;color:var(--surface)!important}
+.gif-results{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gif-results .lbl,.gif-results .none,.gif-results .gif-attr{grid-column:1/-1}
+.gif-results .lbl{font-size:12px;font-weight:700;color:var(--muted);padding:4px 2px 0}
+.gif-results .none{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center}
+.gif-results .gif-attr{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.4px;text-align:center;padding:6px 0 2px}
+.gif-results>button{padding:0!important;height:auto!important;border-radius:12px!important;overflow:hidden;background:rgba(127,127,127,.14)}
+.gif-results>button img{display:block;width:100%;height:104px;object-fit:cover;pointer-events:none}
+.gifbadge{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:5px;pointer-events:none}
+#gr-sticker-panel.gif-mode{display:block!important;max-height:340px}
+.gr-panel-tabs{grid-column:1/-1;display:flex;gap:6px;padding-bottom:8px}
+.gr-panel-tabs button{flex:1;min-height:0!important;padding:7px 10px!important;border-radius:50px!important;background:transparent;color:var(--muted);font-size:13px;font-weight:700}
+.gr-panel-tabs button.on{background:var(--input,rgba(127,127,127,.16));color:var(--text)}
+.gr-gif-wrap{position:relative;display:inline-block;line-height:0}
+.gr-gif-img{display:block;width:min(280px,65vw);border-radius:14px}
 </style>
 </body>
 </html>

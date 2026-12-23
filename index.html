@@ -6958,13 +6958,63 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
 :root{--brand:'Roboto',sans-serif!important}
 *:not(code):not(pre):not(kbd):not(samp),*::before,*::after{font-family:'Roboto',sans-serif!important}
 </style>
+
+<style id="chat-home-v2">
+.ch2{display:none}
+@media(max-width:760px){
+:root{--c2-bg:#fbfcff;--c2-nav:#eef0f8;--c2-pill:#dde5fa;--c2-soft:#eef0f8}
+:root[data-theme="dark"]{--c2-bg:#111318;--c2-nav:#1d2027;--c2-pill:#37415c;--c2-soft:#272a33}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #side,:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .side-hero,:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .side-sheet{background:var(--c2-bg)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .hero-bar{display:flex!important;align-items:center;gap:8px;min-height:68px;padding:6px 10px 6px 20px!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .hero-brand{flex:1}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .hero-title{color:var(--text)!important;font-size:24px!important;font-weight:600!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-me{display:block;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--c2-pill) center/cover;margin-right:14px}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #side:not(.search-open) #pills{display:none!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav,:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav .bn-pill{background:var(--c2-nav)!important;border:0!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav .bn-pill{height:80px!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav button[data-tab="settings"]{display:none!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav button .pl{display:grid!important;place-items:center;width:64px!important;height:32px!important;border-radius:16px!important;background:transparent!important;color:var(--text)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav button.on .pl{background:var(--c2-pill)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav button.on[data-tab="chats"] .pl svg *{fill:currentColor!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #bnav .nav-label{color:var(--text)!important;font-size:13px!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #fab,:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-cam{position:absolute!important;right:16px!important;width:56px!important;height:56px!important;border:0!important;border-radius:18px!important;display:grid;place-items:center;color:var(--text)!important;box-shadow:0 3px 10px rgba(0,0,0,.18)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #fab{background:var(--c2-pill)!important;bottom:calc(var(--sab) + 96px)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-cam{background:var(--c2-soft)!important;bottom:calc(var(--sab) + 164px)!important;z-index:5}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #fab svg,:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-cam svg{width:25px;height:25px;fill:none!important;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #fab svg *{fill:none!important;stroke:currentColor!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #chatlist{padding-bottom:calc(var(--sab) + 240px)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #side.c2-start #fab{bottom:calc(var(--sab) + 270px)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #side.c2-start #c2-cam{bottom:calc(var(--sab) + 338px)!important}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #side.c2-start #c2-go{display:block}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-go{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);padding:0 0 16px;background:var(--c2-bg);z-index:4}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-go h3{margin:0 0 14px 16px;font-size:16px;font-weight:600;color:var(--text)}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .c2-row{display:flex;gap:12px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .c2-card{position:relative;flex:0 0 148px;height:88px}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .c2-card>button{width:100%;height:100%;border:0;border-radius:28px;color:#1b1b1f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .c2-card>button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app .c2-card .c2-x{position:absolute;top:4px;right:6px;width:32px;height:32px;background:none;color:#666;font-size:24px;font-weight:300}
+:root:not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) #app #c2-empty{text-align:center;padding:72px 28px;color:var(--text);font-size:16px;font-weight:600;line-height:1.5}
+}
+</style>
 </head>
+<style id="auth-loading-logo">
+#auth-loading .al-logo{width:88px;height:88px;color:var(--text)}
+#auth-loading .al-dots{display:flex;gap:10px;margin-top:20px}
+#auth-loading .al-dots i{width:9px;height:9px;border-radius:50%;background:var(--text);animation:al-dot 1.2s ease-in-out infinite}
+#auth-loading .al-dots i:nth-child(2){animation-delay:.15s}
+#auth-loading .al-dots i:nth-child(3){animation-delay:.3s}
+#auth-loading .al-dots i:nth-child(4){animation-delay:.45s}
+#auth-loading .al-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes al-dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){#auth-loading .al-dots i{transform:none!important}}
+</style>
+
 <body>
 <div id="applock" class="hidden" role="dialog" aria-modal="true" aria-label="Haba is locked"></div>
 <script>try{if(localStorage.getItem('hm-lock'))document.getElementById('applock').classList.remove('hidden')}catch(e){}</script>
 
 <!-- ============ AUTH ============ -->
-<div id="auth-loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span>Checking your Haba session…</span></div>
+<div id="auth-loading" role="status" aria-live="polite"><svg class="al-logo" viewBox="585 393 365 365" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg><span class="al-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="al-sr">Loading Haba</span></div>
 <div id="auth" class="hidden">
   <main class="wa-auth-shell auth-device" aria-label="Haba sign in">
     <section class="auth-visual">
@@ -14157,6 +14207,50 @@ document.addEventListener('selectstart', e => { if (!inField(e.target)) e.preven
 document.addEventListener('dragstart', e => { if (!inField(e.target)) e.preventDefault(); });
 window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, `${RT_DM}/${threadId}/typing/${me.uid}`), false); });
 
+
+/* chat home v2 */
+(() => {
+  const side = document.getElementById('side'), list = document.getElementById('chatlist'), fab = document.getElementById('fab');
+  const make = (tag, id, html) => { const e = document.createElement(tag); e.id = id; e.className = 'ch2'; e.innerHTML = html || ''; if (tag === 'button') e.type = 'button'; return e; };
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const av = make('button', 'c2-me'); av.setAttribute('aria-label', 'Profile and settings');
+  av.onclick = () => navTo('settings');
+  side.querySelector('.hero-bar').prepend(av);
+  const nav = document.getElementById('nav-av');
+  const paint = () => av.style.backgroundImage = nav.style.backgroundImage;
+  new MutationObserver(paint).observe(nav, { attributes: true }); paint();
+
+  const cam = make('button', 'c2-cam', svg('M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'));
+  cam.setAttribute('aria-label', 'Camera'); cam.onclick = () => document.getElementById('up-cam').click();
+  fab.innerHTML = svg('M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3');
+
+  const cards = [
+    ['group', 'New group', '#f7ece0', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 19c0-6 12-6 12 0zM16 5a3 3 0 0 1 0 6M18 14c2 1 3 2 3 5h-3', () => grCreate()],
+    ['invite', 'Invite friends', '#dfe5d6', 'M3 6h18v12H3zM3 7l9 7 9-7', () => inviteFriend()],
+    ['photo', 'Add photo', '#e7dbe8', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20c0-7 16-7 16 0z', () => editProfile()]
+  ];
+  const gone = new Set(JSON.parse(localStorage.getItem('hm-start-hidden') || '[]'));
+  const go = make('div', 'c2-go', '<h3>Get started</h3><div class="c2-row"></div>');
+  cards.filter(c => !gone.has(c[0])).forEach(([key, label, bg, d, run]) => {
+    const card = document.createElement('div'); card.className = 'c2-card';
+    card.innerHTML = `<button type="button" style="background:${bg}">${svg(d)}<span>${label}</span></button><button type="button" class="c2-x" aria-label="Dismiss ${label}">×</button>`;
+    card.firstChild.onclick = run;
+    card.lastChild.onclick = () => { gone.add(key); localStorage.setItem('hm-start-hidden', JSON.stringify([...gone])); card.remove(); update(); };
+    go.lastChild.append(card);
+  });
+  side.append(cam, go);
+
+  function update() {
+    const chats = list.querySelectorAll('.ci').length, loading = !!list.querySelector('.spin');
+    side.classList.toggle('c2-start', !loading && chats < 4 && !!go.lastChild.children.length && !side.classList.contains('search-open'));
+    const blank = !loading && !chats && !list.textContent.trim().startsWith('Couldn’t') && !side.classList.contains('search-open') && matchMedia('(max-width:760px)').matches;
+    if (blank && !list.querySelector('#c2-empty')) list.innerHTML = '<div id="c2-empty">No chats yet.<br>Get started by messaging a friend.</div>';
+  }
+  new MutationObserver(update).observe(list, { childList: true });
+  new MutationObserver(update).observe(side, { attributes: true, attributeFilter: ['class'] });
+  update();
+  const upd = document.querySelector('#bnav [data-tab="updates"] .nav-label'); if (upd) upd.textContent = 'Stories';
+})();
 </script>
 <script>
 (function () {

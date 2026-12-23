@@ -6959,6 +6959,13 @@ html body #app#app.wa-redesign #chatlist{padding-bottom:calc(68px + var(--sab) +
 *:not(code):not(pre):not(kbd):not(samp),*::before,*::after{font-family:'Roboto',sans-serif!important}
 </style>
 
+<style id="haba-quote-jump">
+html:root body #thread #msgs .quote.qlink{cursor:pointer;display:flex;align-items:center;gap:8px}
+html:root body #thread #msgs .quote .qmain{flex:1;min-width:0}
+html:root body #thread #msgs .quote .qthumb{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;object-fit:cover;border-radius:6px;margin:0!important;flex:0 0 44px;background:rgba(128,128,128,.18)}
+html:root body #thread #msgs .b.quote-flash{outline:3px solid rgba(0,168,132,0);outline-offset:2px;animation:habaQuoteFlash 1.8s ease}
+@keyframes habaQuoteFlash{0%,60%{outline-color:rgba(0,168,132,.9)}100%{outline-color:rgba(0,168,132,0)}}
+</style>
 </head>
 <style id="auth-loading-logo">
 #auth-loading .al-logo{width:88px;height:88px;color:var(--text)}
@@ -7820,7 +7827,10 @@ window.WA_Emoji = (function(){
       prevSender = whoKey;
       const nameHtml = c.group && !out ? `<div class="gname" style="color:${m.color || '#555555'}">${esc(m.sender || personById(m.authorId).name)}</div>` : '';
       let inner = nameHtml;
-      if (m.quote) inner += `<div class="quote"><b>${esc(m.quote.who)}</b>${et(m.quote.text)}</div>`;
+      if (m.quote) {
+        const qa = m.quote.statusUid ? ` data-qstatus="${esc(m.quote.statusUid)}"` : m.quote.id ? ` data-qkey="${esc(m.quote.id)}"` : ` data-qtext="${esc(m.quote.text)}"`;
+        inner += `<div class="quote qlink" role="button" tabindex="0"${qa}><span class="qmain"><b>${esc(m.quote.who)}</b>${et(m.quote.text)}</span>${m.quote.img ? `<img class="qthumb" src="${esc(m.quote.img)}" alt="">` : ''}</div>`;
+      }
       if (m.img) inner += `<span class="iw" data-img="${m.id}"><img src="${m.img}" alt="Photo shared in chat" style="min-height:0;background:#f4f4f4"></span>`;
       if (m.sticker) inner += `<img class="stk-img" src="${m.sticker}" alt="Sticker">`;
       if (m.voice) {
@@ -7864,7 +7874,7 @@ window.WA_Emoji = (function(){
   function sendText() {
     const text = $input.value.trim(); if (!text || !activeId) return;
     const c = chatById(activeId); if (!c) return;
-    const m = { id: 'm' + Date.now(), mine: true, text, t: Date.now(), seen: false, quote: replyDraft ? { who: replyDraft.who, text: replyDraft.text } : null };
+    const m = { id: 'm' + Date.now(), mine: true, text, t: Date.now(), seen: false, quote: replyDraft ? { ...replyDraft } : null };
     c.messages.push(m); c.ts = m.t; c.pinned = pinnedSet.has(c.id);
     replyDraft = null; $('#replybar').classList.add('hidden');
     $input.value = ''; autoGrow(); $('#emopanel').classList.add('hidden');
@@ -7916,8 +7926,8 @@ window.WA_Emoji = (function(){
   }
   function startReply(m) {
     const who = m.mine ? 'You' : m.sender || personById(activeId).name;
-    const text = m.text || (m.voice ? 'Voice message' : 'Photo');
-    replyDraft = { who, text };
+    const text = m.text || (m.voice ? 'Voice message' : m.gif ? 'GIF' : 'Photo');
+    replyDraft = { who, text, id: m.id, img: m.img || '' };
     $('#reply-q').innerHTML = `<span style="color:var(--primary);font-weight:600">${esc(who)}</span> · ${esc(text).slice(0, 110)}`;
     $('#replybar').classList.remove('hidden'); $input.focus();
   }
@@ -7934,6 +7944,16 @@ window.WA_Emoji = (function(){
 
   $('#msgs').addEventListener('click', e => {
     const ch = e.target.closest('[data-chev]'); if (ch) { e.stopPropagation(); openMsgActions(ch.dataset.chev, ch.closest('.b')); return; }
+    const q = e.target.closest('.quote[data-qstatus],.quote[data-qkey],.quote[data-qtext]');
+    if (q) {
+      e.stopPropagation();
+      if (q.dataset.qstatus) return openStory(q.dataset.qstatus);
+      let el = q.dataset.qkey ? $('#msgs').querySelector(`.b[data-key="${q.dataset.qkey}"]`) : null;
+      if (!el && q.dataset.qtext) el = $$('#msgs .b').find(b => !b.contains(q) && (b.querySelector('.t')?.textContent || '').trim() === q.dataset.qtext);
+      if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('quote-flash'); void el.offsetWidth; el.classList.add('quote-flash'); setTimeout(() => el.classList.remove('quote-flash'), 1900); }
+      else toast('That message isn’t available anymore');
+      return;
+    }
     const im = e.target.closest('[data-img]'); if (im) { openImageViewer(im.querySelector('img').src); return; }
     const vn = e.target.closest('.vn'); if (vn) { toggleVoice(vn); return; }
   });
@@ -8419,12 +8439,12 @@ window.WA_Emoji = (function(){
   $('#sv-cm').onclick = () => {
     if (!svState) return;
     if (svState.uid === 'me') return toast($('#sv-cc').textContent);
-    const uid = svState.uid, p = personById(uid); closeStory();
+    const uid = svState.uid, p = personById(uid), stImg = (svState.list[svState.i] || {}).img || ''; closeStory();
     const ov = modal(`<h3>Reply to ${esc(p.name)}</h3><input class="field" id="sr-in" placeholder="Send a reply…" autocomplete="off"><button class="btn" id="sr-go" style="width:100%">Send</button>`);
     const send = () => {
       const text = ov.querySelector('#sr-in').value.trim(); if (!text) return;
       let c = chatById(uid); if (!c) { c = { id: uid, name: p.name, ts: Date.now(), unread: 0, messages: [] }; chats.push(c); }
-      c.messages.push({ id: 'st' + Date.now(), mine: true, text, t: Date.now(), seen: true, quote: { who: p.name + ' (status)', text: 'Status update' } });
+      c.messages.push({ id: 'st' + Date.now(), mine: true, text, t: Date.now(), seen: true, quote: { who: p.name + ' (status)', text: 'Status update', statusUid: uid, img: stImg } });
       c.ts = Date.now(); closeModal(); openChat(uid); toast('Status reply sent');
     };
     ov.querySelector('#sr-go').onclick = send;
@@ -10770,8 +10790,12 @@ async function renderMessages(keepScroll){
     if (m.deleted) { html += `<div class="b ${out ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${m.key}"><div class="t">🚫 This message was deleted</div><div class="meta">${fmtTime(m.createdAt)}</div>${avHTML}</div>`; continue; }
     let inner = '';
     if (m.replyToMessage) {
-      const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music', rt = m._rt || (isMu ? 'Song' : rm.mediaType ? '📎 ' + rm.mediaType : 'Message');
-      inner += `<div class="quote"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}</b>${isMu ? ic('music') : ''}${esc(rt)}</div>`;
+      const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music';
+      const isStatus = !!(rm.status || !rm.key);
+      const rt = m._rt || (isMu ? 'Song' : rm.gif ? '🎞️ GIF' : rm.sticker ? '🏷️ Sticker' : rm.mediaType === 'image' ? '📷 Photo' : rm.mediaType === 'video' ? '🎥 Video' : rm.mediaType === 'audio' ? '🎤 Voice message' : rm.mediaType ? '📎 ' + rm.mediaType : isStatus ? 'Status' : 'Message');
+      const qThumb = !isStatus && rm.key && rm.mediaType === 'image' ? `<img class="qthumb" data-mk="${esc(rm.key)}" alt="">` : '';
+      const qAttrs = isStatus ? ` data-qstatus="${esc(rm.statusAuthor || rm.senderUid || '')}" data-qstatuskey="${esc(rm.statusKey || '')}" data-qstatusat="${Number(rm.statusAt) || 0}" data-qat="${Number(m.createdAt) || 0}"` : rm.key ? ` data-qkey="${esc(rm.key)}"` : '';
+      inner += `<div class="quote qlink" role="button" tabindex="0" title="${isStatus ? 'View status' : 'Go to message'}"${qAttrs}><span class="qmain"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}${isStatus ? ' · Status' : ''}</b>${isMu ? ic('music') : ''}${esc(rt)}</span>${qThumb}</div>`;
     }
     if (m.mediaType === 'music' && !m.deleted) { const mu = muFromMsg(m); if (mu) muStore.set(m.key, mu); inner += mu ? muHTML(m.key, mu) : `<div class="t">${ic('music')} Song unavailable</div>`; }
     else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : m.gif ? '🎞️ GIF' : '📷 Photo'}</div>`;
@@ -10828,6 +10852,45 @@ async function renderMessages(keepScroll){
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && activeUid) { markRead(); update(ref(db, `${RT_UC}/${me.uid}/${activeUid}`), { unreadCount: 0 }).catch(() => {}); } });
 
+/* tapping a reply quote: status quotes open that status, message quotes jump to the original */
+async function openQuotedStatus(d){
+  const author = d.qstatus; if (!author) return;
+  if (author !== me.uid && !canSeeStatus(author)) return toast('This status isn’t shared with you');
+  if (!stories[author]) {
+    try {
+      const snap = await get(ref(db, `stories/${author}`)), val = snap.val() || {}, live = {};
+      Object.entries(val).forEach(([k, st]) => { if (st && Date.now() - st.createdAt < STORY_TTL) live[k] = st; });
+      stories[author] = live;
+    } catch {}
+  }
+  const items = liveStories(author);
+  if (!items.length) return toast('That status is no longer available');
+  let item = d.qstatuskey ? items.find(s => s.key === d.qstatuskey) : null;
+  if (!item && +d.qstatusat) item = items.find(s => Math.abs((s.createdAt || 0) - (+d.qstatusat)) < 3000);
+  if (!item && !d.qstatuskey && !+d.qstatusat) {
+    const at = +d.qat || Date.now();
+    item = [...items].reverse().find(s => (s.createdAt || 0) <= at + 300000);
+  }
+  if (!item) return toast('That status is no longer available');
+  openStoryFor(author, item.key);
+}
+function jumpToQuoted(key, tries = 0){
+  if (!key) return;
+  const sel = `.b[data-key="${window.CSS && CSS.escape ? CSS.escape(key) : key}"]`;
+  const el = $('#msgs').querySelector(sel);
+  if (el) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('quote-flash'); void el.offsetWidth; el.classList.add('quote-flash');
+    setTimeout(() => el.classList.remove('quote-flash'), 1900);
+    return;
+  }
+  if (tries < 8 && $('#more')) { loadOlder(); setTimeout(() => jumpToQuoted(key, tries + 1), 550); return; }
+  toast('That message isn’t available anymore');
+}
+$('#msgs').addEventListener('keydown', e => {
+  const q = e.target.closest && e.target.closest('.quote.qlink');
+  if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); q.click(); }
+});
 /* message long-press → reactions + actions; tap media → full-screen viewer */
 let msgLpT = null, msgLpX = 0, msgLpY = 0, msgLpFired = false;
 $('#msgs').addEventListener('click', async e => {
@@ -10836,6 +10899,8 @@ $('#msgs').addEventListener('click', async e => {
   if (starter) { input.value = starter.dataset.starter; autoGrow(); input.focus(); return; }
   if (e.target.id === 'more') return loadOlder();
   const chBtn = e.target.closest('.b-chev'); if (chBtn) { e.stopPropagation(); const b = chBtn.closest('.b'); if (b) msgPopup(b); return; }
+  const quoteEl = e.target.closest('.quote[data-qstatus],.quote[data-qkey]');
+  if (quoteEl) { e.stopPropagation(); if (quoteEl.dataset.qstatus) openQuotedStatus(quoteEl.dataset); else jumpToQuoted(quoteEl.dataset.qkey); return; }
   const vn = e.target.closest('.vn');
   if (vn) {
     if (e.target.closest('.vn-spd')) { vnRate = vnRate === 1 ? 1.5 : vnRate === 1.5 ? 2 : 1; if (vnAudio) vnAudio.playbackRate = vnRate; return vnPaint(); }
@@ -10959,7 +11024,7 @@ async function downloadFile(m){
 function startReply(key){
   const m = rawMsgs[key]; if (!m) return;
   const txt = m.text ? decCache.get(m.text) ?? m.text : m.mediaType === 'music' ? 'Song · ' + (m.musicTitle || 'Song') : (m.mediaType ? '📎 ' + m.mediaType : '');
-  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '' };
+  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '', gif: !!m.gif, sticker: !!m.sticker };
   $('#reply-q').innerHTML = `<b>${esc(uName(m.senderUid))}${vbadge(m.senderUid)}</b><br>${esc(txt)}`;
   $('#replybar').classList.remove('hidden'); $('#input').focus();
 }
@@ -11086,6 +11151,8 @@ function withExpiry(p){ if (disappearing > 0) p.expiresAt = p.createdAt + disapp
 async function replyPayload(peer){
   if (!replyTo) return null;
   const r = { key: replyTo.key, senderUid: replyTo.senderUid, text: replyTo.text, mediaType: replyTo.mediaType };
+  if (replyTo.gif) r.gif = true;
+  if (replyTo.sticker) r.sticker = true;
   return r;
 }
 let aiBusy = false;
@@ -13034,6 +13101,7 @@ let svAudio = null;
 function svDropVideo(){ const o = sv.video; if (!o) return; sv.video = null; o.onloadeddata = o.onerror = null; try { o.pause(); o.removeAttribute('src'); o.load(); } catch {} }
 function svStopMusic(){ if (svAudio) { const a = svAudio; a.pause(); musicIslandHide(a, true); svAudio = null; } }
 const sv = { list: [], ai: 0, uid: null, items: [], i: 0, elapsed: 0, dur: 5000, last: null, paused: false, loaded: false, raf: 0, video: null, vs: 0 };
+let svFocus = null;
 /* ---- Haba ads in statuses: a transparent sponsored card at the bottom of some statuses, picked at random ---- */
 let habaAds = [], habaAdsAt = 0, svAdGap = 1, svAdLast = '', svAdT = null;
 const adSafe = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
@@ -13052,7 +13120,8 @@ function svAdMaybe(uid){ svAdHide(); } $('#sv-ad').addEventListener('click', e =
   const u = el.dataset.url; if (u) window.open(u, '_blank', 'noopener,noreferrer');
 });
 
-function openStoryFor(uid){
+function openStoryFor(uid, focusKey){
+  svFocus = focusKey ? { uid, key: focusKey } : null;
   if (!uid || (uid !== me.uid && !canSeeStatus(uid))) { toast('This status isn’t shared with you'); return; }
   const others = Object.keys(stories).filter(u => u !== me.uid && canSeeStatus(u) && liveStories(u).length);
   const known = u => (chats[u] || contactIds.includes(u)) ? 1 : 0, lastOf = u => { const a = liveStories(u); return a[a.length - 1].createdAt; };
@@ -13069,7 +13138,10 @@ function loadAuthor(ai, firstUnseen){
   const uid = sv.list[ai], items = liveStories(uid);
   if (!items.length) return ai + 1 < sv.list.length ? loadAuthor(ai + 1, true) : closeStory();
   sv.ai = ai; sv.uid = uid; sv.items = items;
-  const fu = items.findIndex(s => !storySeen(s)); sv.i = (firstUnseen && uid !== me.uid && fu >= 0) ? fu : 0;
+  const fu = items.findIndex(s => !storySeen(s));
+  const fi = svFocus && svFocus.uid === uid ? items.findIndex(s => s.key === svFocus.key) : -1;
+  sv.i = fi >= 0 ? fi : (firstUnseen && uid !== me.uid && fu >= 0) ? fu : 0;
+  if (svFocus && svFocus.uid === uid) svFocus = null;
   $('#sv-av').style.backgroundImage = `url('${cssUrl(uAvatar(uid))}')`;
   $('#sv-name').innerHTML = esc(uid === me.uid ? 'My status' : uName(uid)) + (uid === me.uid ? '' : vbadge(uid));
   showItem();
@@ -13210,7 +13282,7 @@ async function sendStatusReply(peer, s, text){
     if (b1.val() === true || b2.val() === true) throw new Error('BLOCKED');
   }
   const enc = await encText(peer, text), qenc = await encText(peer, quoteRaw);
-  const payload = { text: enc, senderUid: me.uid, createdAt: now, replyToMessage: { senderUid: peer, text: qenc } };
+  const payload = { text: enc, senderUid: me.uid, createdAt: now, replyToMessage: { senderUid: peer, text: qenc, status: true, statusAuthor: peer, statusKey: s.key || '', statusAt: s.createdAt || 0, statusType: s.type || '' } };
   if (online) {
     try { const d = (await get(ref(db, `${RT_DM}/${tid}/settings/disappearingSeconds`))).val() || 0; if (d > 0) payload.expiresAt = now + d * 1000; } catch {}
     await pushMessage(peer, payload, enc);

@@ -6984,6 +6984,19 @@ html:root body #viewer.vo-shielded #v-stage>img,html:root body #viewer.vo-shield
 html:root body #viewer .vo-cap{position:absolute;left:16px;right:16px;bottom:calc(18px + var(--sab));z-index:4;text-align:center;color:#fff;text-shadow:0 1px 8px #000;font-size:15px;pointer-events:none}
 html:root body #modal-root.pin-shielded .sheet{filter:blur(18px);pointer-events:none}
 </style>
+<style id="haba-privacy-options">
+html:root body #modal-root .sheet .priv-opt{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:14px 12px;border:1px solid var(--border);border-radius:14px;margin:8px 0;cursor:pointer;background:transparent;color:var(--text);text-align:left;-webkit-tap-highlight-color:transparent}
+html:root body #modal-root .sheet .priv-opt:hover,html:root body #modal-root .sheet .priv-opt:active{background:var(--input)}
+html:root body #modal-root .sheet .priv-opt:focus-visible{outline:2px solid #00a884;outline-offset:2px}
+html:root body #modal-root .sheet .priv-opt.on{border-color:#00a884;background:rgba(0,168,132,.14)}
+html:root body #modal-root .sheet .priv-dot{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+html:root body #modal-root .sheet .priv-opt.on .priv-dot{border-color:#00a884}
+html:root body #modal-root .sheet .priv-opt.on .priv-dot::after{content:'';width:12px;height:12px;border-radius:50%;background:#00a884}
+html:root body #modal-root .sheet .priv-opt .st{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html:root body #modal-root .sheet .priv-opt .st b{display:block;font-size:16px;font-weight:600;color:var(--text)}
+html:root body #modal-root .sheet .priv-opt .st span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
+html:root body #modal-root .sheet .lng,html:root body #modal-root .sheet .sh,html:root body #modal-root .sheet .dtopt{color:var(--text)}
+</style>
 </head>
 <style id="auth-loading-logo">
 #auth-loading .al-logo{width:88px;height:88px;color:var(--text)}
@@ -8552,7 +8565,7 @@ window.WA_Emoji = (function(){
       <div class="settings-profile" data-profile><div class="av" style="background-image:url('${AV.me}')"></div><div class="sp-mid"><div class="sname"><span>You</span></div><div class="sabout">Available · Exploring the WhatsApp-style interface</div><div class="suser">Interactive preview account</div></div></div>
       <div class="body"><div class="wrap">
         ${label('Account')}${row('account', 'user', 'Account', 'Preview profile and status')}${row('twostep', 'shield', 'Two-step verification', 'Extra security for your account')}
-        ${label('Privacy')}${row('receipts', 'eye', 'Read receipts', 'Show blue double ticks when messages are read', on('hm-receipts'))}${row('online', 'user', 'Online status', 'Show contacts when you are online', on('hm-online'))}${row('lock', 'lock', 'App lock', 'Unlock with your device PIN or fingerprint')}${row('privacy', 'shield', 'Privacy checkup', 'Control who can see your info')}
+        ${label('Privacy')}${row('receipts', 'eye', 'Read receipts', 'Show blue double ticks when messages are read', on('hm-receipts'))}${row('online', 'user', 'Online status', 'Show contacts when you are online', on('hm-online'))}${row('lock', 'lock', 'App lock', 'Unlock with your device PIN or fingerprint')}${row('privacy', 'shield', 'Privacy checkup', 'Control who can see your info')}${row('noshot', 'shield', 'Screenshot protection', 'Turn off screenshots and hide Haba in recents', localStorage.getItem('hm-noshot') === 'on')}
         ${label('Notifications')}${row('notif', 'bell', 'Message notifications', 'Show notifications for new messages', on('hm-notif'))}${row('sound', 'bell', 'Sound', 'Play sound for incoming messages', on('hm-sound'))}
         ${label('Chats')}${row('wallpaper', 'palette', 'Wallpaper', 'Change the chat background')}${row('size', 'text', 'Font size', 'Adjust message bubble text size')}${row('bav', 'text', 'Enter is send', 'Press Enter to send messages', localStorage.getItem('hm-preview-enter') !== 'off')}
         ${label('Appearance')}${row('theme', 'palette', 'App theme', document.documentElement.dataset.theme === 'dark' ? 'Black' : (document.documentElement.dataset.theme === 'dark' ? 'Black' : 'White'))}
@@ -8567,6 +8580,7 @@ window.WA_Emoji = (function(){
     if (a === 'theme') {
       localStorage.setItem('hm-theme-choice', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); applyPreviewWall(); renderSettings();
     } else if (a === 'receipts') flip('hm-receipts'), renderSettings();
+    else if (a === 'noshot') { const v = localStorage.getItem('hm-noshot') === 'on'; localStorage.setItem('hm-noshot', v ? 'off' : 'on'); if (window.habaShotShieldRefresh) window.habaShotShieldRefresh(); toast(v ? 'Screenshot protection off' : 'Screenshot protection on — screenshots are turned off'); renderSettings(); }
     else if (a === 'online') flip('hm-online'), renderSettings();
     else if (a === 'notif') flip('hm-notif'), renderSettings();
     else if (a === 'sound') flip('hm-sound'), renderSettings();
@@ -9879,10 +9893,10 @@ function privacySheet(kind){
   const meta = PRIV_META[kind], cur = myPriv(kind);
   const opts = [['everyone', 'Everyone', meta.everyone], ['contacts', 'My contacts', meta.contacts], ['nobody', 'Only me', meta.nobody]];
   const ov = modal(`<h3>${esc(meta.title)}</h3><p style="color:var(--muted);margin:-4px 0 8px;font-size:13.5px">${esc(meta.hint)}</p>` +
-    opts.map(([v, t, d]) => `<div class="priv-opt${cur === v ? ' on' : ''}" data-pv="${v}" role="button" tabindex="0"><div class="priv-dot"></div><div class="st"><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('') +
+    opts.map(([v, t, d]) => `<div class="priv-opt${cur === v ? ' on' : ''}" data-pv="${v}" role="radio" aria-checked="${cur === v}" tabindex="0"><div class="priv-dot"></div><div class="st"><b>${esc(t)}</b><span>${esc(d)}</span></div></div>`).join('') +
     `<button type="button" class="btn ghost" id="pv-cancel" style="margin-top:10px;width:100%">Cancel</button>`);
   ov.querySelector('#pv-cancel').onclick = closeModal;
-  ov.querySelectorAll('[data-pv]').forEach(el => el.onclick = async () => {
+  ov.querySelectorAll('[data-pv]').forEach(el => { el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; el.onclick = async () => {
     const val = el.dataset.pv;
     if (!PRIV_VALS.has(val)) return;
     if (val === cur) return closeModal();
@@ -9890,7 +9904,7 @@ function privacySheet(kind){
     const ok = await setMyPrivacy(kind, val);
     if (ok) { closeModal(); toast(`${meta.title}: ${PRIV_LABEL[val]}`); }
     else renderSettings();
-  });
+  }; });
 }
 
 /* =============== CHAT LIST =============== */
@@ -12449,7 +12463,7 @@ function renderSettings(){
   <div class="body"><div class="wrap">
     ${premCard(u)}
     ${label('Account')}${row('account', 'user', 'Account', me.email || me.phoneNumber || 'Signed in')}${mfaFactors().some(x => x.factorId === 'phone') ? row('mfa', 'shield', 'Two-step verification', mfaSub()) : ''}${row('phone', 'phone', 'Phone number', (me.phoneNumber || u.phoneNumber) || 'Add a phone number')}
-    ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}
+    ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}${row('noshot', 'shield', 'Screenshot protection', 'Turn off screenshots and hide Haba in recents', localStorage.getItem('hm-noshot') === 'on')}
     ${label('Notifications')}${row('notif', 'bell', 'Notifications', 'Show a banner for new messages', on('hm-notif'))}${row('nsound', 'bell', 'Message sound', 'Play a tone for new messages', on('hm-sound'))}${row('sndfx', 'bell', 'Notification sound', skinOK ? SND[sndId()].n + ' · tap to change' : 'Premium · tap to learn more')}${row('nvib', 'bell', 'Vibration', 'Vibrate for new messages', on('hm-vib'))}${row('sysn', 'bell', 'Background alerts', sysNotifSub())}
     ${label('Chats')}${row('wallpaper', 'palette', 'Chat wallpaper', WA_WALLS.find(w => w.id === curWallId())?.name || 'Classic')}${row('doodle', 'image', 'Wallpaper doodles', 'Show the subtle pattern behind messages', on('hm-doodle'))}${row('bav', 'user', 'Profile photos on messages', 'Show avatars beside group messages', localStorage.getItem('hm-bav') === 'on')}${row('enter', 'kbd', 'Enter sends messages', 'Press Enter to send from a keyboard', on('hm-enter'))}${row('size', 'text', 'Text size', curSize()[0].toUpperCase() + curSize().slice(1))}
     ${label('Appearance')}${row('theme', 'palette', 'Theme', (document.documentElement.dataset.theme === 'dark' ? 'Black' : 'White'))}${row('skin', 'palette', 'Bubble colour', skinOK ? SKINS[skinId || 'default'].name + ' · tap to change' : 'Verified accounts · tap to unlock')}
@@ -12531,6 +12545,7 @@ $('#settings').addEventListener('click', async e => {
   if (act === 'privacy') { const k = r.dataset.kind; if (PRIV_KINDS.includes(k)) privacySheet(k); return; }
   if (act === 'theme') { localStorage.setItem('hm-theme-choice', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); renderSettings(); }
   else if (act === 'receipts') { toast(flip('hm-receipts') ? 'Read receipts on' : 'Read receipts off'); renderSettings(); }
+  else if (act === 'noshot') { const v = localStorage.getItem('hm-noshot') === 'on'; localStorage.setItem('hm-noshot', v ? 'off' : 'on'); if (window.habaShotShieldRefresh) window.habaShotShieldRefresh(); toast(v ? 'Screenshot protection off' : 'Screenshot protection on — screenshots are turned off'); renderSettings(); }
   else if (act === 'online') {
     const vis = flip('hm-online');
     set(ref(db, `users/${me.uid}/status`), vis ? 'online' : 'offline').catch(() => {}); set(ref(db, `users/${me.uid}/lastSeen`), serverTimestamp()).catch(() => {});
@@ -18602,5 +18617,71 @@ html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-stat
 .gr-gif-wrap{position:relative;display:inline-block;line-height:0}
 .gr-gif-img{display:block;width:min(280px,65vw);border-radius:14px}
 </style>
+<style id="haba-shot-shield-css">
+#shot-shield{position:fixed;inset:0;z-index:90000;background:#000;color:#fff;display:none;align-items:center;justify-content:center;text-align:center}
+body.shot-shielded #shot-shield{display:flex}
+#shot-shield .ss-in{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px}
+#shot-shield .ss-ic{font-size:44px}
+#shot-shield b{font-size:26px}
+#shot-shield span{font-size:14.5px;opacity:.75}
+body.haba-noshot img,body.haba-noshot video{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media print{body.haba-noshot>*{display:none!important}body.haba-noshot #shot-shield{display:flex!important}}
+</style>
+<script id="haba-shot-shield">
+(function(){
+  var KEY = 'hm-noshot', flashT = null;
+  var shield = document.createElement('div');
+  shield.id = 'shot-shield';
+  shield.innerHTML = '<div class="ss-in"><div class="ss-ic">🔒</div><b>Haba</b><span id="ss-msg">Screenshot protection is on</span></div>';
+  document.body.appendChild(shield);
+  function enabled(){ try { return localStorage.getItem(KEY) === 'on'; } catch(e){ return false; } }
+  function paint(){
+    document.body.classList.toggle('haba-noshot', enabled());
+    if (!enabled()) document.body.classList.remove('shot-shielded');
+  }
+  function cover(on){ if (enabled()) document.body.classList.toggle('shot-shielded', !!on); }
+  function uncoverSoon(){
+    setTimeout(function(){
+      if (document.visibilityState === 'visible' && document.hasFocus()) cover(false);
+    }, 300);
+  }
+  function flash(){
+    if (!enabled()) return;
+    var msg = document.getElementById('ss-msg');
+    if (msg) msg.textContent = 'Screenshots are turned off';
+    cover(true);
+    clearTimeout(flashT);
+    flashT = setTimeout(function(){
+      if (msg) msg.textContent = 'Screenshot protection is on';
+      if (document.visibilityState === 'visible' && document.hasFocus()) cover(false);
+    }, 1600);
+  }
+  window.habaShotShieldRefresh = paint;
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') cover(true); else uncoverSoon();
+  });
+  window.addEventListener('blur', function(){ cover(true); });
+  window.addEventListener('focus', uncoverSoon);
+  window.addEventListener('pagehide', function(){ cover(true); });
+  window.addEventListener('beforeprint', function(){ cover(true); });
+  window.addEventListener('afterprint', uncoverSoon);
+  function shotKey(e){
+    if (!enabled()) return;
+    var k = e.key || '';
+    if (k === 'PrintScreen' || ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'p')) {
+      e.preventDefault(); flash();
+    }
+  }
+  document.addEventListener('keydown', shotKey, true);
+  document.addEventListener('keyup', shotKey, true);
+  document.addEventListener('contextmenu', function(e){
+    if (enabled() && e.target.closest && e.target.closest('img,video')) e.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', function(e){
+    if (enabled() && e.target.closest && e.target.closest('img,video')) e.preventDefault();
+  }, true);
+  paint();
+})();
+</script>
 </body>
 </html>

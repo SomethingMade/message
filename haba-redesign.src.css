@@ -1,11 +1,11 @@
 /* ==========================================================================
-   Signal — UI skin (source)
+   Haba Messenger — UI skin (source)
    Edit this file, then run:  python3 haba-redesign-expand.py
    (the generated file carries a specificity booster so it reliably
    supersedes the legacy inline skins).
    ========================================================================== */
 
-/* ---------- Tokens (Signal blue) ---------- */
+/* ---------- Tokens (redesign palette) ---------- */
 :root {
   --nav-h:calc(58px + var(--sab));
   --bg:#ffffff; --surface:#ffffff; --alt:#f5f5f5; --input:#efefef; --border:#e0e0e0;

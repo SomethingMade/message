@@ -19,7 +19,7 @@ try {
   // Keep the app-shell service worker usable offline even if the optional FCM SDK can't load.
   console.warn('FCM worker setup unavailable', e);
 }
-const V = 'hm-shell-v21';
+const V = 'hm-shell-v22';
 const HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const SHELL = ['./', './index.html', './haba-redesign.css', './white-theme.css', './app.js', './preview.js', './preview-emoji.js', './icon.svg', './icon-maskable.svg', './apple-touch-icon.png', './manifest.json'];
 

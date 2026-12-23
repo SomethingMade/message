@@ -3875,7 +3875,7 @@ let clRaf = 0; const renderChatListSoon = () => { cancelAnimationFrame(clRaf); c
 const renderUpdatesSoon = () => { cancelAnimationFrame(upRaf); upRaf = requestAnimationFrame(renderUpdates); };
 function ringSvg(flags){
   const n = Math.min(flags.length, 24), S = 58, r = 26, c = 2 * Math.PI * r, gap = n > 1 ? 4 : 0, seg = Math.max(3, c / n - gap);
-  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? '#999999' : '#111111'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
+  return `<svg viewBox="0 0 ${S} ${S}">` + flags.slice(-n).map((seen, i) => `<circle cx="29" cy="29" r="${r}" fill="none" style="stroke:${seen ? 'var(--muted)' : 'var(--ring-green)'}" stroke-width="3" stroke-linecap="${n > 1 ? 'round' : 'butt'}" stroke-dasharray="${n > 1 ? seg : c} ${n > 1 ? c - seg : 0}" stroke-dashoffset="${-(i * c / n)}" transform="rotate(-90 29 29)"/>`).join('') + '</svg>';
 }
 function renderUpdates(){
   if (!me || !updatesOpen()) return;

@@ -1808,11 +1808,12 @@ function renderHeroStrip(){
     let html = `<button type="button" class="hs-item hs-add" data-hs-add="1" title="Add status update" aria-label="Add status update"><span class="hs-cover" style="${myAvStyle}">${myAv ? '' : `<span class="hs-init">${esc(myInit)}</span>`}</span><span class="hs-av hs-add-av">${HS_ADD_PLUS}</span><span class="hs-name">Create story</span></button>`;
     if (mine.length) {
       const latest = mine[mine.length - 1];
-      let preview = myAvStyle;
+      let preview = myAvStyle, coverMedia = '';
       if (latest.type === 'image' && latest.mediaURL) preview = `background-image:url('${cssUrl(latest.mediaURL)}')`;
       else if (latest.type === 'text') preview = `background:${safeBg(latest.bgColor)}`;
+      else if (latest.type === 'video' && latest.mediaURL) coverMedia = `<video class="hs-cover-media" src="${esc(cssUrl(latest.mediaURL))}" muted playsinline preload="metadata"></video>`;
       const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}"></span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
+      html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}">${coverMedia}</span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
     }
     html += uids.map(uid => {
       let nm = uid, first = uid;

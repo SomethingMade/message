@@ -11517,7 +11517,7 @@ function locPosition(){
     if (!navigator.geolocation) return reject(Object.assign(new Error('unsupported'), { code: 0 }));
     const ok = pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy || 0 });
     const retry = err => {
-      if (err && err.code === 1) return reject(err);   // permission denied: do not ask again
+      if (err && err.code === 1) return reject(err);
       navigator.geolocation.getCurrentPosition(ok, reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
     };
     navigator.geolocation.getCurrentPosition(ok, retry, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
@@ -11525,7 +11525,7 @@ function locPosition(){
 }
 async function sendLocationDM(peer, loc){
   const pub = await getPeerPub(peer);
-  if (!pub) throw Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' });   // never send precise coordinates unencrypted
+  if (!pub) throw Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' });
   const enc = await encText(peer, locText(loc));
   const preview = await encText(peer, '📍 Location');
   const payload = withExpiry({ text: enc, location: true, senderUid: me.uid, createdAt: Date.now() });
@@ -18525,7 +18525,7 @@ card();
 <style id="haba-bottom-bar">
 @media(max-width:760px){
 html:root[data-theme="dark"] body #bnav{--h3-bar:#000}
-html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body.gr-chat #bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body.pg-chat #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
+html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
 }
 </style>
 <style id="haba-bar-bg">@media(max-width:760px){html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav .h3-nav{background:var(--bg)!important;background-image:none!important}}</style>

@@ -7319,7 +7319,7 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
         <div class="composer-box">
           <button type="button" id="btn-emoji" aria-label="Emoji, stickers and GIFs" aria-expanded="false" title="Emoji, stickers and GIFs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.2 4 2.2 4-2.2 4-2.2M9 9.3h.01M15 9.3h.01"/></svg></button>
           <textarea id="input" rows="1" placeholder="Type here" autocomplete="off"></textarea>
-          <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo or video"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
+          <button type="button" class="icon" id="btn-attach" title="Attach" aria-label="Attach photo, video or location"><svg class="ic-media" viewBox="0 0 24 24"><path d="m20.5 11.7-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg><svg class="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></svg></button>
         </div>
         <button type="button" class="icon" id="btn-mic" title="Hold to record a voice message" aria-label="Voice message"><svg class="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg><svg class="ic-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>
         <button type="button" class="icon hidden" id="send" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button>
@@ -7388,7 +7388,7 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
 </div>
 <div id="rx-root"></div>
 <div id="msheet" class="hidden"><div class="sheet"><div style="width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 12px"></div><div style="position:relative"><svg viewBox="0 0 24 24" style="position:absolute;left:14px;top:13px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="mq" placeholder="Search songs" autocomplete="off" style="padding-left:44px"></div><div id="mtabs"><button class="pill on" data-t="sug">Suggested</button><button class="pill" data-t="mood">Mood</button><button class="pill" data-t="genre">Genre</button><button class="pill" data-t="star">Starred</button></div><div id="msub" class="hidden"></div><div id="mres"></div><button class="btn ghost" id="mclear" style="margin-top:8px">No music</button></div></div>
-<div id="groups" class="hidden"><div class="bar"><button class="icon hidden" id="gr-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="gr-head" style="min-width:0"><div id="gr-title" style="font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Groups</div><div id="gr-sub" class="hidden" style="font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="btn-group-voice-call" title="Voice call" aria-label="Group voice call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="icon hidden" id="gr-info" title="Group info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button><button class="icon" id="gr-new" title="Create group"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="gr-tabs"><button class="pill on" data-t="mine">Your Groups</button><button class="pill" data-t="discover">Discover</button></div><div id="gr-body"></div><div id="gr-sticker-panel" class="hidden" aria-label="Choose a sticker"></div><input type="file" id="gr-stk-file" accept="image/*" class="hidden"><div id="gr-composer" class="hidden"><button class="icon" id="gr-tools" title="Create a poll or event" aria-label="Create a poll or event"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon" id="gr-sticker-btn" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg></button><textarea id="gr-input" rows="1" maxlength="2000" placeholder="Message" autocomplete="off"></textarea><button class="icon" id="gr-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
+<div id="groups" class="hidden"><div class="bar"><button class="icon hidden" id="gr-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="gr-head" style="min-width:0"><div id="gr-title" style="font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Groups</div><div id="gr-sub" class="hidden" style="font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="btn-group-voice-call" title="Voice call" aria-label="Group voice call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="icon hidden" id="gr-info" title="Group info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button><button class="icon" id="gr-new" title="Create group"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="gr-tabs"><button class="pill on" data-t="mine">Your Groups</button><button class="pill" data-t="discover">Discover</button></div><div id="gr-body"></div><div id="gr-sticker-panel" class="hidden" aria-label="Choose a sticker"></div><input type="file" id="gr-stk-file" accept="image/*" class="hidden"><div id="gr-composer" class="hidden"><button class="icon" id="gr-tools" title="Share location, create a poll or event" aria-label="Share location, create a poll or event"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon" id="gr-sticker-btn" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg></button><textarea id="gr-input" rows="1" maxlength="2000" placeholder="Message" autocomplete="off"></textarea><button class="icon" id="gr-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
 <div id="pages" class="hidden"><div class="bar"><button class="icon hidden" id="pg-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="pg-title" style="font-weight:800;font-size:20px">Channels</div><button class="icon" id="pg-new" title="Create channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon hidden" id="pg-more" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div><div id="pg-tabs"><button class="pill on" data-t="fol">Following</button><button class="pill" data-t="discover">Explore</button><button class="pill" data-t="mine">Yours</button></div><div id="pg-search"><input id="pg-q" type="search" placeholder="Search channels" autocomplete="off"></div><div id="pg-body"></div></div>
 <div id="contacts" class="hidden"><div class="bar"><button class="icon" id="ct-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><div id="ct-title" style="font-weight:500;font-size:20px">People on Haba</div><div id="ct-count" style="font-size:12px;color:var(--muted)"></div></div><button class="icon" id="ct-searchbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div><div class="searchwrap hidden" id="ct-sw"><input id="ct-q" placeholder="Search people by name or username" autocomplete="off"></div><div id="ct-list"></div></div>
 <div id="settings" class="hidden"></div>
@@ -8717,86 +8717,19 @@ window.WA_Emoji = (function(){
     }, { passive: true });
   })();
 
-  /* ---------- Device back button: close whatever is in front, one by one ----------
-     Every alert, sheet, menu, viewer, story, screen and the open chat is stamped when it
-     opens. Back (and Escape) closes only the most recently opened one; the next Back
-     closes the next one underneath, until nothing is left and Back leaves the page. */
-  const pvShown = sel => { const el = $(sel); return !!el && !el.classList.contains('hidden'); };
-  const pvListFront = () => !pvShown('#updates') && !pvShown('#settings') && !pvShown('#contacts') && !pvShown('#groups') && !pvShown('#pages') && !pvShown('#calls') && (innerWidth > 760 || !$('#app').classList.contains('chat-open'));
-  const PV_BACK = [   // highest first, only breaks ties
-    { id: 'hvfcall', open: () => pvShown('#hvf-call'), close: () => { const e = $('#hvf-end'); if (e) e.click(); const c = $('#hvf-call'); if (c) c.classList.add('hidden'); } },
-    { id: 'msgmenu', open: () => !!$('#rx-root').firstElementChild, close: () => { $('#rx-root').innerHTML = ''; } },
-    { id: 'menu', open: () => pvShown('#menu'), close: () => closeMenu() },
-    { id: 'modal', open: () => !!$('#modal-root').firstElementChild, close: () => closeModal() },
-    { id: 'toast', open: () => $('#toast').classList.contains('show'), close: () => { clearTimeout(toastTimer); $('#toast').classList.remove('show'); } },
-    { id: 'viewer', open: () => pvShown('#viewer'), close: () => $('#viewer').classList.add('hidden') },
-    { id: 'story', open: () => pvShown('#sv'), close: () => closeStory() },
-    { id: 'stx', open: () => pvShown('#stx'), close: () => $('#stx').classList.add('hidden') },
-    { id: 'pg', open: () => pvShown('#pages') && pvShown('#pg-back'), close: () => $('#pg-back').click() },
-    { id: 'rec', open: () => $('#composer').classList.contains('recording'), close: () => finishRec(true) },
-    { id: 'emoji', open: () => pvShown('#emopanel'), close: () => { $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); } },
-    { id: 'search', open: () => pvShown('#chat-searchbar'), close: () => closeChatSearch() },
-    { id: 'reply', open: () => pvShown('#replybar'), close: () => { replyDraft = null; $('#replybar').classList.add('hidden'); } },
-    { id: 'ctsearch', open: () => pvShown('#contacts') && pvShown('#ct-sw'), close: () => { $('#ct-sw').classList.add('hidden'); $('#ct-q').value = ''; renderContacts(); } },
-    { id: 'contacts', open: () => pvShown('#contacts'), close: () => { hideScreens(); setSectionPane(''); } },
-    { id: 'updates', open: () => pvShown('#updates'), close: () => showTab('chats') },
-    { id: 'pages', open: () => pvShown('#pages'), close: () => showTab('chats') },
-    { id: 'calls', open: () => pvShown('#calls'), close: () => showTab('chats') },
-    { id: 'settings', open: () => pvShown('#settings'), close: () => showTab('chats') },
-    { id: 'groups', open: () => pvShown('#groups'), close: () => { hideScreens(); setSectionPane(''); } },
-    { id: 'chat', open: () => innerWidth <= 760 && $('#app').classList.contains('chat-open'), close: () => closeMobileChat() },
-    { id: 'sidesearch', open: () => pvListFront() && $('#side').classList.contains('search-open'), close: () => { closePvSearch(true); renderChatList(); } },
-    { id: 'subfilter', open: () => pvListFront() && pvShown('#subfilter-bar'), close: () => applyPvFilter('all') }
-  ];
-  PV_BACK.forEach((l, i) => { l.rank = i; l.seq = 0; l.was = false; });
-  let pvBackSeq = 0, pvBackSent = false, pvSkipPop = false;
-  const pvRestamp = new Set();
-  function pvBackStamp() {
-    for (let i = PV_BACK.length - 1; i >= 0; i--) {
-      const l = PV_BACK[i], open = !!l.open();
-      if (open && !l.was) l.seq = ++pvBackSeq;
-      else if (!open) l.seq = 0;
-      l.was = open;
-    }
-    if (pvRestamp.size) {
-      PV_BACK.forEach(l => { if (pvRestamp.has(l.id) && l.was) l.seq = ++pvBackSeq; });
-      pvRestamp.clear();
-    }
-  }
-  const pvBackOpen = () => { pvBackStamp(); return PV_BACK.filter(l => l.was).sort((a, b) => b.seq - a.seq || a.rank - b.rank); };
-  function pvBackSync() {
-    pvBackStamp();
-    const any = PV_BACK.some(l => l.was);
-    if (any && !pvBackSent) { history.pushState({ hmPvBack: 1 }, ''); pvBackSent = true; }
-    else if (!any && pvBackSent) { pvBackSent = false; pvSkipPop = true; history.back(); }
-  }
-  function pvBackCloseTop(fromBack) {
-    const top = pvBackOpen()[0];
-    if (!top) return false;
-    if (fromBack) pvBackSent = false;   // the sentinel entry was the one Back just popped
-    top.seq = 0; top.was = false;
-    top.close();
-    setTimeout(pvBackSync, 0);   // re-arm the sentinel if another layer is still in front
-    return true;
-  }
-  (() => {
-    let t = null; const kick = () => { clearTimeout(t); t = setTimeout(pvBackSync, 0); };
-    const mo = new MutationObserver(kick), cfg = { attributes: true, attributeFilter: ['class'] };
-    ['#menu', '#viewer', '#sv', '#stx', '#pages', '#pg-back', '#composer', '#emopanel', '#chat-searchbar', '#replybar', '#toast', '#side', '#subfilter-bar', '#ct-sw', '#contacts', '#updates', '#calls', '#settings', '#groups', '#app'].forEach(sel => { const el = $(sel); if (el) mo.observe(el, cfg); });
-    mo.observe($('#modal-root'), { childList: true });
-    mo.observe($('#rx-root'), { childList: true });
-    /* a fresh alert/sheet/menu replacing the one already open is in front again, so re-stamp it */
-    const restamp = (sel, id) => { const el = $(sel); if (el) new MutationObserver(() => { pvRestamp.add(id); kick(); }).observe(el, { childList: true }); };
-    restamp('#modal-root', 'modal'); restamp('#menu', 'menu'); restamp('#rx-root', 'msgmenu'); restamp('#toast-t', 'toast');
-    const late = () => { const c = $('#hvf-call'); if (c && !c.dataset.backWatch) { c.dataset.backWatch = '1'; mo.observe(c, cfg); } };
-    late();
-    new MutationObserver(() => { late(); kick(); }).observe(document.body, { childList: true });
-    addEventListener('resize', kick);
-  })();
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') pvBackCloseTop(false); });
+  /* Escape/back keyboard affordances */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('#modal-root').children.length) return closeModal();
+    if (!$('#menu').classList.contains('hidden')) return closeMenu();
+    if (!$('#sv').classList.contains('hidden')) return closeStory();
+    if (!$('#viewer').classList.contains('hidden')) return $('#viewer').classList.add('hidden');
+    if (!$('#stx').classList.contains('hidden')) return $('#stx').classList.add('hidden');
+    if ($('#app').classList.contains('chat-open') && innerWidth <= 760) return closeMobileChat();
+    if (currentTab !== 'chats') showTab('chats');
+  });
   window.addEventListener('popstate', () => {
-    if (pvSkipPop) { pvSkipPop = false; return; }
-    pvBackCloseTop(true);
+    if (innerWidth <= 760 && $('#app').classList.contains('chat-open')) closeMobileChat();
   });
 
   /* Keep layout sensible on desktop/mobile transitions and keyboard viewport changes. */
@@ -10839,22 +10772,19 @@ function closeSideSearch(reset){
 
 /* =============== THREAD =============== */
 let chatHist = false;
-function exitChat(){
-  if (IS_PREVIEW_BACK) { $('#btn-back').click(); return; }   // preview mode runs its own back stack
-  const wasChat = chatHist; chatHist = false;
-  if (!$('#emopanel').classList.contains('hidden')) { $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false'); }
-  if (!$('#replybar').classList.contains('hidden')) $('#reply-x').click();
-  closeChatSearch();
-  if ($('#composer').classList.contains('recording')) stopRec(false);
-  closeThread();
-  const layersLeft = layerTop();
-  let n = wasChat ? 1 : 0;
-  if (!layersLeft && layerSent) { layerSent = false; n++; }
-  if (n) { skipPop = true; history.go(-n); }
-}
+function exitChat(){ if (chatHist) history.back(); else closeThread(); }   // popstate below does the real close
 window.addEventListener('popstate', () => {
   if (skipPop) { skipPop = false; return; }
-  backCloseTop();   // device back closes whatever is in front, one at a time
+  if (layerTop()) { layerSent = false; layerTop().close(); setTimeout(layerSync, 0); return; }   // device back closes the top-most sheet / composer / menu / dialog first
+  if (viewerHist) { viewerHist = false; hideViewer(); return; }   // device back closes the viewer first
+  if (svHist) { svHist = false; hideStory(); return; }
+  if (updatesHist) { updatesHist = false; hideUpdates(); return; }
+  if (settingsHist) { settingsHist = false; hideSettings(); return; }
+  if (contactsHist) { contactsHist = false; hideContacts(); return; }
+  if (groupsHist) { groupsHist = false; hideGroups(); return; }
+  if (pagesHist) { pagesHist = false; hidePages(); return; }
+  if (callsHist) { callsHist = false; hideCalls(); return; }
+  if (!chatHist) return; chatHist = false; if (activeUid) closeThread();
 });
 function closeThread(silent){
   openSeq++;
@@ -11024,12 +10954,14 @@ async function renderMessages(keepScroll){
     if (m.replyToMessage) {
       const rm = m.replyToMessage, isMu = !m._rt && rm.mediaType === 'music';
       const isStatus = !!(rm.status || !rm.key);
-      const rt = m._rt || (isMu ? 'Song' : rm.gif ? '🎞️ GIF' : rm.sticker ? '🏷️ Sticker' : rm.mediaType === 'image' ? '📷 Photo' : rm.mediaType === 'video' ? '🎥 Video' : rm.mediaType === 'audio' ? '🎤 Voice message' : rm.mediaType ? '📎 ' + rm.mediaType : isStatus ? 'Status' : 'Message');
+      const rt = rm.location ? '📍 Location' : m._rt || (isMu ? 'Song' : rm.gif ? '🎞️ GIF' : rm.sticker ? '🏷️ Sticker' : rm.mediaType === 'image' ? '📷 Photo' : rm.mediaType === 'video' ? '🎥 Video' : rm.mediaType === 'audio' ? '🎤 Voice message' : rm.mediaType ? '📎 ' + rm.mediaType : isStatus ? 'Status' : 'Message');
       const qThumb = !isStatus && rm.key && rm.mediaType === 'image' && !(rawMsgs[rm.key] && rawMsgs[rm.key].viewOnce) ? `<img class="qthumb" data-mk="${esc(rm.key)}" alt="">` : '';
       const qAttrs = isStatus ? ` data-qstatus="${esc(rm.statusAuthor || rm.senderUid || '')}" data-qstatuskey="${esc(rm.statusKey || '')}" data-qstatusat="${Number(rm.statusAt) || 0}" data-qat="${Number(m.createdAt) || 0}"` : rm.key ? ` data-qkey="${esc(rm.key)}"` : '';
       inner += `<div class="quote qlink" role="button" tabindex="0" title="${isStatus ? 'View status' : 'Go to message'}"${qAttrs}><span class="qmain"><b>${esc(uName(rm.senderUid))}${vbadge(rm.senderUid)}${isStatus ? ' · Status' : ''}</b>${isMu ? ic('music') : ''}${esc(rt)}</span>${qThumb}</div>`;
     }
-    if (m.mediaType === 'music' && !m.deleted) { const mu = muFromMsg(m); if (mu) muStore.set(m.key, mu); inner += mu ? muHTML(m.key, mu) : `<div class="t">${ic('music')} Song unavailable</div>`; }
+    const loc = m.location ? locParse(m._t) : null;
+    if (loc) inner += locHTML(loc);
+    else if (m.mediaType === 'music' && !m.deleted) { const mu = muFromMsg(m); if (mu) muStore.set(m.key, mu); inner += mu ? muHTML(m.key, mu) : `<div class="t">${ic('music')} Song unavailable</div>`; }
     else if (m._pendMedia) inner += `<div class="t">${m.mediaType === 'audio' ? '🎤 Voice message' : m.mediaType === 'video' ? '🎥 Video' : m.sticker ? '🏷️ Sticker' : m.gif ? '🎞️ GIF' : '📷 Photo'}</div>`;
     else if (m.viewOnce) {
       const voOpened = !!(m.viewOnceOpenedAt || m.viewOnceOpened), voMine = m.senderUid === me.uid;
@@ -11043,7 +10975,7 @@ async function renderMessages(keepScroll){
       else if (mt === 'audio') inner += vnHTML(m);
       else inner += `<div class="file" data-file="${m.key}">📄 <div><b>${esc(m.fileName || 'File')}</b><div style="font-size:12px;opacity:.7">${m.fileSize ? fmtSize(m.fileSize) + ' · ' : ''}tap to download</div></div></div>`;
     }
-    if (m._t) inner += `<div class="t">${linkify(esc(m._t))}</div>`;
+    if (m._t && !loc) inner += `<div class="t">${linkify(esc(m._t))}</div>`;
     { const tr = trStore.get(trKey(m.key)); if (tr) inner += `<div class="tr">${esc(tr.text)}<i>Translated to ${esc(trName(tr.lang))}</i></div>`; }
     const seen = otherLastRead >= m.createdAt, delivered = otherDelivered >= m.createdAt;
     const ticks = m._pend ? `<span class="tick">${TICK_CLOCK}</span>` : out ? `<span class="tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}" data-ts="${m.createdAt}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>` : '';
@@ -11182,9 +11114,11 @@ function msgPopup(b){
   const close = () => { root.innerHTML = ''; };
   const react = emo => { close(); set(ref(db, `${RT_DM}/${threadId}/messages/${key}/reactions/${me.uid}`), emo === mine ? null : emo).catch(() => toast('Couldn’t react')); };
   const items = [['Reply', () => startReply(key)]];
-  if (b.querySelector('.t')) items.push(['Copy text', () => navigator.clipboard.writeText(b.querySelector('.t:last-of-type')?.textContent || '').then(() => toast('Copied'))]);
+  const loc = m.location ? locParse(decCache.get(m.text)) : null;
+  if (loc) { items.push(['Open in Maps', () => window.open(locURL(loc), '_blank', 'noopener')]); items.push(['Copy coordinates', () => navigator.clipboard.writeText(locCoords(loc)).then(() => toast('Coordinates copied')).catch(() => toast('Couldn’t copy coordinates'))]); }
+  if (!loc && b.querySelector('.t')) items.push(['Copy text', () => navigator.clipboard.writeText(b.querySelector('.t:last-of-type')?.textContent || '').then(() => toast('Copied'))]);
   { const tEls = b.querySelectorAll('.t'), trText = tEls.length && !m.viewOnce ? tEls[tEls.length - 1].textContent.trim() : '';
-    if (trText) items.push([trStore.has(trKey(key)) ? 'Hide translation' : skinOK ? 'Translate' : 'Translate · Premium', () => skinOK ? translateMsg(key, trText) : premiumSheet()]); }
+    if (!loc && trText) items.push([trStore.has(trKey(key)) ? 'Hide translation' : skinOK ? 'Translate' : 'Translate · Premium', () => skinOK ? translateMsg(key, trText) : premiumSheet()]); }
   if (muStore.get(key)) items.push(['Star song', () => {
     const t = muStore.get(key), id = t.id || t.previewUrl, l = mStars();
     if (!l.some(x => x.id === id)) mSaveStars([{ id, trackName: t.trackName, artistName: t.artistName, artworkUrl: t.artworkUrl, previewUrl: t.previewUrl, ms: t.ms || 0 }, ...l]);
@@ -11349,8 +11283,8 @@ async function downloadFile(m){
 }
 function startReply(key){
   const m = rawMsgs[key]; if (!m) return;
-  const txt = m.viewOnce ? '🔒 View once' : m.text ? decCache.get(m.text) ?? m.text : m.mediaType === 'music' ? 'Song · ' + (m.musicTitle || 'Song') : (m.mediaType ? '📎 ' + m.mediaType : '');
-  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '', gif: !!m.gif, sticker: !!m.sticker };
+  const txt = m.location ? '📍 Location' : m.viewOnce ? '🔒 View once' : m.text ? decCache.get(m.text) ?? m.text : m.mediaType === 'music' ? 'Song · ' + (m.musicTitle || 'Song') : (m.mediaType ? '📎 ' + m.mediaType : '');
+  replyTo = { key, senderUid: m.senderUid, text: m.text || '', mediaType: m.mediaType || '', gif: !!m.gif, sticker: !!m.sticker, location: !!m.location };
   $('#reply-q').innerHTML = `<b>${esc(uName(m.senderUid))}${vbadge(m.senderUid)}</b><br>${esc(txt)}`;
   $('#replybar').classList.remove('hidden'); $('#input').focus();
 }
@@ -11358,7 +11292,7 @@ $('#reply-x').onclick = () => { replyTo = null; $('#replybar').classList.add('hi
 const DEL_PREVIEW = '🚫 This message was deleted';
 async function deleteMsg(key){
   const base = `${RT_DM}/${threadId}/messages/${key}/`, u = {};
-  ['text', 'mediaURL', 'mediaType', 'reactions', 'replyToMessage', 'fileName', 'fileSize', 'duration', 'editedAt', 'musicTitle', 'musicArtist', 'musicArt'].forEach(f => u[base + f] = null);
+  ['text', 'mediaURL', 'mediaType', 'reactions', 'replyToMessage', 'fileName', 'fileSize', 'duration', 'editedAt', 'musicTitle', 'musicArtist', 'musicArt', 'location'].forEach(f => u[base + f] = null);
   u[base + 'waveform'] = null;
   u[base + 'deleted'] = true; u[base + 'deletedAt'] = Date.now();
   /* if this was the latest message, the chat-list preview (both sides) says it was deleted too */
@@ -11479,6 +11413,7 @@ async function replyPayload(peer){
   const r = { key: replyTo.key, senderUid: replyTo.senderUid, text: replyTo.text, mediaType: replyTo.mediaType };
   if (replyTo.gif) r.gif = true;
   if (replyTo.sticker) r.sticker = true;
+  if (replyTo.location) r.location = true;
   return r;
 }
 let aiBusy = false;
@@ -11537,11 +11472,120 @@ async function sendText(){
   }
 }
 
+/* ---------- share location (current location only, never live tracking) ---------- */
+function locParse(value){
+  let lat, lng, accuracy = 0;
+  if (value && typeof value === 'object') {
+    lat = Number(value.lat != null ? value.lat : value.latitude);
+    lng = Number(value.lng != null ? value.lng : value.longitude);
+    accuracy = Number(value.accuracy) || 0;
+  } else if (typeof value === 'string') {
+    const m = value.match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+    if (!m) return null;
+    lat = Number(m[1]); lng = Number(m[2]);
+    const a = value.match(/Accuracy:\s*(\d+(?:\.\d+)?)\s*m/i);
+    if (a) accuracy = Number(a[1]) || 0;
+  } else return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return { lat, lng, accuracy: Math.max(0, Math.round(accuracy || 0)) };
+}
+const locCoords = loc => loc.lat.toFixed(6) + ', ' + loc.lng.toFixed(6);
+const locURL = loc => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(locCoords(loc));
+function locText(loc){
+  return '📍 Shared location\n' + locCoords(loc) + (loc.accuracy ? '\nAccuracy: ' + Math.round(loc.accuracy) + ' m' : '') + '\n' + locURL(loc);
+}
+function locMapSVG(){
+  return '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    + '<rect width="320" height="150" fill="#e3f0e4"/>'
+    + '<path d="M-10 118 C60 92 96 132 160 112 C224 92 258 118 330 96 L330 160 L-10 160 Z" fill="#bfe3c0"/>'
+    + '<path d="M238 -10 C226 34 258 58 246 96 C238 122 252 140 246 160" fill="none" stroke="#a9d7f5" stroke-width="17" stroke-linecap="round"/>'
+    + '<g fill="none" stroke="#cfd8cf" stroke-linecap="round"><path d="M-10 46 H330" stroke-width="17"/><path d="M54 -10 V160" stroke-width="15"/><path d="M-10 122 C80 104 150 128 330 104" stroke-width="15"/><path d="M196 -10 C188 44 214 82 204 160" stroke-width="13"/></g>'
+    + '<g fill="none" stroke="#ffffff" stroke-linecap="round"><path d="M-10 46 H330" stroke-width="13"/><path d="M54 -10 V160" stroke-width="11"/><path d="M-10 122 C80 104 150 128 330 104" stroke-width="11"/><path d="M196 -10 C188 44 214 82 204 160" stroke-width="9"/></g>'
+    + '<g fill="none" stroke="#f2c94c" stroke-width="2" stroke-dasharray="9 8"><path d="M-10 46 H330"/><path d="M54 -10 V160"/></g>'
+    + '<circle cx="160" cy="74" r="27" fill="rgba(229,57,53,.14)"/>'
+    + '<path d="M160 108s-24-22.4-24-40a24 24 0 1 1 48 0c0 17.6-24 40-24 40Z" fill="#e53935" stroke="#ffffff" stroke-width="3"/>'
+    + '<circle cx="160" cy="68" r="9" fill="#ffffff"/></svg>';
+}
+function locHTML(loc){
+  const acc = loc.accuracy ? ' · ±' + Math.round(loc.accuracy) + ' m' : '';
+  return '<a class="loc-card" href="' + locURL(loc) + '" target="_blank" rel="noopener noreferrer" aria-label="Open shared location in Maps">'
+    + '<span class="loc-map">' + locMapSVG() + '</span>'
+    + '<span class="loc-info"><b>Shared location</b><span class="loc-coords">' + esc(locCoords(loc) + acc) + '</span><span class="loc-open">Open in Maps ↗</span></span></a>';
+}
+function locPosition(){
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(Object.assign(new Error('unsupported'), { code: 0 }));
+    const ok = pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy || 0 });
+    const retry = err => {
+      if (err && err.code === 1) return reject(err);   // permission denied: do not ask again
+      navigator.geolocation.getCurrentPosition(ok, reject, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+    };
+    navigator.geolocation.getCurrentPosition(ok, retry, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+}
+async function sendLocationDM(peer, loc){
+  const pub = await getPeerPub(peer);
+  if (!pub) throw Object.assign(new Error('NO_KEY'), { code: 'NO_KEY' });   // never send precise coordinates unencrypted
+  const enc = await encText(peer, locText(loc));
+  const preview = await encText(peer, '📍 Location');
+  const payload = withExpiry({ text: enc, location: true, senderUid: me.uid, createdAt: Date.now() });
+  const rp = await replyPayload(peer); if (rp) payload.replyToMessage = rp;
+  $('#reply-x').click();
+  if (!netOK()) {
+    await obAdd({ id: newKey(threadIdFor(me.uid, peer)), peer, tid: threadIdFor(me.uid, peer), kind: 'text', payload, preview });
+    return 'queued';
+  }
+  await pushMessage(peer, payload, preview);
+  return 'sent';
+}
+async function sendLocationGroup(id, loc){
+  if (!id || !grMine.has(id)) throw new Error('not a member');
+  await grPostSpecial(id, { location: { lat: +loc.lat.toFixed(6), lng: +loc.lng.toFixed(6), accuracy: Math.round(loc.accuracy || 0) } }, '📍 Location');
+  return 'sent';
+}
+function openShareLocation(kind, target){
+  if (kind === 'dm' && (!target || target === AI_UID || iBlocked || theyBlocked)) return toast('You can’t share location in this chat');
+  if (kind === 'group' && (!target || !grMine.has(target))) return toast('You can’t share location in this group');
+  const who = kind === 'group' ? (grAll[target] && grAll[target].name || 'this group') : target === me.uid ? 'yourself' : uName(target);
+  const privacy = kind === 'group'
+    ? 'Everyone in this group will be able to open it in Maps.'
+    : 'It is sent as an encrypted message in this chat.';
+  const ov = modal('<h3>Share location</h3><div class="loc-sheet-map">' + locMapSVG() + '</div>'
+    + '<p class="loc-sheet-copy">Send your current location to <b>' + esc(who) + '</b>? ' + privacy + ' This shares one location only, not live tracking.</p>'
+    + '<button type="button" class="btn" id="loc-send">Send my current location</button>'
+    + '<button type="button" class="btn ghost" id="loc-cancel" style="margin-top:8px">Cancel</button>');
+  let cancelled = false;
+  ov.querySelector('#loc-cancel').onclick = () => { cancelled = true; closeModal(); };
+  ov.querySelector('#loc-send').onclick = async e => {
+    const btn = e.currentTarget;
+    if (!window.isSecureContext) { closeModal(); return toast('Location needs a secure HTTPS connection'); }
+    if (kind === 'group' && !netOK()) return toast('You’re offline — connect to share your location');
+    btn.disabled = true; btn.textContent = 'Finding your location…';
+    try {
+      const loc = await locPosition();
+      if (cancelled || !ov.isConnected) return;
+      btn.textContent = 'Sending location…';
+      const result = kind === 'dm' ? await sendLocationDM(target, loc) : await sendLocationGroup(target, loc);
+      if (cancelled || !ov.isConnected) return;
+      closeModal();
+      toast(result === 'queued' ? 'You’re offline — location will send when you’re back' : 'Location sent');
+    } catch (err) {
+      if (cancelled || !ov.isConnected) return;
+      closeModal();
+      if (err && err.code === 1) toast('Location permission was denied');
+      else if (err && err.code === 3) toast('Finding your location timed out. Try again');
+      else if (err && err.code === 'NO_KEY') toast('Location can only be shared when this chat is encrypted');
+      else if (!lockedGuard(err, () => openShareLocation(kind, target))) { toast('Couldn’t share location'); console.error(err); }
+    }
+  };
+}
+
 /* photos */
 $('#btn-attach').onclick = () => {
   if (!activeUid) return;
   const r = $('#btn-attach').getBoundingClientRect();
   const items = [['Photos & videos', () => $('#file-img').click(), false, 'image']];
+  if (activeUid !== AI_UID && !iBlocked && !theyBlocked) items.push(['Location', () => openShareLocation('dm', activeUid), false, 'location']);
   if (activeUid !== AI_UID) items.push(['Create a sticker', () => $('#stk-file').click(), false, 'sticker']);
   if (activeUid !== AI_UID && !iBlocked && !theyBlocked) items.push(['Send music', openMusicForDM, false, 'music']);
   showMenu(r.left, r.top - items.length * 45 - 8, items);
@@ -12446,6 +12490,7 @@ SIC.archive = '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a
 SIC.image = '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>';
 SIC.sticker = '<path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/>';
 SIC.pin = '<path d="m15 4 5 5-2 1-4 4 1 4-2 2-5-6-4 4M4 20l4-4" transform="translate(0 1)"/>';
+SIC.location = '<path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>';
 /* =============== APP LOCK (PIN + device biometrics) ===============
    The PIN is stored only as a salted PBKDF2 hash on this device. Biometrics use the device's own fingerprint / face
    unlock through WebAuthn (a platform authenticator), so no biometric data ever reaches this page or the server.
@@ -12881,7 +12926,7 @@ function closeChatSearch(){
 function runChatSearch(step = 0, keep = false){
   const q = $('#chat-search-input').value.trim().toLowerCase(), count = $('#chat-search-count');
   document.querySelectorAll('#msgs .b').forEach(b => b.classList.remove('search-hit', 'search-current'));
-  csMatches = q ? [...document.querySelectorAll('#msgs .b[data-key]')].filter(b => (b.querySelector('.t')?.textContent || '').toLowerCase().includes(q)) : [];
+  csMatches = q ? [...document.querySelectorAll('#msgs .b[data-key]')].filter(b => ((b.querySelector('.t')?.textContent || '') + ' ' + (b.querySelector('.loc-card')?.textContent || '')).toLowerCase().includes(q)) : [];
   if (!q || !csMatches.length) { csIndex = -1; count.textContent = q ? '0/0' : ''; return; }
   if (keep) csIndex = Math.min(Math.max(csIndex, 0), csMatches.length - 1); else csIndex = step > 0 ? (csIndex + 1) % csMatches.length : step < 0 ? (csIndex - 1 + csMatches.length) % csMatches.length : csMatches.length - 1;
   csMatches.forEach(b => b.classList.add('search-hit'));
@@ -12909,7 +12954,7 @@ $('#btn-thread-menu').onclick = e => {
     ['Close chat', exitChat, false, 'xmark']
   ]);
 };
-if (!/[?&](preview|demo)=1/.test(location.search)) $('#btn-back').onclick = exitChat;
+$('#btn-back').onclick = exitChat;
 $('#th-av').onclick = () => { if (activeUid && activeUid !== AI_UID) showProfile(activeUid); };
 $('#th-info').onclick = () => { if (activeUid && activeUid !== AI_UID) showProfile(activeUid); };
 
@@ -14120,7 +14165,10 @@ function grPaint(forceBottom){
     const gx = grMsgs[gi + 1], gEnd = !(gx && gx.authorUid === m.authorUid && new Date(gx.createdAt || Date.now()).toDateString() === dk);
     const gav = gEnd ? `<span class="bav" style="background-image:url('${cssUrl(uAvatar(m.authorUid))}')">${vbadge(m.authorUid)}</span>` : '';
     if (m.deleted) { h += `<div class="b ${mine ? 'out' : 'in'}${firstRun ? ' tail' : ' cont'} del" data-key="${esc(m.id)}"><div class="t">🚫 This message was deleted</div><div class="meta">${esc(fmtTime(ts))}</div>${gav}</div>`; return; }
-    let content = m.gif && m.mediaURL
+    const gloc = m.location ? locParse(m.location) : null;
+    let content = gloc
+      ? locHTML(gloc)
+      : m.gif && m.mediaURL
       ? `<span class="gr-gif-wrap"><img class="gr-gif-img" src="${esc(m.mediaURL)}" alt="GIF" loading="lazy"><span class="gifbadge">GIF</span></span>`
       : m.sticker && m.mediaURL
       ? `<img class="gr-sticker-img" src="${esc(m.mediaURL)}" alt="Animated sticker" loading="lazy">`
@@ -14152,7 +14200,9 @@ function grMsgPopup(b){
   const ov = root.firstElementChild, menu = ov.querySelector('.rx-menu');
   const close = () => { root.innerHTML = ''; };
   const items = [];
-  if (m.text) items.push(['Copy text', () => navigator.clipboard.writeText(m.text).then(() => toast('Copied')).catch(() => toast('Couldn’t copy text'))]);
+  const loc = m.location ? locParse(m.location) : null;
+  if (loc) { items.push(['Open in Maps', () => window.open(locURL(loc), '_blank', 'noopener')]); items.push(['Copy coordinates', () => navigator.clipboard.writeText(locCoords(loc)).then(() => toast('Coordinates copied')).catch(() => toast('Couldn’t copy coordinates'))]); }
+  else if (m.text) items.push(['Copy text', () => navigator.clipboard.writeText(m.text).then(() => toast('Copied')).catch(() => toast('Couldn’t copy text'))]);
   if (m.authorUid === me.uid) items.push(['Delete for everyone', () => grDeleteMsg(id, key), true]);
   if (!items.length) { close(); return; }
   items.forEach(([label, fn, danger]) => {
@@ -14177,6 +14227,7 @@ async function grDeleteMsg(id, key){
   if (!m || m.authorUid !== me.uid || m.deleted) return;
   const updates = {
     [`${RT_GM}/${id}/${key}/text`]: null,
+    [`${RT_GM}/${id}/${key}/location`]: null,
     [`${RT_GM}/${id}/${key}/deleted`]: true,
     [`${RT_GM}/${id}/${key}/deletedAt`]: Date.now()
   };
@@ -14213,7 +14264,8 @@ async function grPostSpecial(id, payload, preview){
   $('#gr-body').scrollTop = $('#gr-body').scrollHeight;
 }
 function openGroupTools(){
-  const ov = modal(`<h3>Group tools</h3><p style="color:var(--muted);margin:0 0 10px">Give your group something useful to plan together.</p><button type="button" class="sh" id="gtool-poll">Create a poll</button><button type="button" class="sh" id="gtool-event">Schedule an event</button><button type="button" class="btn ghost" id="gtool-cancel" style="margin-top:8px;width:100%">Cancel</button>`);
+  const ov = modal(`<h3>Group tools</h3><p style="color:var(--muted);margin:0 0 10px">Give your group something useful to plan together.</p><button type="button" class="sh" id="gtool-location">Share location</button><button type="button" class="sh" id="gtool-poll">Create a poll</button><button type="button" class="sh" id="gtool-event">Schedule an event</button><button type="button" class="btn ghost" id="gtool-cancel" style="margin-top:8px;width:100%">Cancel</button>`);
+  ov.querySelector('#gtool-location').onclick = () => { const id = grCur; closeModal(); openShareLocation('group', id); };
   ov.querySelector('#gtool-poll').onclick = () => { closeModal(); openGroupPoll(); };
   ov.querySelector('#gtool-event').onclick = () => { closeModal(); openGroupEvent(); };
   ov.querySelector('#gtool-cancel').onclick = closeModal;
@@ -14405,110 +14457,49 @@ $('#gr-body').addEventListener('click', e => {
   const r = e.target.closest('.pgrow[data-gid]'); if (r) { grCur = r.dataset.gid; $('#gr-body').scrollTop = 0; renderGroups(); }
 });
 
-/* =============== DEVICE BACK BUTTON: CLOSE WHATEVER IS IN FRONT, ONE BY ONE =============== */
-/* Every alert, bottom sheet, menu, composer, viewer, story, screen and chat is stamped when
-   it opens. Device Back closes only the most recently opened (front-most) one; the next Back
-   closes the next one underneath, until nothing is left and Back leaves the app. One sentinel
-   history entry is kept while any transient layer is open, on top of the entries that
-   screens, chat, viewer and story already push for themselves. */
-let layerSent = false, callsHist = false;
-const IS_PREVIEW_BACK = (() => { const q = new URLSearchParams(location.search); return q.get('preview') === '1' || q.get('demo') === '1'; })();
+/* =============== DEVICE BACK BUTTON FOR SHEETS, DIALOGS, COMPOSERS, MENUS =============== */
+/* One sentinel history entry is kept while any transient layer is open; Back closes the top-most layer and the user stays on the tab/screen underneath. */
+let layerSent = false;
 const shown = sel => { const el = $(sel); return !!el && !el.classList.contains('hidden'); };
 const inChat = () => shown('#thread') && !shown('#viewer') && !shown('#sv');
-const listFront = () => shown('#app') && !shown('#updates') && !shown('#settings') && !shown('#contacts') && !shown('#groups') && !shown('#pages') && !shown('#calls') && (innerWidth > 760 || !$('#app').classList.contains('chat-open'));
-const LAYERS = [   // highest first, only breaks ties
-  { id: 'notifask', layer: 1, open: () => !!document.getElementById('notif-ask'), close: () => { const b = document.querySelector('#notif-ask [data-no]'); if (b) b.click(); else document.getElementById('notif-ask')?.remove(); } },
-  { id: 'authsheet', layer: 1, open: () => !!authSheet && !authSheet.hidden, close: () => closeAuthSheet() },
-  { id: 'call', layer: 1, open: () => shown('#hv-call'), close: () => $('#hv-min').click() },
-  { id: 'hvfcall', layer: 1, open: () => shown('#hvf-call'), close: () => { const e = $('#hvf-end'); if (e) e.click(); const c = $('#hvf-call'); if (c) c.classList.add('hidden'); } },
-  { id: 'msgmenu', layer: 1, open: () => !!$('#rx-root').firstElementChild, close: () => { $('#rx-root').innerHTML = ''; } },
-  { id: 'menu', layer: 1, open: () => shown('#menu'), close: () => hideMenu() },
-  { id: 'modal', layer: 1, open: () => !!$('#modal-root').firstElementChild, close: () => closeModal() },
-  { id: 'mcap', layer: 1, open: () => shown('#mcap'), close: () => closeMediaCaption() },
-  { id: 'msheet', layer: 1, open: () => shown('#msheet'), close: () => closeMusicSheet() },
-  { id: 'toast', layer: 1, open: () => $('#toast').classList.contains('show'), close: () => { clearTimeout(toastT); $('#toast').classList.remove('show'); } },
-  { id: 'rx', layer: 1, open: () => shown('#sv-rx'), close: () => { hideRx(); setSvPaused(false); } },
-  { id: 'smd', layer: 1, open: () => shown('#smd'), close: () => closeMediaComposer() },
-  { id: 'stx', layer: 1, open: () => shown('#stx'), close: () => $('#stx').classList.add('hidden') },
-  { id: 'notif', layer: 1, open: () => $('#notif').classList.contains('show'), close: () => hideNotif() },
-  { id: 'gr', layer: 1, open: () => shown('#groups') && shown('#gr-back'), close: () => $('#gr-back').click() },
-  { id: 'pg', layer: 1, open: () => shown('#pages') && shown('#pg-back'), close: () => $('#pg-back').click() },
-  { id: 'rec', layer: 1, open: () => $('#composer').classList.contains('recording'), close: () => stopRec(false) },
-  { id: 'emoji', layer: 1, open: () => inChat() && shown('#emopanel'), close: () => { $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false'); } },
-  { id: 'grstk', layer: 1, open: () => shown('#groups') && shown('#gr-sticker-panel'), close: () => grCloseStickerPanel() },
-  { id: 'search', layer: 1, open: () => inChat() && shown('#chat-searchbar'), close: () => closeChatSearch() },
-  { id: 'reply', layer: 1, open: () => inChat() && shown('#replybar'), close: () => $('#reply-x').click() },
-  { id: 'ctsearch', layer: 1, open: () => shown('#contacts') && shown('#ct-sw'), close: () => { $('#ct-sw').classList.add('hidden'); $('#ct-q').value = ''; dirReset(); dirQ = ''; $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(0); } },
-  { id: 'mfa', layer: 1, open: () => shown('#auth') && $('#auth').classList.contains('mfa'), close: () => $('#btn-mfa-back').click() },
-  { id: 'phonestep', layer: 1, open: () => shown('#auth') && shown('#phone-step2'), close: () => $('#btn-back-phone').click() },
-  { id: 'sidesearch', layer: 1, open: () => listFront() && $('#side').classList.contains('search-open'), close: () => { closeSideSearch(true); renderChatList(); } },
-  { id: 'subfilter', layer: 1, open: () => listFront() && shown('#subfilter-bar'), close: () => applyChatFilter('all') }
+const LAYERS = [   // highest first
+  { id: 'call', open: () => shown('#hv-call'), close: () => $('#hv-min').click() },
+  { id: 'msgmenu', open: () => !!$('#rx-root').firstElementChild, close: () => { $('#rx-root').innerHTML = ''; } },
+  { id: 'mcap', open: () => shown('#mcap'), close: () => closeMediaCaption() },
+  { id: 'menu', open: () => !$('#menu').classList.contains('hidden'), close: () => hideMenu() },
+  { id: 'msheet', open: () => !$('#msheet').classList.contains('hidden'), close: () => closeMusicSheet() },
+  { id: 'modal', open: () => !!$('#modal-root').firstElementChild, close: () => closeModal() },
+  { id: 'rx', open: () => !$('#sv-rx').classList.contains('hidden'), close: () => { hideRx(); setSvPaused(false); } },
+  { id: 'smd', open: () => !$('#smd').classList.contains('hidden'), close: () => closeMediaComposer() },
+  { id: 'stx', open: () => !$('#stx').classList.contains('hidden'), close: () => $('#stx').classList.add('hidden') },
+  { id: 'gr', open: () => !$('#groups').classList.contains('hidden') && !$('#gr-back').classList.contains('hidden'), close: () => $('#gr-back').click() },
+  { id: 'pg', open: () => !$('#pages').classList.contains('hidden') && !$('#pg-back').classList.contains('hidden'), close: () => $('#pg-back').click() }
+  , { id: 'rec', open: () => $('#composer').classList.contains('recording'), close: () => stopRec(false) }
+  , { id: 'emoji', open: () => inChat() && shown('#emopanel'), close: () => { $('#emopanel').classList.add('hidden'); $('#composer').classList.remove('emo-mode'); $('#btn-emoji').setAttribute('aria-expanded', 'false'); } }
+  , { id: 'grstk', open: () => shown('#groups') && shown('#gr-sticker-panel'), close: () => grCloseStickerPanel() }
+  , { id: 'search', open: () => inChat() && shown('#chat-searchbar'), close: () => closeChatSearch() }
+  , { id: 'reply', open: () => inChat() && shown('#replybar'), close: () => $('#reply-x').click() }
 ];
-const BACK_SCREENS = [
-  { id: 'viewer', open: () => viewerHist && shown('#viewer'), close: () => { viewerHist = false; hideViewer(); } },
-  { id: 'story', open: () => svHist && shown('#sv'), close: () => { svHist = false; hideStory(); } },
-  { id: 'updates', open: () => updatesHist && shown('#updates'), close: () => { updatesHist = false; hideUpdates(); } },
-  { id: 'settings', open: () => settingsHist && shown('#settings'), close: () => { settingsHist = false; hideSettings(); } },
-  { id: 'contacts', open: () => contactsHist && shown('#contacts'), close: () => { contactsHist = false; hideContacts(); } },
-  { id: 'groups', open: () => groupsHist && shown('#groups'), close: () => { groupsHist = false; hideGroups(); } },
-  { id: 'pages', open: () => pagesHist && shown('#pages'), close: () => { pagesHist = false; hidePages(); } },
-  { id: 'calls', open: () => callsHist && shown('#calls'), close: () => { callsHist = false; hideCalls(); } },
-  { id: 'chat', open: () => chatHist && !!activeUid, close: () => { chatHist = false; if (activeUid) closeThread(); } }
-];
-[...LAYERS, ...BACK_SCREENS].forEach((l, i) => { l.rank = i; l.seq = 0; l.was = false; });
-let backSeq = 0;
-const backRestamp = new Set();
-function backStamp() {
-  const all = [...LAYERS, ...BACK_SCREENS];
-  for (let i = all.length - 1; i >= 0; i--) {
-    const l = all[i], open = !!l.open();
-    if (open && !l.was) l.seq = ++backSeq;
-    else if (!open) l.seq = 0;
-    l.was = open;
-  }
-  if (backRestamp.size) {
-    all.forEach(l => { if (backRestamp.has(l.id) && l.was) l.seq = ++backSeq; });
-    backRestamp.clear();
-  }
-}
-const backOpen = () => { backStamp(); return [...LAYERS, ...BACK_SCREENS].filter(l => l.was).sort((a, b) => b.seq - a.seq || a.rank - b.rank); };
-const layerTop = () => backOpen().find(l => l.layer) || null;
-function layerSync() {
-  if (IS_PREVIEW_BACK) return;   // preview mode runs its own back stack
-  backStamp();
-  const any = LAYERS.some(l => l.was);
+const layerTop = () => LAYERS.find(l => l.open());
+function layerSync(){
+  const any = !!layerTop();
   if (any && !layerSent) { history.pushState({ hmLayer: 1 }, ''); layerSent = true; }
   else if (!any && layerSent) { layerSent = false; skipPop = true; history.back(); }
-}
-function backCloseTop() {
-  if (IS_PREVIEW_BACK) return false;
-  const top = backOpen()[0];
-  if (!top) return false;
-  if (top.layer) layerSent = false;   // the sentinel entry was the one Back just popped
-  top.seq = 0; top.was = false;
-  top.close();
-  setTimeout(layerSync, 0);   // re-arm the sentinel if another layer is still in front
-  return true;
 }
 (() => {
   let t = null; const kick = () => { clearTimeout(t); t = setTimeout(layerSync, 0); };
   const mo = new MutationObserver(kick), cfg = { attributes: true, attributeFilter: ['class'] };
-  ['#menu', '#msheet', '#sv-rx', '#smd', '#stx', '#pages', '#pg-back', '#groups', '#gr-back', '#composer', '#mcap', '#emopanel', '#gr-sticker-panel', '#chat-searchbar', '#replybar', '#toast', '#notif', '#side', '#subfilter-bar', '#ct-sw', '#contacts', '#settings', '#updates', '#calls', '#viewer', '#sv', '#thread', '#app', '#auth', '#phone-step2'].forEach(sel => { const el = $(sel); if (el) mo.observe(el, cfg); });
+  ['#menu', '#msheet', '#sv-rx', '#smd', '#stx', '#pages', '#pg-back', '#groups', '#gr-back'].forEach(sel => mo.observe($(sel), cfg));
   mo.observe($('#modal-root'), { childList: true });
+  ['#composer', '#mcap', '#emopanel', '#gr-sticker-panel', '#chat-searchbar', '#replybar'].forEach(sel => $(sel) && mo.observe($(sel), cfg));
   mo.observe($('#rx-root'), { childList: true });
-  if (authSheet) mo.observe(authSheet, { attributes: true, attributeFilter: ['hidden'] });
-  /* a fresh alert/sheet/menu replacing the one already open is in front again, so re-stamp it */
-  const restamp = (sel, id) => { const el = $(sel); if (el) new MutationObserver(() => { backRestamp.add(id); kick(); }).observe(el, { childList: true }); };
-  restamp('#modal-root', 'modal'); restamp('#menu', 'menu'); restamp('#rx-root', 'msgmenu');
-  restamp('#toast-t', 'toast'); restamp('#notif-name', 'notif'); restamp('#notif-text', 'notif');
-  /* the call screens and notification prompt are created later, so watch for them appearing */
-  const late = () => ['#hv-call', '#hvf-call'].forEach(sel => { const el = $(sel); if (el && !el.dataset.backWatch) { el.dataset.backWatch = '1'; mo.observe(el, cfg); } });
-  late();
-  new MutationObserver(() => { late(); kick(); }).observe(document.body, { childList: true });
-  addEventListener('resize', kick);
+  /* the call screen is created later, so start watching it when it appears */
+  const late = () => { const c = $('#hv-call'); if (c) mo.observe(c, cfg); return !!c; };
+  if (!late()) { const w = new MutationObserver(() => { if (late()) w.disconnect(); }); w.observe(document.body, { childList: true }); }
 })();
 
 /* =============== BOTTOM NAV =============== */
+let callsHist = false;
 const SCREENS = {
   updates: { el: '#updates', scroll: '#up-list', state: 'hmUpdates', open: () => openUpdates(), hide: () => hideUpdates(), close: () => closeUpdates(), get hist(){ return updatesHist; }, set hist(v){ updatesHist = v; } },
   groups: { el: '#groups', scroll: '#gr-body', state: 'hmGroups', open: () => openGroups(), hide: () => hideGroups(), close: () => closeGroups(), get hist(){ return groupsHist; }, set hist(v){ groupsHist = v; } },
@@ -18534,10 +18525,26 @@ card();
 <style id="haba-bottom-bar">
 @media(max-width:760px){
 html:root[data-theme="dark"] body #bnav{--h3-bar:#000}
-html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
+html:root body:has(#app.chat-open) #bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body.gr-chat #bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body.pg-chat #bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
 }
 </style>
 <style id="haba-bar-bg">@media(max-width:760px){html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav,html:root body #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav .h3-nav{background:var(--bg)!important;background-image:none!important}}</style>
+<style id="haba-location">
+#msgs .b .loc-card,#gr-msgs .b .loc-card{display:block;width:280px;max-width:100%;color:inherit!important;text-decoration:none!important;border-radius:14px;overflow:hidden;background:rgba(128,128,128,.14);-webkit-tap-highlight-color:transparent}
+#msgs .b .loc-map,#gr-msgs .b .loc-map,.loc-sheet-map{display:block;height:132px;overflow:hidden;background:#e3f0e4}
+#msgs .b .loc-map svg,#gr-msgs .b .loc-map svg,.loc-sheet-map svg{display:block;width:100%;height:100%}
+#msgs .b .loc-info,#gr-msgs .b .loc-info{display:flex;flex-direction:column;gap:2px;padding:9px 12px 8px}
+#msgs .b .loc-info b,#gr-msgs .b .loc-info b{font-size:15px;line-height:1.25}
+#msgs .b .loc-coords,#gr-msgs .b .loc-coords{font-size:12.5px;line-height:1.35;opacity:.72;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#msgs .b .loc-open,#gr-msgs .b .loc-open{font-size:12.5px;line-height:1.35;font-weight:700;color:#087f5b!important;text-decoration:none!important}
+:root[data-theme="dark"] #msgs .b.in .loc-open,:root[data-theme="dark"] #gr-msgs .b.in .loc-open{color:#35d99a!important}
+.loc-sheet-map{height:150px;border-radius:16px;margin:0 0 12px}
+.loc-sheet-copy{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 14px}
+#loc-send:disabled{opacity:.65}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(#msgs,#gr-msgs) .b a.loc-card{color:inherit!important;text-decoration:none!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(#msgs,#gr-msgs) .b.out .loc-open{color:inherit!important}
+html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(#msgs,#gr-msgs) .b .loc-info,html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(#msgs,#gr-msgs) .b .loc-info b,html:root:not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no):not(#haba-no) body :is(#msgs,#gr-msgs) .b .loc-coords{color:inherit!important}
+</style>
 <style id="haba-media-bubbles">
 html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk){width:min(62.5vw,340px)!important;max-width:78%!important;padding:0!important;overflow:visible!important;border-radius:24px!important;position:relative!important;display:flex!important;flex-direction:column!important}
 html:root body #thread#thread#thread#thread#thread#thread#thread#thread#thread #msgs .b:has(>.iw,>.mwrap):not(.stk).out:not(.tail){border-top-right-radius:6px!important}

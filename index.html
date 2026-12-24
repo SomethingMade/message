@@ -6998,6 +6998,13 @@ html:root body #modal-root .sheet .priv-opt .st span{display:block;font-size:13.
 html:root body #modal-root .sheet .lng,html:root body #modal-root .sheet .sh,html:root body #modal-root .sheet .dtopt{color:var(--text)}
 </style>
 </head>
+<style id="reg-welcome-art">
+#reg-welcome .wl-art{width:min(100%,320px);height:auto;max-height:42vh;flex-shrink:1}
+#reg-welcome .wl-a,#reg-welcome .wl-b{animation:wlFloat 4s ease-in-out infinite}
+#reg-welcome .wl-b{animation-delay:-2s}
+@keyframes wlFloat{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){#reg-welcome .wl-a,#reg-welcome .wl-b{animation:none}}
+</style>
 <style id="auth-loading-logo">
 #auth-loading .al-logo{width:88px;height:88px;color:var(--text)}
 #auth-loading .al-dots{display:flex;gap:10px;margin-top:20px}
@@ -7093,7 +7100,20 @@ html:root body #modal-root .sheet .lng,html:root body #modal-root .sheet .sh,htm
       <h1 id="auth-hero-title" class="auth-hero-title">Let’s get you<br>signed in!</h1>
     </section>
     <section class="wa-auth-panel auth-form-panel" aria-label="Sign in or sign up">
-      <div id="reg-welcome"><i aria-hidden="true"><svg viewBox="585 393 365 365"><path fill="currentColor" fill-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></i><h2>Welcome to Haba</h2><p>Tap “Agree and continue” to accept the Terms of Service and Privacy Policy.</p><button type="button" onclick="this.parentNode.remove()">Agree and continue</button></div>
+      <div id="reg-welcome"><svg class="wl-art" viewBox="0 0 320 280" aria-hidden="true">
+<circle cx="160" cy="140" r="128" fill="#6253c7" opacity=".14"/>
+<rect x="102" y="28" width="116" height="224" rx="24" fill="#1f2333" stroke="#6253c7" stroke-width="4"/>
+<rect x="138" y="38" width="44" height="7" rx="3.5" fill="#6253c7"/>
+<circle cx="160" cy="112" r="34" fill="#6253c7"/>
+<svg x="141" y="93" width="38" height="38" viewBox="585 393 365 365"><path fill="#fff" fill-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg>
+<rect x="122" y="166" width="62" height="18" rx="9" fill="#3b4160"/>
+<rect x="138" y="192" width="60" height="18" rx="9" fill="#6253c7"/>
+<circle cx="160" cy="230" r="11" fill="#22c55e"/>
+<g class="wl-a"><path d="M24 62h78a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18H50l-22 17 5-19a18 18 0 0 1-27-16V80a18 18 0 0 1 18-18z" fill="#6253c7"/><g fill="#fff"><circle cx="40" cy="87" r="5.5"/><circle cx="62" cy="87" r="5.5"/><circle cx="84" cy="87" r="5.5"/></g></g>
+<g class="wl-b"><path d="M218 138h76a18 18 0 0 1 18 18v18a18 18 0 0 1-8 15l5 19-22-16h-69a18 18 0 0 1-18-18v-18a18 18 0 0 1 18-18z" fill="#fff" stroke="#6253c7" stroke-width="3"/><path d="M256 184c-22-13-20-30-9-30 5 0 8 3 9 7 1-4 4-7 9-7 11 0 13 17-9 30z" fill="#ff5a6e"/></g>
+<g class="wl-b"><circle cx="262" cy="66" r="27" fill="#22c55e"/><path transform="translate(250 54)" d="M5 2h4l2 5-2.5 1.8a13 13 0 0 0 6.700 6.700L17 13l5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 4a2 2 0 0 1 2-2z" fill="#fff"/></g>
+<g class="wl-a"><circle cx="56" cy="207" r="27" fill="#f5b942"/><circle cx="56" cy="199" r="9" fill="#fff"/><path d="M40 224a16 14 0 0 1 32 0 27 27 0 0 1-32 0z" fill="#fff"/></g>
+</svg><h2>Welcome to Haba</h2><p>Tap “Agree and continue” to accept the Terms of Service and Privacy Policy.</p><button type="button" onclick="this.parentNode.remove()">Agree and continue</button></div>
       <div class="reg-head">
         <span class="reg-logo" aria-hidden="true"><svg viewBox="585 393 365 365"><path fill="currentColor" fill-rule="evenodd" d="M588 393 L585 396 L586 518 L749 572 L752 577 L585 634 L585 755 L588 758 L710 757 L765 592 L769 591 L826 758 L947 758 L950 755 L949 633 L784 578 L783 574 L950 517 L949 395 L826 393 L771 557 L766 560 L710 394 Z M832 638 L943 640 L941 751 L830 749 Z M594 638 L705 640 L703 751 L592 749 Z M832 400 L943 402 L941 513 L830 511 Z M594 400 L705 402 L703 513 L592 511 Z"/></svg></span>
         <div class="n"><h2>Enter your phone number</h2><p>Haba will send an SMS to verify your number.</p></div>
@@ -10165,7 +10185,8 @@ function renderChatListInner(){
     const hasUn = c.unreadCount > 0, ts = fmtRowTime(exp && eff && c.keepTs ? c.keepTs : c.timestamp);
     const receipt = listReceiptState[uid] || {}, seen = own && ownMeta.ts > 0 && (Number(receipt.read) || 0) >= ownMeta.ts, delivered = own && ownMeta.ts > 0 && (Number(receipt.delivered) || 0) >= ownMeta.ts;
     const tickHtml = `<span class="prev-tick${seen ? ' seen' : delivered ? ' mine-delivered' : ''}">${seen || delivered ? TICK_DOUBLE : TICK_SINGLE}</span>`;
-    const prevText = pv ? (own ? tickHtml : '') + esc(pv) : '';
+    const VO_PREV = '<svg class="prev-vo" viewBox="0 0 24 24" aria-hidden="true" style="width:17px!important;height:17px!important;display:inline-block;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3a9 9 0 0 1 0 18"/><path d="M12 21a9 9 0 0 1 0-18" style="stroke-dasharray:2.6 3.5"/><path d="M10.3 9.6 12.5 8v8"/></svg>';
+    const prevText = pv ? (own ? tickHtml : '') + (pv.startsWith('🔒 View once') ? VO_PREV + esc(pv.slice('🔒 '.length)) : esc(pv)) : '';
     const ringOn = sf.length > 0;
     return `<div class="ci${uid === activeUid ? ' active' : ''}${hasUn ? ' unread' : ''}" data-uid="${esc(uid)}" data-group="0" title="${esc(uName(uid))}">
       <div class="av${disMap[uid] > 0 ? ' hastmr' : ''}${sf.length ? ' hasst' : ''}${ringOn ? ' hasring' : ''}" style="background-image:url('${cssUrl(uAvatar(uid))}')">${sf.length ? ringSvg(sf).replace('<svg ', '<svg class="stg" ') : ''}${disMap[uid] > 0 ? `<span class="tmr" title="Disappearing messages: ${esc(fmtTimer(disMap[uid]))}">${TMR_SVG}</span>` : ''}</div>

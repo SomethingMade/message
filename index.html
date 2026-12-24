@@ -695,7 +695,7 @@ select.field{appearance:none}
 #up-cam{width:58px;height:58px;border-radius:18px;background:var(--accent);color:#111}
 #up-cam svg{width:26px;height:26px}
 .ring{position:relative;width:58px;height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%}
 .ring .av{width:46px;height:46px}
 .ring .plus{position:absolute;right:-1px;bottom:-1px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#111;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1}
 .urow .uadd{width:38px;height:38px;border-radius:50%;background:var(--input);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px;line-height:1}
@@ -815,7 +815,7 @@ body.gr-chat #bnav{display:none}
 #gr-sticker-panel{position:absolute;z-index:20;left:0;right:0;bottom:calc(66px + var(--sab));max-height:260px;overflow:auto;padding:10px;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #gr-sticker-panel.hidden{display:none}#gr-sticker-panel button{border:0;background:transparent;border-radius:12px;padding:4px;min-height:54px}#gr-sticker-panel img{width:100%;height:58px;object-fit:contain}#gr-sticker-panel .gr-stk-add{font-size:28px;color:var(--primary);border:1px dashed var(--border)}
 .gr-sticker-img{display:block;width:min(190px,55vw);height:190px;object-fit:contain}.gr-sticker-msg{padding:4px!important;background:transparent!important;box-shadow:none!important}
-.status-avatar{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff}.status-avatar-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:90%;font-size:12px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}.status-avatar-play{width:19px;height:19px;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.status-avatar{position:relative;overflow:hidden;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background-size:cover;background-position:center}.status-avatar-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}.status-avatar-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:90%;font-size:12px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}.status-avatar-badge{position:absolute;right:0;bottom:0;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid var(--bg);display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none}.ring .status-avatar-play{position:static;width:10px;height:10px;margin-left:1px;fill:#fff;stroke:none;flex:none}
 #gr-composer textarea{flex:1;resize:none;max-height:130px;min-height:42px;padding:11px 16px;border-radius:22px;border:none;background:var(--input);outline:none;line-height:1.3}
 #gr-send{background:var(--primary);color:var(--inverse)}
 .grhero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 24px}
@@ -6998,6 +6998,14 @@ html:root body #modal-root .sheet .priv-opt .st b{display:block;font-size:16px;f
 html:root body #modal-root .sheet .priv-opt .st span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
 html:root body #modal-root .sheet .lng,html:root body #modal-root .sheet .sh,html:root body #modal-root .sheet .dtopt{color:var(--text)}
 </style>
+<style>
+#contacts #ct-sw{padding:6px 16px 10px;background:var(--bg);position:relative}
+#contacts #ct-q{height:54px;border-radius:30px;padding:0 56px 0 22px;font-size:16px}
+#ct-pad{position:absolute;right:30px;top:50%;transform:translateY(-55%);background:none;border:0;padding:6px;color:var(--text)}
+#ct-pad svg{width:22px;height:22px;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#contacts .av.ltr{display:flex;align-items:center;justify-content:center;background:#cde5cd;color:#0b7a0b;font-size:20px}
+#contacts .csec{text-transform:none}
+</style>
 </head>
 <style id="reg-welcome-art">
 #reg-welcome .wl-art{width:min(100%,320px);height:auto;max-height:42vh;flex-shrink:1}
@@ -7279,7 +7287,7 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
         <rect x="198" y="148" width="38" height="21" rx="7" fill="currentColor" opacity=".6"/>
       </svg>
       <h2>Haba Web</h2>
-      <p class="wa-placeholder-copy">Send and receive messages, photos, voice notes and voice calls with end-to-end encryption.<br>Select a chat on the left to start messaging.</p>
+      <p class="wa-placeholder-copy">Send and receive messages, photos, voice notes, voice calls and video calls with end-to-end encryption.<br>Select a chat on the left to start messaging.</p>
       <div class="wa-e2e-foot"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>End-to-end encrypted</span></div>
     </div>
 
@@ -7292,6 +7300,7 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
           <div id="th-name"></div>
           <div id="th-status"></div>
         </div>
+        <button class="icon" id="btn-video-call" title="Video call" aria-label="Video call"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.2 6-3.2v10l-6-3.2"/></svg></button>
         <button class="icon" id="btn-voice-call" title="Voice call" aria-label="Voice call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
         <button class="icon" id="btn-chat-search" title="Search in conversation" aria-label="Search in conversation"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
         <button class="icon" id="btn-thread-menu" title="Conversation menu" aria-label="Conversation menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
@@ -7388,9 +7397,9 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
 </div>
 <div id="rx-root"></div>
 <div id="msheet" class="hidden"><div class="sheet"><div style="width:40px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 12px"></div><div style="position:relative"><svg viewBox="0 0 24 24" style="position:absolute;left:14px;top:13px;width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="field" id="mq" placeholder="Search songs" autocomplete="off" style="padding-left:44px"></div><div id="mtabs"><button class="pill on" data-t="sug">Suggested</button><button class="pill" data-t="mood">Mood</button><button class="pill" data-t="genre">Genre</button><button class="pill" data-t="star">Starred</button></div><div id="msub" class="hidden"></div><div id="mres"></div><button class="btn ghost" id="mclear" style="margin-top:8px">No music</button></div></div>
-<div id="groups" class="hidden"><div class="bar"><button class="icon hidden" id="gr-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="gr-head" style="min-width:0"><div id="gr-title" style="font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Groups</div><div id="gr-sub" class="hidden" style="font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="btn-group-voice-call" title="Voice call" aria-label="Group voice call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="icon hidden" id="gr-info" title="Group info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button><button class="icon" id="gr-new" title="Create group"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="gr-tabs"><button class="pill on" data-t="mine">Your Groups</button><button class="pill" data-t="discover">Discover</button></div><div id="gr-body"></div><div id="gr-sticker-panel" class="hidden" aria-label="Choose a sticker"></div><input type="file" id="gr-stk-file" accept="image/*" class="hidden"><div id="gr-composer" class="hidden"><button class="icon" id="gr-tools" title="Share location, create a poll or event" aria-label="Share location, create a poll or event"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon" id="gr-sticker-btn" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg></button><textarea id="gr-input" rows="1" maxlength="2000" placeholder="Message" autocomplete="off"></textarea><button class="icon" id="gr-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
+<div id="groups" class="hidden"><div class="bar"><button class="icon hidden" id="gr-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="gr-head" style="min-width:0"><div id="gr-title" style="font-weight:800;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Groups</div><div id="gr-sub" class="hidden" style="font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="btn-group-video-call" title="Group video call" aria-label="Group video call"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.2 6-3.2v10l-6-3.2"/></svg></button><button class="icon hidden" id="btn-group-voice-call" title="Voice call" aria-label="Group voice call"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="icon hidden" id="gr-info" title="Group info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></button><button class="icon" id="gr-new" title="Create group"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="gr-tabs"><button class="pill on" data-t="mine">Your Groups</button><button class="pill" data-t="discover">Discover</button></div><div id="gr-body"></div><div id="gr-sticker-panel" class="hidden" aria-label="Choose a sticker"></div><input type="file" id="gr-stk-file" accept="image/*" class="hidden"><div id="gr-composer" class="hidden"><button class="icon" id="gr-tools" title="Share location, create a poll or event" aria-label="Share location, create a poll or event"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="icon" id="gr-sticker-btn" title="Stickers" aria-label="Stickers"><svg viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8z"/><path d="M14 4v4a2 2 0 0 0 2 2h4"/></svg></button><textarea id="gr-input" rows="1" maxlength="2000" placeholder="Message" autocomplete="off"></textarea><button class="icon" id="gr-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
 <div id="pages" class="hidden"><div class="bar"><button class="icon hidden" id="pg-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow" id="pg-title" style="font-weight:800;font-size:20px">Channels</div><button class="icon" id="pg-new" title="Create channel"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="icon hidden" id="pg-more" title="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div><div id="pg-tabs"><button class="pill on" data-t="fol">Following</button><button class="pill" data-t="discover">Explore</button><button class="pill" data-t="mine">Yours</button></div><div id="pg-search"><input id="pg-q" type="search" placeholder="Search channels" autocomplete="off"></div><div id="pg-body"></div></div>
-<div id="contacts" class="hidden"><div class="bar"><button class="icon" id="ct-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><div id="ct-title" style="font-weight:500;font-size:20px">People on Haba</div><div id="ct-count" style="font-size:12px;color:var(--muted)"></div></div><button class="icon" id="ct-searchbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div><div class="searchwrap hidden" id="ct-sw"><input id="ct-q" placeholder="Search people by name or username" autocomplete="off"></div><div id="ct-list"></div></div>
+<div id="contacts" class="hidden"><div class="bar"><button class="icon" id="ct-back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><div id="ct-title" style="font-weight:600;font-size:21px">New message</div><div id="ct-count" style="display:none;font-size:12px;color:var(--muted)"></div></div><button class="icon hidden" id="ct-refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button><button class="icon" id="ct-more" title="More options" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" style="stroke-width:3;stroke-linecap:round"/></svg></button><button class="icon hidden" id="ct-searchbtn" title="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div><div class="searchwrap" id="ct-sw"><button type="button" id="ct-pad" aria-label="Type a number"><svg viewBox="0 0 24 24"><path d="M6 5h.01M12 5h.01M18 5h.01M6 10h.01M12 10h.01M18 10h.01M6 15h.01M12 15h.01M18 15h.01M12 20h.01"/></svg></button><input id="ct-q" placeholder="Name, username or number" autocomplete="off"></div><div id="ct-list"></div></div>
 <div id="settings" class="hidden"></div>
 <div id="mcap" class="hidden"><div class="mc-top"><button class="icon" id="mc-x" title="Cancel"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div id="mc-name"></div></div><div id="mc-stage"></div><div class="mc-bar"><button type="button" id="mc-vo" title="View once" aria-label="View once" aria-pressed="false">1</button><textarea id="mc-cap" rows="1" maxlength="1000" placeholder="Add a caption…" autocomplete="off"></textarea><button class="icon" id="mc-send" title="Send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div></div>
 <div id="viewer" class="hidden"><div class="vbar"><button class="icon" id="v-close" title="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="vmeta"><b id="v-name"></b><span id="v-time"></span></div><a class="icon" id="v-dl" title="Save"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></a></div><div id="v-stage"></div></div>
@@ -7752,7 +7761,8 @@ window.WA_Emoji = (function(){
     const list = $('#calls-list'); if (!list) return;
     const q = pvCallsQ, match = n => !q || String(n).toLowerCase().includes(q);
     const phone = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>';
-    const row = (id, name, av, sub, missed) => `<div class="call-row" data-pv-open="${esc(id)}"><div class="av" style="background-image:url('${av}')"></div><div class="mid"><b><span class="nm">${esc(name)}</span></b><span class="${missed ? 'missed' : ''}">${esc(sub)}</span></div><button type="button" class="call-btn" data-pv-call="${esc(id)}" aria-label="Call ${esc(name)}">${phone}</button></div>`;
+    const video = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.2 6-3.2v10l-6-3.2"/></svg>';
+    const row = (id, name, av, sub, missed) => `<div class="call-row" data-pv-open="${esc(id)}"><div class="av" style="background-image:url('${av}')"></div><div class="mid"><b><span class="nm">${esc(name)}</span></b><span class="${missed ? 'missed' : ''}">${esc(sub)}</span></div><button type="button" class="call-btn" data-pv-video-call="${esc(id)}" aria-label="Video call ${esc(name)}">${video}</button><button type="button" class="call-btn" data-pv-call="${esc(id)}" aria-label="Voice call ${esc(name)}">${phone}</button></div>`;
     const fam = chats.find(c => c.id === 'family');
     const recent = [
       ['amina', 'Amina Khumalo', AV.amina, 'Outgoing · 2:34 · Today', 0],
@@ -7765,10 +7775,10 @@ window.WA_Emoji = (function(){
     list.innerHTML = '<div class="calls-sec">Recent</div>'
       + (recent.length ? recent.slice(0, pvRecentShown).map(r => row(r[0], r[1], r[2], r[3], r[4])).join('') : '<div class="calls-empty">No recent calls match your search.</div>')
       + (recent.length > pvRecentShown ? '<button type="button" class="calls-more" data-pv-more-recent="1">Load more calls</button>' : '')
-      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.slice(0, pvGroupsShown).map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice call')).join('') : '')
+      + (groups.length ? '<div class="calls-sec">Groups</div>' + groups.slice(0, pvGroupsShown).map(g => row(g.id, g.name || 'Group', g.av || AV.group, g.groupSub || 'Group voice or video call')).join('') : '')
       + (groups.length > pvGroupsShown ? '<button type="button" class="calls-more" data-pv-more-groups="1">Load more groups</button>' : '')
       + '<div class="calls-sec">Start a call</div>'
-      + (ppl.length ? ppl.slice(0, pvPeopleShown).map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice call')).join('') : '<div class="calls-empty">No people match your search.</div>')
+      + (ppl.length ? ppl.slice(0, pvPeopleShown).map(p => row(p.id, p.name, p.av, p.username ? '@' + p.username : 'Voice or video call')).join('') : '<div class="calls-empty">No people match your search.</div>')
       + (ppl.length > pvPeopleShown ? '<button type="button" class="calls-more" data-pv-more-people="1">Load more people</button>' : '');
   }
 
@@ -7915,7 +7925,7 @@ window.WA_Emoji = (function(){
     const c = chatById(activeId) || {};
     const person = personById(activeId);
     $('#th-av').style.backgroundImage = `url('${chatAv(c)}')`;
-    $('#th-name').innerHTML = et(c.name || personById(activeId).name) + (c.ai ? badge : '');
+    $('#th-name').innerHTML = '<span class="th-nm">' + et(c.name || personById(activeId).name) + '</span>' + (c.ai ? badge : '');
     let st = c.group ? (c.groupSub || 'Group conversation') : c.ai ? 'Always here to help' : (person.online ? 'online' : person.lastSeen ? 'last seen ' + (new Date(person.lastSeen).toDateString() === new Date().toDateString() ? 'today at ' + fmtTime(person.lastSeen) : fmtListTime(person.lastSeen).replace('Yesterday', 'yesterday') + ' at ' + fmtTime(person.lastSeen)) : 'online');
     if (typingPreviewId === activeId) st = c.group ? (c.typingWho || 'Someone') + ' is typing…' : 'typing…';
     $('#th-status').textContent = st;
@@ -8236,8 +8246,11 @@ window.WA_Emoji = (function(){
   function openContactInfo(id) {
     const c = chatById(id); if (!c) return;
     const person = personById(id), name = c.name || person.name;
-    const ov = modal(`<div style="text-align:center"><div class="av" style="width:112px;height:112px;margin:0 auto 14px;background-image:url('${chatAv(c)}')"></div><h3 style="margin:0 0 4px;font-size:22px">${esc(name)}${c.ai ? badge : ''}</h3><div style="color:var(--muted);font-size:13px">${c.group ? esc(c.groupSub || 'Group') : person.online ? 'online' : person.bio ? esc(person.bio) : ''}</div><div class="info-card" style="text-align:left;background:var(--input);border-radius:12px;padding:14px;margin:18px 0;font-size:14px;line-height:1.45">${c.ai ? 'Your friendly AI assistant inside Haba Messenger.' : person.bio ? esc(person.bio) : esc(name)}<div style="color:var(--muted);font-size:12px;margin-top:5px">${c.group ? 'Group description' : 'About'}</div></div></div><button class="btn" id="ci-msg" style="width:100%">Message</button>${c.group || c.ai ? '' : '<button class="btn ghost" id="ci-arch" style="width:100%;margin-top:6px">' + (c.archived ? 'Unarchive chat' : 'Archive chat') + '</button>'}<button class="btn ghost" id="ci-close" style="width:100%;margin-top:4px">Close</button>`);
+    const ov = modal(`<div style="text-align:center"><div class="av" style="width:112px;height:112px;margin:0 auto 14px;background-image:url('${chatAv(c)}')"></div><h3 style="margin:0 0 4px;font-size:22px">${esc(name)}${c.ai ? badge : ''}</h3><div style="color:var(--muted);font-size:13px">${c.group ? esc(c.groupSub || 'Group') : person.online ? 'online' : person.bio ? esc(person.bio) : ''}</div><div class="info-card" style="text-align:left;background:var(--input);border-radius:12px;padding:14px;margin:18px 0;font-size:14px;line-height:1.45">${c.ai ? 'Your friendly AI assistant inside Haba Messenger.' : person.bio ? esc(person.bio) : esc(name)}<div style="color:var(--muted);font-size:12px;margin-top:5px">${c.group ? 'Group description' : 'About'}</div></div></div><button class="btn" id="ci-msg" style="width:100%">Message</button>${c.ai ? '' : '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="ci-voice" style="flex:1">Voice call</button><button class="btn ghost" id="ci-video" style="flex:1">Video call</button></div>'}${c.group || c.ai ? '' : '<button class="btn ghost" id="ci-arch" style="width:100%;margin-top:6px">' + (c.archived ? 'Unarchive chat' : 'Archive chat') + '</button>'}<button class="btn ghost" id="ci-close" style="width:100%;margin-top:4px">Close</button>`);
     ov.querySelector('#ci-msg').onclick = () => { closeModal(); openChat(id); };
+    const civ = ov.querySelector('#ci-voice'), cid = ov.querySelector('#ci-video');
+    if (civ) civ.onclick = () => { window.__habaPvGroupCall = !!c.group; closeModal(); openChat(id); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); };
+    if (cid) cid.onclick = () => { window.__habaPvGroupCall = !!c.group; closeModal(); openChat(id); setTimeout(() => { const b = document.getElementById('btn-video-call'); if (b) b.click(); }, 60); };
     ov.querySelector('#ci-close').onclick = closeModal;
     const a = ov.querySelector('#ci-arch'); if (a) a.onclick = () => { c.archived = !c.archived; closeModal(); renderChatList(); };
   }
@@ -8459,17 +8472,24 @@ window.WA_Emoji = (function(){
     const color = unseenCount ? '#111111' : '#777777';
     return `<div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="${color}" stroke-width="3"/></svg>`;
   }
+  function pvStatusAv(item, fallback) {
+    if (item && item.video) return `<div class="av status-avatar" style="background:var(--input)"><video class="status-avatar-thumb" src="${esc(item.video)}#t=0.1" data-thumb-at="0.1" muted playsinline preload="auto" aria-hidden="true"></video><span class="status-avatar-badge" aria-hidden="true"><svg class="status-avatar-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
+    if (item && item.img) return `<div class="av status-avatar" style="background-image:url('${esc(item.img)}')"></div>`;
+    return `<div class="av" style="background-image:url('${fallback}')"></div>`;
+  }
   function renderUpdates() {
     try { renderHeroStripPv(); } catch {}
     const ndu = $('#nd-upd'); if (ndu) ndu.classList.toggle('hidden', !stories.some(s => !seenStories.has(s.uid)) || localStorage.getItem('wa-preview-upd-seen') === '1');
     const others = stories.map(s => {
       const p = personById(s.uid), last = s.items[s.items.length - 1];
-      return `<div class="crow urow" data-uid="${s.uid}">${ringHtml(seenStories.has(s.uid) ? 0 : 1)}<div class="av" style="background-image:url('${p.av || AV.group}')"></div></div><div class="mid"><b>${esc(p.name)}${s.uid === AI_ID ? badge : ''}</b><span>${ago(last.time)}</span></div></div>`;
+      return `<div class="crow urow" data-uid="${s.uid}">${ringHtml(seenStories.has(s.uid) ? 0 : 1)}${pvStatusAv(last, p.av || AV.group)}</div><div class="mid"><b>${esc(p.name)}${s.uid === AI_ID ? badge : ''}</b><span>${ago(last.time)}</span></div></div>`;
     }).join('');
     const my = myStories.length
-      ? `<div class="crow urow" data-my="1">${ringHtml(1)}<div class="av" style="background-image:url('${AV.me}')"></div></div><div class="mid"><b>My status</b><span>${ago(myStories[myStories.length - 1].time)} · ${myStories.length} update${myStories.length > 1 ? 's' : ''}</span></div><button class="uadd" data-add="1" title="Add status">+</button></div>`
+      ? `<div class="crow urow" data-my="1">${ringHtml(1)}${pvStatusAv(myStories[myStories.length - 1], AV.me)}</div><div class="mid"><b>My status</b><span>${ago(myStories[myStories.length - 1].time)} · ${myStories.length} update${myStories.length > 1 ? 's' : ''}</span></div><button class="uadd" data-add="1" title="Add status">+</button></div>`
       : `<div class="crow urow" data-add="1">${ringHtml(0)}<div class="av" style="background-image:url('${AV.me}')"></div><span class="plus">+</span></div><div class="mid"><b>My status</b><span>Tap to add status update</span></div></div>`;
-    $('#up-list').innerHTML = my + '<div class="csec">Recent updates</div>' + others
+    $('#up-list').innerHTML = my + '<div class="csec">Recent updates</div>' + others;
+    $('#up-list').querySelectorAll('video').forEach(v => v.addEventListener('loadedmetadata', () => { try { v.currentTime = Math.min(.1, v.duration || .1); } catch {} }, { once: true }));
+    $('#up-list').innerHTML += ''
       + '<div class="chhero" style="margin-top:20px"><h3>Updates from your world</h3><p>Status updates disappear after 24 hours. Want to share? Tap the camera button below.</p></div>';
   }
   $('#up-list').addEventListener('click', e => {
@@ -8699,8 +8719,10 @@ window.WA_Emoji = (function(){
     if (e.target.closest('[data-pv-more-recent]')) { pvRecentShown += 3; renderPvCalls(); return; }
     if (e.target.closest('[data-pv-more-people]')) { pvPeopleShown += 4; renderPvCalls(); return; }
     if (e.target.closest('[data-pv-more-groups]')) { pvGroupsShown += 2; renderPvCalls(); return; }
+    const vc = e.target.closest('[data-pv-video-call]');
+    if (vc) { const ch = chats.find(x => x.id === vc.dataset.pvVideoCall); window.__habaPvGroupCall = !!(ch && ch.group); openChat(vc.dataset.pvVideoCall); setTimeout(() => { const b = document.getElementById('btn-video-call'); if (b) b.click(); }, 60); return; }
     const c = e.target.closest('[data-pv-call]');
-    if (c) { openChat(c.dataset.pvCall); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); return; }
+    if (c) { const ch = chats.find(x => x.id === c.dataset.pvCall); window.__habaPvGroupCall = !!(ch && ch.group); openChat(c.dataset.pvCall); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 60); return; }
     const o = e.target.closest('[data-pv-open]');
     if (o) openChat(o.dataset.pvOpen);
   });
@@ -8873,23 +8895,33 @@ function applyTheme(){
 }
 /* ---------- WhatsApp-style chat wallpapers (device-local) ---------- */
 const WA_WALLS = [
-  { id: 'wa', name: 'White', l: '#ffffff', d: '#ffffff' },
-  { id: 'sand', name: 'Paper', l: '#fafafa', d: '#fafafa' },
-  { id: 'sage', name: 'Cloud', l: '#f7f7f7', d: '#f7f7f7' },
-  { id: 'sky', name: 'Silver', l: '#f5f5f5', d: '#f5f5f5' },
-  { id: 'blush', name: 'Pearl', l: '#fafafa', d: '#fafafa' },
-  { id: 'plain', name: 'Plain', l: '#f0f0f0', d: '#f0f0f0' }
+  { id: 'wa', name: 'Chatter', l: '#ffffff', d: '#000000', art: ['M4 5h16v11H11l-5 4v-4H4z', 'M12 20s-8-5-8-10a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 5-8 10-8 10z', 'M3 11l18-8-6 18-3-7z'] },
+  { id: 'sand', name: 'Noodles', l: '#fbeecb', d: '#2a2110', art: ['M2 8q3-6 6 0t6 0t8 0', 'M3 16c4-9 8 9 12 0s5-4 6-1', 'M6 4c12 0-2 8 10 9s-6 9-10 6'] },
+  { id: 'sage', name: 'Garden', l: '#dcefdc', d: '#0f2416', art: ['M5 19C4 9 11 4 20 4c0 9-5 16-15 15zM5 19L14 10', 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4', 'M12 21V8M12 12c-5 0-7-3-7-6 4 0 7 2 7 6M12 14c5 0 7-3 7-6-4 0-7 2-7 6'] },
+  { id: 'sky', name: 'Sky', l: '#dbeafe', d: '#0d1b30', art: ['M7 18a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1-1 8z', 'M12 3l2.5 6 6.500.5-5 4 1.500 6.500-5.500-3.500-5.500 3.500L8 13.500l-5-4 6.500-.5z', 'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z'] },
+  { id: 'blush', name: 'Sweets', l: '#fde2ea', d: '#2b101b', art: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M8 12L2 8v8zM16 12l6-4v8z', 'M7 10a5 5 0 0 1 10 0zM7 10l5 12 5-12', 'M12 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M12 8a3 3 0 1 0 3 3M12 18v4'] },
+  { id: 'lilac', name: 'Shapes', l: '#ece4fb', d: '#1c1433', art: ['M12 3l9 17H3z', 'M5 5h14v14H5z', 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16'] },
+  { id: 'plain', name: 'Plain', l: '#f0f0f0', d: '#111111', art: [] }
 ];
+function wallArt(w, dark){
+  if (!w.art.length) return 'none';
+  const spots = [[14,18,-12],[92,8,20],[170,30,-25],[52,76,15],[134,90,-8],[200,120,30],[8,134,8],[86,154,-30],[158,176,12],[30,200,24],[212,206,-15]];
+  const paths = spots.map(([x, y, r], i) => `<path transform='translate(${x} ${y}) rotate(${r} 12 12) scale(1.15)' d='${w.art[i % w.art.length]}'/>`).join('');
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='${dark ? '#ffffff' : '#000000'}' stroke-opacity='${dark ? .1 : .12}' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'>${paths}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`;
+}
 const curWallId = () => localStorage.getItem('hm-wall') || 'wa';
 function applyWallpaper(){
-  const st = document.documentElement.style;
-  const w = WA_WALLS.find(x => x.id === curWallId());
-  if (!w || w.id === 'wa') st.removeProperty('--wa-bg'); else st.setProperty('--wa-bg', document.documentElement.dataset.theme === 'dark' ? '#000000' : w.l, 'important');
-  st.setProperty('--wa-pattern', localStorage.getItem('hm-doodle') === 'off' ? 'none' : 'var(--wa-doodle)', 'important');
+  const st = document.documentElement.style, dark = document.documentElement.dataset.theme === 'dark';
+  const w = WA_WALLS.find(x => x.id === curWallId()) || WA_WALLS[0];
+  st.setProperty('--wp-bg', dark ? w.d : w.l);
+  st.setProperty('--wp-img', localStorage.getItem('hm-doodle') === 'off' ? 'none' : wallArt(w, dark));
 }
+new MutationObserver(applyWallpaper).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+applyWallpaper();
 function wallpaperSheet(){
   const cur = curWallId();
-  const tiles = WA_WALLS.map(w => `<button type="button" class="wall-opt ${w.id === cur ? 'on' : ''}" data-w="${w.id}" style="--wc:${w.l};--ob:#eeeeee"><div class="wall-thumb"><i></i><i class="o"></i></div><span>${w.name}</span></button>`).join('');
+  const tiles = WA_WALLS.map(w => `<button type="button" class="wall-opt ${w.id === cur ? 'on' : ''}" data-w="${w.id}" style="--wc:${w.l};--ob:#eeeeee"><div class="wall-thumb" style='background:${document.documentElement.dataset.theme === 'dark' ? w.d : w.l} ${wallArt(w, document.documentElement.dataset.theme === 'dark')};background-size:120px'><i></i><i class="o"></i></div><span>${w.name}</span></button>`).join('');
   const ov = modal(`<h3>Chat wallpaper</h3><p style="color:var(--muted);font-size:13px;margin:-4px 0 8px">Choose a background for your conversations on this device.</p><div class="wall-grid">${tiles}</div><button class="btn ghost" id="wall-done" style="width:100%">Done</button>`);
   ov.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { localStorage.setItem('hm-wall', b.dataset.w); applyWallpaper(); closeModal(); renderSettings(); });
   ov.querySelector('#wall-done').onclick = closeModal;
@@ -9065,7 +9097,7 @@ const mediaCache = {};
 /* chat video thumbnails: grab an early frame and use it as the poster */
 const vtCache = {};
 function videoThumb(src, m){
-  const id = m.mediaURL;
+  const id = m.mediaURL + (m.thumbAt ? '@' + m.thumbAt : '');
   if (vtCache[id]) return vtCache[id];
   return vtCache[id] = (async () => {
     /* encrypted chats: the thumbnail stays in memory only, never on disk */
@@ -9077,7 +9109,7 @@ function videoThumb(src, m){
       const t = setTimeout(() => end(''), 8000);
       v.muted = true; v.playsInline = true; v.preload = 'auto';
       if (!src.startsWith('blob:')) v.crossOrigin = 'anonymous';
-      v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+      v.onloadedmetadata = () => { const at = (Number(m.thumbAt) || 0) + 0.3, d = v.duration; v.currentTime = (d && isFinite(d)) ? Math.min(at, Math.max(0, d - 0.1)) : at; };
       v.onseeked = () => {
         try {
           const k = Math.min(1, 640 / (v.videoWidth || 640)), c = document.createElement('canvas');
@@ -9569,7 +9601,7 @@ function teardown(){
   chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideUpdates(); hideCalls(); callsHist = false; stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
-  resetPrivacyState();
+  resetPrivacyState(); pbMatches.clear(); pbBook = [];
 }
 
 /* =============== VERIFIED BADGE (same as Haba) =============== */
@@ -9787,6 +9819,28 @@ function loadUser(uid){
   if (users[uid]) return Promise.resolve(users[uid]);                       // already on screen from memory/cache; refresh quietly
   return cachedUser(uid).then(() => users[uid] ? users[uid] : net);          // cached profile = instant; otherwise wait for network
 }
+let pbBook = [];   // phonebook entries saved on this device
+/* Official account: in everyone's contacts, statuses visible to all, no chat row until you message it. */
+let officialUid = localStorage.getItem('hm-official') || '';
+function officialHidden(uid, c){
+  if (!officialUid || uid !== officialUid || !me || me.uid === officialUid) return false;
+  const k = 'hm-official-started:' + me.uid;
+  if (c && c.senderUid === me.uid) localStorage.setItem(k, '1');
+  return !localStorage.getItem(k);
+}
+async function initOfficial(){
+  try {
+    if (!officialUid) {
+      let found = '', val = null;
+      (await get(ref(db, 'users'))).forEach(c => { const v = c.val(); if (v && String(v.username || '').toLowerCase() === 'habaapps') { users[c.key] = users[c.key] || v; if (vbadge(c.key)) { found = c.key; val = v; } } });
+      if (!found) return;
+      officialUid = found; localStorage.setItem('hm-official', found);
+    }
+    await loadUser(officialUid);
+    watchAuthor(officialUid); renderChatListSoon(); renderContacts();
+  } catch (e) { console.warn('official account', e); }
+}
+const pbMatches = new Map();   // uid -> name in my phonebook
 const nicks = {};   // uid -> name I gave this contact (only I see it)
 const realName = uid => users[uid]?.name || users[uid]?.username || 'Haba user';
 const uName = uid => uid === AI_UID ? AI_NAME : uid === me?.uid ? 'You' : (nicks[uid] || realName(uid));
@@ -9889,6 +9943,7 @@ function canSeeStatus(uid){
   if (!uid || uid === AI_UID) return false;
   if (me && uid === me.uid) return true;
   if (!me) return false;
+  if (uid === officialUid) return true;
   // Wait until the author's privacy has arrived once so restricted statuses never flash on screen.
   if (!privLoaded.has(uid) && !userFresh.has(uid)) {
     try { watchUserPrivacy(uid); } catch {}
@@ -10214,7 +10269,7 @@ function renderChatListFallback(){
   const arch = getArchived(), q = ($('#filter')?.value || '').trim().toLowerCase(), favs = getFavs();
   const rows = [];
   Object.entries(chats || {}).forEach(([uid, c]) => {
-    if (!uid || !c || c.hidden || (archiveView ? !arch[uid] : !!arch[uid])) return;
+    if (!uid || !c || c.hidden || officialHidden(uid, c) || (archiveView ? !arch[uid] : !!arch[uid])) return;
     let nm = ''; try { nm = String(uName(uid) || ''); } catch { nm = uid; }
     if (q && !nm.toLowerCase().includes(q)) return;
     if (!archiveView) {
@@ -10243,14 +10298,14 @@ function renderChatListFallback(){
 function renderChatListInner(){
   try { ensureGroups(); } catch {}
   const q = ($('#filter')?.value || '').trim().toLowerCase(), archived = getArchived();
-  const unreadDm = Object.entries(chats).filter(([uid, c]) => c && c.unreadCount > 0 && !c.hidden && !archived[uid]);
+  const unreadDm = Object.entries(chats).filter(([uid, c]) => c && c.unreadCount > 0 && !c.hidden && !officialHidden(uid, c) && !archived[uid]);
   const unreadGr = myGroups().filter(g => !archived[g.id] && groupUnread(g));
   const unreadChats = unreadDm.length + unreadGr.length;
   try {
     $('#search-clear').classList.toggle('hidden', !q);
     $('#pills [data-f=unread] span').textContent = unreadChats ? 'Unread ' + unreadChats : 'Unread';
     let unread = 0;
-    Object.values(chats).forEach(c => { if (c && c.unreadCount > 0 && !c.hidden) unread += c.unreadCount; });
+    Object.entries(chats).forEach(([u, c]) => { if (c && c.unreadCount > 0 && !c.hidden && !officialHidden(u, c)) unread += c.unreadCount; });
     document.title = (unread ? `(${unread}) ` : '') + 'Haba Messenger';
     setNavBadge(unreadChats);
   } catch {}
@@ -10269,7 +10324,7 @@ function renderChatListInner(){
   } catch {}
 
   const favs = getFavs();
-  const dmRows = Object.entries(chats).filter(([uid, c]) => c && typeof c === 'object' && !c.hidden && (archiveView ? !!archived[uid] : !archived[uid]))
+  const dmRows = Object.entries(chats).filter(([uid, c]) => c && typeof c === 'object' && !c.hidden && !officialHidden(uid, c) && (archiveView ? !!archived[uid] : !archived[uid]))
     .map(([uid, c]) => ({
       isGroup: false, id: uid, c, pinned: !!c.pinned, ts: Number(c.timestamp || 0),
       un: Number(c.unreadCount || 0),
@@ -10677,7 +10732,7 @@ function renderHeroStrip(){
       if (latest.type === 'image' && latest.mediaURL) preview = `background-image:url('${cssUrl(latest.mediaURL)}')`;
       else if (latest.type === 'text') preview = `background:${safeBg(latest.bgColor)}`;
       let fb = '';
-      if (latest.type === 'video' && /^https:\/\//.test(latest.mediaURL || '')) { const p = statusThumb(latest.mediaURL); if (p) preview = stCover(p); else fb = stFallback(latest.mediaURL); }
+      if (latest.type === 'video' && /^(https:\/\/|blob:)/.test(latest.mediaURL || '')) { const at = Number(latest.trimStart) || 0, p = statusThumb(latest.mediaURL, at); if (p) preview = stCover(p); fb = stFallback(latest.mediaURL, p, at); }
       const videoBadge = latest.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
       html += `<button type="button" class="hs-item hs-story hs-mine" data-hs-uid="${esc(me.uid)}" title="My status" aria-label="View my status"><span class="hs-cover" style="${preview}">${fb}</span><span class="hs-av" style="${myAvStyle}">${videoBadge}</span><span class="hs-name">My story</span></button>`;
     }
@@ -10692,7 +10747,7 @@ function renderHeroStrip(){
       const coverInit = (!avData.style && !av) ? `<span class="hs-init">${esc((first[0] || '?').toUpperCase())}</span>` : '';
       const latestStory = liveStories(uid).at(-1);
       const videoBadge = latestStory && latestStory.type === 'video' ? '<span class="hs-video-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '';
-      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${avData.video ? stFallback(avData.video) : coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
+      return `<button type="button" class="hs-item hs-story" data-hs-uid="${esc(uid)}" title="${esc(nm)}" aria-label="Status: ${esc(nm)}"><span class="hs-cover" style="${cover}">${avData.video ? stFallback(avData.video, avData.poster, avData.thumbAt) : coverInit}</span><span class="hs-av" style="${avStyle}">${videoBadge}</span><span class="hs-name">${esc(first)}</span></button>`;
     }).join('');
     const mineSig = mine.map(s => `${s.key}:${s.createdAt}`).join(',');
     const othersSig = uids.map(uid => { const last = liveStories(uid).at(-1); return `${uid}:${last ? last.key + ':' + last.createdAt : ''}`; }).join(',');
@@ -10862,7 +10917,7 @@ function markRead(){
 function paintHeader(){
   const u = users[activeUid] || {};
   try { if (activeUid && activeUid !== AI_UID) watchUserPrivacy(activeUid); } catch {}
-  $('#th-name').innerHTML = esc(activeUid === me.uid ? 'My Account' : uName(activeUid)) + vbadge(activeUid);
+  $('#th-name').innerHTML = '<span class="th-nm">' + esc(activeUid === me.uid ? 'My Account' : uName(activeUid)) + '</span>' + vbadge(activeUid);
   $('#th-av').style.backgroundImage = `url('${cssUrl(uAvatar(activeUid))}')`;
   let st = '';
   if (activeUid === AI_UID) st = 'Always here to help';
@@ -12976,12 +13031,12 @@ const PEOPLE_PAGE = 24;
 let dirPage = 0, dirStartKeys = [null], dirLastKey = null, dirHasMore = false, dirIds = [], dirQ = '', dirTotal = null, dirSeq = 0;
 function dirReset(){ dirPage = 0; dirStartKeys = [null]; dirLastKey = null; dirHasMore = false; dirIds = []; dirTotal = null; }
 async function openContacts(){
-  $('#contacts').classList.remove('hidden'); $('#ct-q').value = ''; $('#ct-sw').classList.add('hidden');
-  $('#ct-title').textContent = 'People on Haba';
+  $('#contacts').classList.remove('hidden'); $('#ct-q').value = ''; $('#ct-sw').classList.remove('hidden');
+  $('#ct-title').textContent = 'New message';
   if (!contactsHist) { history.pushState({ hmContacts: 1 }, ''); contactsHist = true; }
   dirReset(); dirQ = '';
   $('#ct-list').innerHTML = '<div class="spin"></div>';
-  loadPeople(0);
+  loadPeople(0); pbRefresh();
 }
 async function loadPeople(dir){                                    // dir: -1 previous, 1 next, 0 (re)load current
   if (!me) return;
@@ -13010,24 +13065,44 @@ async function loadPeople(dir){                                    // dir: -1 pr
     dirIds = entries.map(e => e.uid).filter(u => u !== me.uid && !blockedIds.has(u));
     dirLastKey = entries.length ? entries[entries.length - 1].key : null;
     dirPage = page; dirStartKeys[page] = start; dirHasMore = more;
-    await Promise.all(dirIds.map(loadUser));
+    await Promise.all([...new Set([...dirIds, ...contactIds])].map(loadUser));
     if (seq !== dirSeq) return;
     renderContacts();
-  } catch { if (seq === dirSeq) { dirSeq++; $('#ct-list').innerHTML = '<div class="empty">Couldn’t load people.</div>'; } }
+  } catch { if (seq === dirSeq) { dirSeq++; if (pbMatches.size || contactIds.length) renderContacts(); else $('#ct-list').innerHTML = '<div class="empty">Couldn’t load people.</div>'; } }
+}
+const INVITE_URL = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';   // or set your Google Play link
+async function inviteFriends(){
+  if (!INVITE_URL) return toast('Invite link isn’t set up yet');
+  const text = 'Chat with me on Haba Messenger';
+  try {
+    if (navigator.share) return await navigator.share({ title: 'Haba Messenger', text, url: INVITE_URL });
+    await navigator.clipboard.writeText(text + ' ' + INVITE_URL); toast('Invite link copied');
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('Couldn’t share the invite'); }
 }
 function renderContacts(){
   const root = $('#contacts'); if (root.classList.contains('hidden') || !me) return;
-  const q = $('#ct-q').value.trim().toLowerCase().replace(/^@/, '');
+  const q = $('#ct-q').value.trim().toLowerCase().replace(/^@/, ''), digits = q.replace(/\D/g, '').replace(/^0/, '');
   dirQ = q;
-  $('#ct-count').textContent = (!q && dirTotal != null ? dirTotal + ' people · ' : '') + 'Page ' + (dirPage + 1);
-  const sub = uid => blockedIds.has(uid) ? 'Blocked. Tap to unblock' : ((canSeeAbout(uid) && users[uid]?.bio) ? String(users[uid].bio).split('\n')[0] : (users[uid]?.username ? '@' + users[uid].username : ''));
-  const row = uid => `<div class="crow${blockedIds.has(uid) ? ' blocked' : ''}" data-uid="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b>${esc(uName(uid))}${vbadge(uid)}</b><span>${esc(sub(uid))}</span></div></div>`;
-  let html = q ? '' : `<div class="crow" data-act="newc"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERPLUS}</svg></div><div class="mid"><b>New contact</b><span>Find a friend by username</span></div></div>`;
-  if (!q) html += `<div class="crow" data-act="sync"><div class="cic"><svg viewBox="0 0 24 24">${CT_USERS}</svg></div><div class="mid"><b>Sync phone contacts</b><span>Find people in your phonebook who are on Haba</span></div></div>`;
-  html += '<div class="csec">People on Haba</div>';
-  const ids = dirIds.filter(u => !blockedIds.has(u));
-  html += ids.length ? ids.map(row).join('') : (q ? emptyState('search', 'No people found', 'Try a different name or username.') : emptyState('people', 'No one else here yet', 'Invite friends to Haba to start chatting.'));
-  html += `<div class="pgbar"><button class="pgbtn ghost" data-pg="-1"${dirPage === 0 ? ' disabled' : ''}>Previous</button><span class="pginfo">Page ${dirPage + 1}</span><button class="pgbtn" data-pg="1"${dirHasMore ? '' : ' disabled'}>Next</button></div>`;
+  const nameOf = u => nicks[u] || pbMatches.get(u) || realName(u);
+  const sub = u => blockedIds.has(u) ? 'Blocked. Tap to unblock' : '';
+  const row = u => { const n = nameOf(u); return `<div class="crow${blockedIds.has(u) ? ' blocked' : ''}" data-uid="${esc(u)}">${users[u]?.photoURL ? `<div class="av" style="background-image:url('${cssUrl(uAvatar(u))}')"></div>` : `<div class="av ltr">${esc(Array.from(n)[0].toUpperCase())}</div>`}<div class="mid"><b>${esc(n)}${pbMatches.has(u) ? ' <svg viewBox="0 0 24 24" width="17" height="17" style="vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8" aria-label="In your phone contacts"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1.5-5 10.500-5 12 0"/></svg>' : ''}${vbadge(u)}</b>${sub(u) ? `<span>${sub(u)}</span>` : ''}</div></div>`; };
+  const act = (a, icon, title, note) => `<div class="crow" data-act="${a}"><div class="cic">${icon}</div><div class="mid"><b>${title}</b>${note ? `<span>${note}</span>` : ''}</div></div>`;
+  const glyph = c => `<span style="font-size:26px">${c}</span>`;
+  const match = u => !q || (nameOf(u) + ' ' + (users[u]?.username || '')).toLowerCase().includes(q) || (digits.length > 2 && String(users[u]?.phoneNumber || '').includes(digits));
+  const mine = [...new Set([...pbMatches.keys(), ...contactIds, officialUid].filter(Boolean))].filter(u => u !== me.uid && users[u] && match(u)).sort((x, y) => nameOf(x).localeCompare(nameOf(y)));
+  let html = q ? '' : act('group', `<svg viewBox="0 0 24 24">${CT_USERS}</svg>`, 'New group') + act('newc', glyph('@'), 'Find by username') + act('phone', glyph('#'), 'Find by phone number');
+  let letter = '';
+  mine.forEach(u => { const l = Array.from(nameOf(u))[0].toUpperCase(); if (l !== letter) { letter = l; html += `<div class="csec">${esc(l)}</div>`; } html += row(u); });
+  const onHaba = new Set([me.uid, ...mine, ...pbMatches.keys()].map(u => phoneKey(users[u]?.phoneNumber || (u === me.uid ? me.phoneNumber : ''))).filter(Boolean));
+  const rest = pbBook.map(c => ({ n: (c.name && c.name[0]) || 'Contact', t: (c.tel || [])[0] || '' }))
+    .filter(c => c.t && !onHaba.has(phoneKey(c.t)) && (!q || c.n.toLowerCase().includes(q) || (digits.length > 2 && c.t.replace(/\D/g, '').includes(digits))))
+    .sort((x, y) => x.n.localeCompare(y.n));
+  if (rest.length) html += '<div class="csec">Invite to Haba</div>' + rest.slice(0, 300).map(c => `<div class="crow" data-act="sms" data-tel="${esc(c.t)}"><div class="av ltr">${esc(Array.from(c.n)[0].toUpperCase())}</div><div class="mid"><b>${esc(c.n)}</b><span>${esc(c.t)}</span></div><span style="color:#0b7a0b;font-weight:600">Invite</span></div>`).join('') + (rest.length > 300 ? '<div class="csec">Search to find more</div>' : '');
+  if (q) {
+    const others = dirIds.filter(u => !blockedIds.has(u) && !mine.includes(u));
+    if (others.length) html += '<div class="csec">People on Haba</div>' + others.map(row).join('');
+    if (!mine.length && !others.length && !rest.length) html += emptyState('search', 'No people found', 'Try a different name, username or number.');
+  } else html += '<div class="csec">More</div>' + act('refresh', glyph('↻'), 'Refresh contacts', 'Missing someone? Try refreshing') + act('sync', `<svg viewBox="0 0 24 24">${CT_USERPLUS}</svg>`, 'Sync phone contacts') + act('invite', glyph('✉'), 'Invite friends', 'Share a link to Haba');
   $('#ct-list').innerHTML = html;
 }
 async function unblockContact(uid){
@@ -13062,16 +13137,18 @@ const updSeenKey = () => 'hm-upd-seen:' + (me ? me.uid : '');
 const liveStories = uid => (uid !== (me && me.uid) && !canSeeStatus(uid)) ? [] : Object.entries(stories[uid] || {}).map(([key, s]) => ({ ...s, key })).filter(s => s && Date.now() - s.createdAt < STORY_TTL).sort((a, b) => a.createdAt - b.createdAt);
 /* video status thumbnails: cached poster, with a muted first-frame video as the fallback */
 const stThumbs = {};
-function statusThumb(url){
-  if (url in stThumbs) return stThumbs[url];
-  stThumbs[url] = '';
-  videoThumb(url, { mediaURL: url, mediaEncrypted: url.startsWith('blob:') }).then(p => {
+function statusThumb(url, at){
+  const key = url + (at ? '@' + at : '');
+  if (key in stThumbs) return stThumbs[key];
+  stThumbs[key] = '';
+  videoThumb(url, { mediaURL: url, mediaEncrypted: url.startsWith('blob:'), thumbAt: Number(at) || 0 }).then(p => {
     if (!p) return;
-    stThumbs[url] = p; renderHeroStrip(); if (updatesOpen()) renderUpdates();
+    stThumbs[key] = p; renderHeroStrip(); if (updatesOpen()) renderUpdates();
   }).catch(() => {});
   return '';
 }
-const stFallback = url => `<video src="${esc(url)}#t=0.1" muted playsinline preload="metadata" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none"></video>`;
+const stFallback = (url, poster, at) => { const t = Math.max(0, Number(at) || 0) + 0.1;
+  return `<video class="status-avatar-thumb" src="${esc(url)}#t=${t}"${poster ? ` poster="${esc(poster)}"` : ''} data-thumb-at="${t}" muted playsinline preload="auto" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none"></video>`; };
 const stCover = p => `background-image:url('${p}');background-size:cover;background-position:center`;
 const storyAvatarData = (uid, list = liveStories(uid)) => {
   const latest = list[list.length - 1];
@@ -13079,9 +13156,12 @@ const storyAvatarData = (uid, list = liveStories(uid)) => {
   if (latest.type === 'image' && latest.mediaURL) return { style: `background-image:url('${cssUrl(latest.mediaURL)}')`, inner: '', hasStatus: true };
   if (latest.type === 'text') return { style: `background:${safeBg(latest.bgColor)}`, inner: `<span class="status-avatar-text">${esc(Array.from(String(latest.text || 'Aa').trim()).slice(0, 2).join('') || 'Aa')}</span>`, hasStatus: true };
   if (latest.type === 'video') {
-    const url = /^https:\/\//.test(latest.mediaURL || '') ? latest.mediaURL : '', p = url ? statusThumb(url) : '';
-    const play = '<svg class="status-avatar-play" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;z-index:1;filter:drop-shadow(0 1px 2px #000)"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
-    return { style: p ? stCover(p) : 'background:var(--input);position:relative;overflow:hidden', inner: (p || !url ? '' : stFallback(url)) + play, video: !p && url ? url : '', hasStatus: true };
+    const url = /^(https:\/\/|blob:)/.test(latest.mediaURL || '') ? latest.mediaURL : '';
+    const at = Number(latest.trimStart) || 0, p = url ? statusThumb(url, at) : '';
+    const badge = '<span class="status-avatar-badge" aria-hidden="true"><svg class="status-avatar-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+    if (!url) return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: badge, hasStatus: true };
+    return { style: p ? stCover(p) : 'background:var(--input)', inner: stFallback(url, p, at) + badge,
+      video: url, poster: p, thumbAt: at, hasStatus: true };
   }
   return { style: `background-image:url('${cssUrl(uAvatar(uid))}')`, inner: '', hasStatus: true };
 };
@@ -13098,7 +13178,7 @@ function syncUpdDot(){
   $('#nd-upd').classList.toggle('hidden', !fresh);
 }
 function startStories(){
-  stopStories();
+  stopStories(); initOfficial();
   const q = query(ref(db, 'story_authors'), orderByValue(), startAt(Date.now() - STORY_TTL));
   const cb = onValue(q, snap => {
     storyAuthors = {}; snap.forEach(c => { storyAuthors[c.key] = c.val(); });
@@ -13140,7 +13220,7 @@ function watchAuthor(uid){
   storyWatch[uid] = () => off(r, 'value', cb);
 }
 function ensureStoryWatchers(){
-  watchAuthor(me.uid);
+  watchAuthor(me.uid); watchAuthor(officialUid);
   Object.keys(storyAuthors).sort((a, b) => storyAuthors[b] - storyAuthors[a]).slice(0, 60).forEach(watchAuthor);
 }
 let clRaf = 0; const renderChatListSoon = () => { cancelAnimationFrame(clRaf); clRaf = requestAnimationFrame(() => { try { renderChatList(); } catch {} }); };
@@ -13166,9 +13246,11 @@ function renderUpdates(){
     + (fresh.length ? '<div class="csec">Recent updates</div>' + fresh.map(row).join('') : '')
     + (seen.length ? '<div class="csec">Viewed updates</div>' + seen.map(row).join('') : '')
     + (!fresh.length && !seen.length ? emptyState('updates', 'No updates right now', 'When your contacts share a status it shows up here. Statuses disappear after 24 hours.', 'Post a status', 'status') : '');
-  $('#up-list').querySelectorAll('video').forEach(v => v.addEventListener('loadedmetadata', () => {
-    try { v.currentTime = Math.min(.1, v.duration || .1); } catch {}
-  }, { once: true }));
+  $('#up-list').querySelectorAll('video').forEach(v => {
+    const seek = () => { try { const at = Number(v.dataset.thumbAt) || .1; if (Math.abs(v.currentTime - at) > .05) v.currentTime = (v.duration && isFinite(v.duration)) ? Math.min(at, Math.max(0, v.duration - .1)) : at; } catch {} };
+    v.addEventListener('loadedmetadata', seek, { once: true });
+    v.addEventListener('loadeddata', seek, { once: true });
+  });
 }
 async function openUpdates(){
   $('#updates').classList.remove('hidden');
@@ -14066,17 +14148,26 @@ async function openGroups(){
   if (!groupsHist) { history.pushState({ hmGroups: 1 }, ''); groupsHist = true; }
   grFromChats = false; grCur = null; renderGroups(true);
 }
+function grFromCache(c){
+  if (!c) return false;
+  grAll = c.all || {}; grMine = new Set(c.mine || []); return true;
+}
 async function grLoad(){
+  const uid = me.uid, cached = await HDB.get('g|' + uid);
+  if (!me || me.uid !== uid) return false;
+  if (!navigator.onLine && grFromCache(cached)) return true;
   try {
-    const [all, mine] = await Promise.all([
+    const net = Promise.all([
       get(query(ref(db, RT_G), orderByChild('createdAt'), limitToLast(100))),
       get(ref(db, `${RT_UG}/${me.uid}`))]);
+    const [all, mine] = await (cached ? Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]) : net);
     grAll = {}; all.forEach(c => { grAll[c.key] = { id: c.key, ...c.val() }; });
     grMine = new Set(Object.keys(mine.val() || {}));
     for (const id of grMine) if (!grAll[id]) { const s = await get(ref(db, `${RT_G}/${id}`)); if (s.exists()) grAll[id] = { id, ...s.val() }; }
     { const rm = getGrRead(), t0 = Date.now(); let dirty = false; for (const id of grMine) if (!(id in rm)) { rm[id] = t0; dirty = true; } if (dirty) try { localStorage.setItem(grReadKey(), JSON.stringify(rm)); } catch {} }
+    if (me && me.uid === uid) HDB.set('g|' + uid, { all: grAll, mine: [...grMine] });
     return true;
-  } catch (e) { console.warn('haba groups load failed — check rules for ' + RT_G + ' / ' + RT_UG, e); return false; }
+  } catch (e) { if (me && me.uid === uid && grFromCache(cached)) return true; console.warn('haba groups load failed — check rules for ' + RT_G + ' / ' + RT_UG, e); return false; }
 }
 async function renderGroups(load){
   const body = $('#gr-body'), cur = grCur && grAll[grCur], inChat = !!(cur && grMine.has(grCur)), root = $('#groups');
@@ -14124,13 +14215,13 @@ function grEnterChat(){
   grSub();
   grUnsubs.push(onValue(ref(db, `${RT_G}/${id}`), s => {
     if (grCur !== id) return;
-    if (!s.exists()) { toast('This group was deleted'); grMine.delete(id); delete grAll[id]; grCur = null; renderGroups(); return; }
+    if (!s.exists()) { toast('This group was deleted'); HDB.set('gm|' + id, []); grMine.delete(id); delete grAll[id]; grCur = null; renderGroups(); return; }
     grAll[id] = { id, ...s.val() }; $('#gr-title').textContent = grAll[id].name || 'Group'; grSub(); markGroupSeen(id, Date.now()); renderChatList();
   }));
   grUnsubs.push(onValue(ref(db, `${RT_GMEM}/${id}`), s => {
     if (grCur !== id) return;
     grMembers = s.val() || {};
-    if (s.exists() && !grMembers[me.uid]) { toast('You’re no longer in this group'); grMine.delete(id); grCur = null; renderGroups(true); return; }
+    if (s.exists() && !grMembers[me.uid]) { toast('You’re no longer in this group'); HDB.set('gm|' + id, []); grMine.delete(id); grCur = null; renderGroups(true); return; }
     grSub(); Object.keys(grMembers).forEach(u => { if (!users[u]) loadUser(u).then(() => { if (grCur === id) grPaint(); }); });
   }, () => {}));
   let gf = true;
@@ -14139,11 +14230,17 @@ function grEnterChat(){
     const l = []; s.forEach(c => { l.push({ id: c.key, ...c.val() }); });
     if (!gf) { const seen = new Set(grMsgs.map(m => m.id)); if (l.some(m => !seen.has(m.id) && m.authorUid && m.authorUid !== me.uid)) msgPing(true); }
     gf = false; grMsgs = l;
+    HDB.set('gm|' + id, l);
     const need = [...new Set(l.map(m => m.authorUid))].filter(u => u && u !== me.uid && !grNamed.has(u));
     need.forEach(u => grNamed.add(u));
     if (need.length) Promise.all(need.map(loadUser)).then(() => { if (grCur === id) grPaint(); });
     grPaint(true);
   }, () => { const b = $('#gr-msgs'); if (b) b.innerHTML = '<div class="empty">Couldn’t load messages.</div>'; }));
+  HDB.get('gm|' + id).then(c => {
+    if (!gf || grCur !== id || !Array.isArray(c) || !c.length) return;   // live data wins
+    grMsgs = c; grPaint(true);
+    Promise.all([...new Set(c.map(m => m.authorUid))].filter(Boolean).map(loadUser)).then(() => { if (grCur === id) grPaint(); });
+  });
 }
 function grSub(){ const g = grAll[grCur]; if (!g) return; const n = Object.keys(grMembers).length || g.memberCount || 0; $('#gr-sub').textContent = grCount(n); }
 function grDay(ts){
@@ -14565,6 +14662,21 @@ syncNav();
 })();
 
 $('#ct-back').onclick = closeContacts;
+$('#ct-pad').onclick = () => { const i = $('#ct-q'); i.inputMode = i.inputMode === 'tel' ? 'text' : 'tel'; i.blur(); i.focus(); };
+$('#ct-more').onclick = () => {
+  const ov = modal('<h3>Contacts</h3><button class="pgbtn" data-m="r">Refresh contacts</button> <button class="pgbtn ghost" data-m="s">Sync phone contacts</button>');
+  ov.querySelector('[data-m="r"]').onclick = () => { closeModal(); $('#ct-refresh').onclick(); };
+  ov.querySelector('[data-m="s"]').onclick = () => { closeModal(); syncPhoneContacts(); };
+};
+$('#ct-refresh').onclick = async () => {
+  const b = $('#ct-refresh'); if (b.disabled) return;
+  if (!navigator.onLine) return toast('You’re offline');
+  b.disabled = true;
+  const spin = b.firstElementChild.animate({ transform: ['rotate(0deg)', 'rotate(360deg)'] }, { duration: 700, iterations: Infinity });
+  dirIds.forEach(u => userFresh.delete(u)); dirTotal = null;
+  try { await Promise.all([loadPeople(0), pbRefresh()]); }
+  finally { spin.cancel(); b.disabled = false; }
+};
 $('#ct-searchbtn').onclick = () => { const w = $('#ct-sw'); w.classList.toggle('hidden'); if (w.classList.contains('hidden')) { $('#ct-q').value = ''; dirReset(); dirQ = ''; $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(0); } else $('#ct-q').focus(); };
 let ctSearchT = null;
 $('#ct-q').addEventListener('input', () => { clearTimeout(ctSearchT); ctSearchT = setTimeout(() => { dirReset(); dirQ = $('#ct-q').value.trim().toLowerCase().replace(/^@/, ''); $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(0); }, 300); });
@@ -14574,6 +14686,11 @@ $('#ct-list').addEventListener('click', e => {
   if (pg) { const d = Number(pg.dataset.pg); if (!pg.disabled) { $('#ct-list').innerHTML = '<div class="spin"></div>'; loadPeople(d); } return; }
   const r = e.target.closest('.crow'); if (!r) return;
   if (r.dataset.act === 'newc') return addContactModal();
+  if (r.dataset.act === 'invite') return void inviteFriends();
+  if (r.dataset.act === 'sms') return void (location.href = 'sms:' + r.dataset.tel.replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent('Chat with me on Haba Messenger ' + INVITE_URL));
+  if (r.dataset.act === 'phone') return phonebookFallback('Search for a number.');
+  if (r.dataset.act === 'group') { closeContacts(); return void setTimeout(() => { openGroups(); grCreate(); }, 150); }
+  if (r.dataset.act === 'refresh') return void $('#ct-refresh').onclick().then(() => { if (navigator.onLine) toast('Contacts refreshed'); });
   if (r.dataset.act === 'sync') return syncPhoneContacts();
   const uid = r.dataset.uid;
   if (uid !== me.uid && blockedIds.has(uid)) return unblockContact(uid);
@@ -14609,6 +14726,52 @@ const phoneKey = raw => {
   if (digits.length === 11 && digits.startsWith('27')) return '0' + digits.slice(2);
   return digits.slice(-10);
 };
+/* Automatic sync: the Android wrapper can expose HabaNative.getContacts() -> JSON [{name, tel:[...]}].
+   Without it, contacts the user picked or imported are kept on this device and re-checked. */
+function nativeBook(){
+  try {
+    if (!window.HabaNative || !window.HabaNative.getContacts) return null;
+    return JSON.parse(window.HabaNative.getContacts()).map(c => ({ name: [c.name || 'Contact'], tel: c.tel || [] }));
+  } catch (e) { console.warn('native contacts', e); return null; }
+}
+async function saveBook(picked){
+  const uid = me.uid, byTel = new Map();
+  [...(await HDB.get('pb|' + uid) || []), ...picked].forEach(c => (c.tel || []).forEach(t => { const k = phoneKey(t); if (k.length >= 7) byTel.set(k, { name: [(c.name && c.name[0]) || 'Contact'], tel: [t] }); }));
+  if (me && me.uid === uid) { pbBook = [...byTel.values()]; await HDB.set('pb|' + uid, pbBook); }
+}
+async function matchBook(book){
+  const snap = await get(ref(db, 'users')), map = {}, found = new Map();
+  snap.forEach(c => { const v = c.val(), k = phoneKey(v && v.phoneNumber); if (k.length >= 7 && c.key !== me.uid && c.key !== AI_UID) map[k] = c.key; });
+  let others = 0;
+  book.forEach(c => {
+    const t = (c.tel || []).map(phoneKey).find(k => k.length >= 7 && map[k]);
+    if (!t) return void others++;
+    if (!found.has(map[t])) found.set(map[t], (c.name && c.name[0]) || 'Contact');
+  });
+  found.forEach((_, uid) => { if (!users[uid]) { users[uid] = snap.child(uid).val() || { name: 'Unknown user' }; userFresh.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); } });
+  return { found, others };
+}
+function setMatches(found){
+  pbMatches.clear(); found.forEach((n, u) => pbMatches.set(u, n));
+  HDB.set('pbm|' + me.uid, [...found]); renderContacts();
+}
+let pbBusy = false;
+async function pbRefresh(){
+  if (!me || pbBusy) return;
+  pbBusy = true;
+  const uid = me.uid;
+  try {
+    const saved = await HDB.get('pbm|' + uid);
+    if (saved && me && me.uid === uid) { await Promise.all(saved.map(([u]) => cachedUser(u))); saved.forEach(([u, n]) => pbMatches.set(u, n)); renderContacts(); }
+    const book = nativeBook() || await HDB.get('pb|' + uid);
+    if (!book) return;
+    pbBook = book; renderContacts();
+    if (!navigator.onLine) return;
+    const { found } = await matchBook(book);
+    if (me && me.uid === uid) setMatches(found);
+  } catch (e) { console.warn('contact refresh', e); }
+  finally { pbBusy = false; }
+}
 function parseVCardContacts(text){
   const unescape = s => String(s || '').replace(/\\[nN]/g, ' ').replace(/\\([,;:])/g, '$1').trim();
   return String(text || '').replace(/\r?\n[ \t]/g, '').split(/BEGIN:VCARD/i).slice(1).map(card => {
@@ -14625,7 +14788,7 @@ function parseVCardContacts(text){
   }).filter(c => c.tel.length);
 }
 function phonebookFallback(reason){
-  const ov = modal(`<h3>Sync phone contacts</h3><p style="color:var(--muted);line-height:1.45;margin:0 0 14px">${esc(reason || 'This app wrapper cannot open the phone contacts picker.') } Import a contacts file (.vcf) instead. The file stays on this device; Haba checks the selected phone numbers against accounts.</p><input id="sync-vcard" type="file" accept=".vcf,text/vcard" class="hidden"><button class="btn" id="sync-import">Import contacts file</button><div style="display:flex;gap:8px;align-items:center;margin-top:14px"><input class="field" id="sync-phone-number" type="tel" placeholder="Or enter a phone number" autocomplete="tel" style="margin:0;min-width:0"><button class="btn" id="sync-search-number" style="width:auto;flex:none;margin:0;padding:12px 16px">Find</button></div><button class="btn ghost" id="sync-cancel" style="margin-top:8px">Cancel</button>`);
+  const ov = modal(`<h3>Sync phone contacts</h3><p style="color:var(--muted);line-height:1.45;margin:0 0 14px">${esc(reason || 'This app wrapper cannot open the phone contacts picker.') } Import a contacts file (.vcf) instead. The file isn’t uploaded; Haba saves its names and numbers on this device and checks the selected phone numbers against accounts.</p><input id="sync-vcard" type="file" accept=".vcf,text/vcard" class="hidden"><button class="btn" id="sync-import">Import contacts file</button><div style="display:flex;gap:8px;align-items:center;margin-top:14px"><input class="field" id="sync-phone-number" type="tel" placeholder="Or enter a phone number" autocomplete="tel" style="margin:0;min-width:0"><button class="btn" id="sync-search-number" style="width:auto;flex:none;margin:0;padding:12px 16px">Find</button></div><button class="btn ghost" id="sync-cancel" style="margin-top:8px">Cancel</button>`);
   const file = ov.querySelector('#sync-vcard');
   ov.querySelector('#sync-import').onclick = () => file.click();
   ov.querySelector('#sync-search-number').onclick = async () => {
@@ -14654,16 +14817,9 @@ async function syncPhoneContacts(pickedInput){
   const ov = modal('<h3>Contacts on Haba</h3><div id="sc-r"><div class="spin"></div></div>');
   const out = () => ov.querySelector('#sc-r');
   try {
-    // phone → uid map lives only in memory for this call; numbers are never cached
-    const snap = await get(ref(db, 'users')), map = {};
-    snap.forEach(c => { const v = c.val(), k = phoneKey(v && v.phoneNumber); if (k.length >= 7 && c.key !== me.uid && c.key !== AI_UID) map[k] = c.key; });
-    const found = new Map(); let others = 0;
-    picked.forEach(c => {
-      const cname = (c.name && c.name[0]) || 'Contact'; let uid = null;
-      for (const t of (c.tel || [])) { const k = phoneKey(t); if (k.length >= 7 && map[k]) { uid = map[k]; break; } }
-      if (uid) { if (!found.has(uid)) found.set(uid, cname); } else others++;
-    });
-    found.forEach((_, uid) => { if (!users[uid]) { users[uid] = snap.child(uid).val() || { name: 'Unknown user' }; userFresh.add(uid); cacheUser(uid); warmAvatar(users[uid].photoURL); } });
+    await saveBook(picked);
+    const { found, others } = await matchBook(picked);
+    setMatches(new Map([...pbMatches, ...found]));
     if (!contactIds.length) { try { const cs = await get(ref(db, `contacts/${me.uid}`)); cs.forEach(c => { if (c.val() && c.key !== me.uid) contactIds.push(c.key); }); } catch {} }
     const box = out(); if (!box) return;
     if (!found.size) { box.innerHTML = `<div class="empty" style="padding:20px">None of the ${picked.length} contact${picked.length === 1 ? '' : 's'} you picked are on Haba yet.</div>`; }
@@ -14732,9 +14888,13 @@ async function showProfile(uid){
     ${showBio ? `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4;white-space:pre-wrap">${esc(u.bio)}</p>` : `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4"></p>`}
   </div>
   <button class="btn" id="pf-msg" style="margin-top:18px">Message</button>
+  ${uid === me.uid || uid === AI_UID ? '' : '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="pf-voice" style="flex:1">Voice call</button><button class="btn ghost" id="pf-video" style="flex:1">Video call</button></div>'}
   ${uid === me.uid || uid === AI_UID ? '' : '<button class="btn ghost" id="pf-nick" style="margin-top:8px">Edit name</button>'}
   <button class="btn ghost" id="pf-close" style="margin-top:8px">Close</button>`);
   ov.querySelector('#pf-msg').onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); };
+  const pfv = ov.querySelector('#pf-voice'), pfd = ov.querySelector('#pf-video');
+  if (pfv) pfv.onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 80); };
+  if (pfd) pfd.onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); setTimeout(() => { const b = document.getElementById('btn-video-call'); if (b) b.click(); }, 80); };
   const pfn = ov.querySelector('#pf-nick'); if (pfn) pfn.onclick = () => { closeModal(); editNickname(uid); };
   ov.querySelector('#pf-close').onclick = closeModal;
   ov.querySelector('#pf-av').onclick = () => { if (canSeeAvatar(uid)) { closeModal(); openAvatarViewer(uid); } else toast('This profile photo isn’t shared with you'); };
@@ -15000,13 +15160,14 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
   const PHONE_SVG = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   const MIC_SVG = '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>';
   const SPK_SVG = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+  const VIDEO_SVG = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.2 6-3.2v10l-6-3.2"/></svg>';
 
   /* ---------- call screen ---------- */
   const style = document.createElement('style');
   style.id = 'haba-voice-call-style';
   style.textContent = `
-#btn-voice-call,#btn-group-voice-call{flex-shrink:0}
-#btn-voice-call.hv-live,#btn-group-voice-call.hv-live{color:#22c55e!important}
+#btn-voice-call,#btn-group-voice-call,#btn-video-call,#btn-group-video-call{flex-shrink:0}
+#btn-voice-call.hv-live,#btn-group-voice-call.hv-live,#btn-video-call.hv-live,#btn-group-video-call.hv-live{color:#22c55e!important}
 #hv-call{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#000;color:#fff;padding:calc(14px + var(--sat,0px)) 20px calc(26px + var(--sab,0px))}
 #hv-call.hidden{display:none!important}
 html[data-theme="light"] #hv-call{background:#fff;color:#111}
@@ -15040,13 +15201,34 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
 #hv-call.hv-ended .hv-controls{visibility:hidden}
 #hv-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab,0px));z-index:99999;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;background:#22c55e;color:#fff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 #hv-pill.hidden{display:none!important}
-#hv-pill svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`;
+#hv-pill svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* video calls */
+.hv-top{order:0}.hv-mid{order:1}#hv-vbar{order:2}.hv-controls{order:3}
+#hv-remotes{display:none}
+#hv-vr,#hv-vl{display:none}
+#hv-vbar{display:none;gap:10px;justify-content:center;padding-top:10px;position:relative;z-index:2}
+#hv-vbar button{border:0;border-radius:999px;padding:9px 16px;background:rgba(127,127,127,.22);color:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#hv-call.hv-video{background:#000!important;color:#fff!important}
+#hv-call.hv-video .hv-top,#hv-call.hv-video .hv-mid,#hv-call.hv-video .hv-controls{position:relative;z-index:2}
+#hv-call.hv-video .hv-mid{justify-content:flex-start;padding-top:16px;pointer-events:none}
+#hv-call.hv-video #hv-name,#hv-call.hv-video #hv-status{text-shadow:0 1px 10px rgba(0,0,0,.85)}
+#hv-call.hv-video.hv-remote-on #hv-av{display:none}
+#hv-call.hv-video #hv-vr{display:block;position:absolute;inset:0;z-index:0;background:#000;overflow:hidden}
+#hv-call.hv-video.hv-group-video #hv-vr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));grid-auto-rows:1fr;gap:2px;padding:calc(64px + var(--sat,0px)) 0 150px}
+.hv-tile{position:relative;overflow:hidden;background:#161616;min-height:0;min-width:0}
+#hv-vr>div,#hv-vl>div,.hv-tile>div{width:100%!important;height:100%!important}
+#hv-vr video,#hv-vl video,.hv-tile video{width:100%!important;height:100%!important;object-fit:cover;display:block}
+#hv-call.hv-video #hv-vl{display:block;position:absolute;right:16px;top:calc(72px + var(--sat,0px));width:104px;height:148px;border-radius:16px;overflow:hidden;z-index:3;border:2px solid rgba(255,255,255,.65);background:#222;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#hv-call.hv-video .hv-ctl .hv-disc{background:rgba(20,20,20,.55);backdrop-filter:blur(6px)}
+#hv-call.hv-video .hv-ctl.on .hv-disc{background:#fff;color:#000}
+#hv-call.hv-video #hv-vbar button{background:rgba(20,20,20,.55);color:#fff;backdrop-filter:blur(6px)}
+@media(max-width:420px){.hv-controls{gap:16px}.hv-ctl .hv-disc{width:54px;height:54px}#hv-call.hv-video #hv-vl{width:88px;height:126px}}`;
   document.head.appendChild(style);
   const ov = document.createElement('div');
   ov.id = 'hv-call'; ov.className = 'hidden'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Voice call');
   ov.innerHTML = `
     <div class="hv-top"><button type="button" id="hv-min" aria-label="Back to chat"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-      <span class="hv-brand">Haba voice call</span><span class="hv-enc">🔒 Secure call</span></div>
+      <span class="hv-brand" id="hv-brand">Haba voice call</span><span class="hv-enc">🔒 Secure call</span></div>
     <div class="hv-mid"><div id="hv-av"></div><div id="hv-name"></div><div id="hv-status"></div><div id="hv-parts"></div></div>
     <div class="hv-controls">
       <button type="button" class="hv-ctl" id="hv-mute"><span class="hv-disc">${MIC_SVG}</span><span id="hv-mute-l">Mute</span></button>
@@ -15054,7 +15236,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       <button type="button" class="hv-ctl hv-end hidden" id="hv-decline"><span class="hv-disc">${PHONE_SVG}</span><span>Decline</span></button>
       <button type="button" class="hv-ctl hv-accept hidden" id="hv-accept"><span class="hv-disc">${PHONE_SVG}</span><span>Accept</span></button>
       <button type="button" class="hv-ctl hv-end" id="hv-end"><span class="hv-disc">${PHONE_SVG}</span><span id="hv-end-l">End</span></button>
-    </div><div id="hv-remotes"></div>`;
+    </div><div id="hv-remotes"></div><div id="hv-vr"></div><div id="hv-vl"></div>
+    <div id="hv-vbar"><button type="button" id="hv-flip">Flip camera</button><button type="button" id="hv-cam">Camera off</button></div>`;
   document.body.appendChild(ov);
   const pill = document.createElement('button');
   pill.type = 'button'; pill.id = 'hv-pill'; pill.className = 'hidden';
@@ -15066,7 +15249,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     if (!call) return '';
     if (call.net) return call.net;
     if (call.state === 'incoming') return call.kind === 'group'
-      ? ((call.hostName || 'Someone') + ' started a group voice call') : 'Incoming voice call';
+      ? ((call.hostName || 'Someone') + ' started a group ' + (call.video ? 'video' : 'voice') + ' call')
+      : ('Incoming ' + (call.video ? 'video' : 'voice') + ' call');
     if (call.state === 'calling') return call.delivered ? 'Ringing…' : 'Calling…';
     if (call.state === 'connecting') return 'Connecting…';
     if (call.state === 'connected') {
@@ -15080,11 +15264,15 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     call = call || hv; if (!call) return;
     const ended = !!statusOverride && hv !== call;
     ov.classList.toggle('hv-ended', ended);
+    ov.classList.toggle('hv-video', !!call.video && !ended);
+    ov.classList.toggle('hv-group-video', !!call.video && call.kind === 'group' && !ended);
+    ov.setAttribute('aria-label', (call.video ? 'Video' : 'Voice') + ' call');
+    hvEl('hv-brand').textContent = 'Haba ' + (call.video ? 'video' : 'voice') + ' call';
     ov.classList.toggle('hv-ringing', !ended && (call.state === 'incoming' || call.state === 'calling'));
     const av = hvEl('hv-av');
     if (call.avatar) { av.style.backgroundImage = `url('${String(call.avatar).replace(/'/g, '%27')}')`; av.textContent = ''; }
     else { av.style.backgroundImage = ''; av.textContent = hvInitials(call.name); }
-    hvEl('hv-name').textContent = call.name || 'Voice call';
+    hvEl('hv-name').textContent = call.name || (call.video ? 'Video call' : 'Voice call');
     hvEl('hv-status').textContent = statusOverride || hvStatusText(call);
     const parts = hvEl('hv-parts');
     if (call.kind === 'group' && call.participants && Object.keys(call.participants).length) {
@@ -15092,7 +15280,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       parts.innerHTML = ids.map(uid => {
         const p = call.participants[uid] || {}, nm = uid === (me && me.uid) ? 'You' : (p.name || hvName(uid));
         const pic = hvAvatar(uid);
-        return `<span class="hv-chip${p.muted ? ' hv-muted' : ''}"><i style="${pic ? `background-image:url('${String(pic).replace(/'/g, '%27')}')` : ''}">${pic ? '' : esc(hvInitials(nm))}</i>${esc(nm)}${p.muted ? ' · muted' : ''}</span>`;
+        return `<span class="hv-chip${p.muted ? ' hv-muted' : ''}"><i style="${pic ? `background-image:url('${String(pic).replace(/'/g, '%27')}')` : ''}">${pic ? '' : esc(hvInitials(nm))}</i>${esc(nm)}${p.video ? ' · 📹' : ''}${p.muted ? ' · muted' : ''}</span>`;
       }).join('');
     } else parts.innerHTML = '';
     const incoming = !ended && call.state === 'incoming';
@@ -15106,11 +15294,18 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     hvEl('hv-mute-l').textContent = call.muted ? 'Unmute' : 'Mute';
     hvEl('hv-speaker').classList.toggle('on', !!call.speaker);
     hvEl('hv-end-l').textContent = call.kind === 'group' ? 'Leave' : 'End';
-    if (hvMinimized && hv === call) hvEl('hv-pill-t').textContent = (call.name || 'Voice call') + ' · ' + hvStatusText(call);
+    hvEl('hv-accept').querySelector('.hv-disc').innerHTML = call.video ? VIDEO_SVG : PHONE_SVG;
+    const vbar = hvEl('hv-vbar');
+    vbar.style.display = (incoming || ended) ? 'none' : 'flex';
+    hvEl('hv-cam').textContent = call.camOn ? 'Camera off' : 'Camera on';
+    hvEl('hv-flip').style.display = call.camOn ? '' : 'none';
+    hvEl('hv-vl').style.visibility = call.camOn ? 'visible' : 'hidden';
+    if (pill.dataset.video !== String(!!call.video)) { pill.dataset.video = String(!!call.video); pill.innerHTML = (call.video ? VIDEO_SVG : PHONE_SVG) + '<span id="hv-pill-t"></span>'; }
+    if (hvMinimized && hv === call) hvEl('hv-pill-t').textContent = (call.name || (call.video ? 'Video call' : 'Voice call')) + ' · ' + hvStatusText(call);
   }
   function hvShow() { hvMinimized = false; ov.classList.remove('hidden'); pill.classList.add('hidden'); hvPaint(); }
   function hvHideOverlay() { hvMinimized = false; ov.classList.add('hidden'); pill.classList.add('hidden'); }
-  setInterval(() => { if (hv) { hvEl('hv-status').textContent = hvStatusText(hv); if (hvMinimized) hvEl('hv-pill-t').textContent = (hv.name || 'Voice call') + ' · ' + hvStatusText(hv); } }, 500);
+  setInterval(() => { if (hv) { hvEl('hv-status').textContent = hvStatusText(hv); if (hvMinimized) hvEl('hv-pill-t').textContent = (hv.name || (hv.video ? 'Video call' : 'Voice call')) + ' · ' + hvStatusText(hv); } }, 500);
 
   /* ---------- ringtone / vibration ---------- */
   let hvCtx = null, hvToneInt = null, hvToneKind = '', hvVibInt = null;
@@ -15136,18 +15331,25 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   function hvStopVibrate() { if (hvVibInt) clearInterval(hvVibInt); hvVibInt = null; try { navigator.vibrate && navigator.vibrate(0); } catch {} }
 
   /* ---------- peer connections ---------- */
-  async function hvMic() {
+  async function hvCamTrack(facing) {
+    await hvLoadAgora();
+    return AgoraRTC.createCameraVideoTrack({ facingMode: facing || 'user' });
+  }
+  async function hvMic(video, facing) {
     try {
       await hvLoadAgora();
       const track = await AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true, AGC: true });
+      let cam = null;
+      if (video) try { cam = await hvCamTrack(facing); }
+      catch (e) { toast('Camera unavailable. Continuing with sound only'); }
       return {
-        track,
-        getTracks: () => [{ stop: () => { track.stop(); track.close(); } }],
+        track, cam,
+        getTracks: () => [track, cam].filter(Boolean).map(t => ({ stop: () => { t.stop(); t.close(); } })),
         getAudioTracks: () => [{ set enabled(on) { track.setMuted(!on).catch(() => {}); } }]
       };
     } catch (e) {
       const c = String(e && (e.code || e.name) || '');
-      toast(/PERMISSION|NotAllowed/i.test(c) ? 'Allow microphone access to make voice calls'
+      toast(/PERMISSION|NotAllowed/i.test(c) ? 'Allow microphone' + (video ? ' and camera' : '') + ' access to make ' + (video ? 'video' : 'voice') + ' calls'
         : /DEVICE_NOT_FOUND|NotFound/i.test(c) ? 'No microphone found on this device' : 'Could not start the call. Check your connection');
       return null;
     }
@@ -15169,15 +15371,42 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     call.client = client;
     client.on('user-joined', () => { if (hv === call) hvConnected(call); });
     client.on('user-published', async (user, type) => {
-      if (type !== 'audio') return;
       try {
         await client.subscribe(user, type);
         if (hv !== call) return;
-        user.audioTrack.play(); hvApplySpeaker(call); hvConnected(call);
-      } catch (e) { hvAgoraFail(call, e); }
+        if (type === 'video' && user.videoTrack) {
+          call.video = true; call.remoteVideo = true;
+          ov.classList.add('hv-remote-on');
+          if (call.kind === 'group') {
+            const vr = hvEl('hv-vr'), tid2 = 'hv-tile-' + String(user.uid).replace(/[^a-zA-Z0-9_-]/g, '');
+            let tile = document.getElementById(tid2);
+            if (!tile) { tile = document.createElement('div'); tile.id = tid2; tile.className = 'hv-tile'; vr.appendChild(tile); }
+            tile.innerHTML = ''; user.videoTrack.play(tile);
+          } else { hvEl('hv-vr').innerHTML = ''; user.videoTrack.play('hv-vr'); }
+          hvConnected(call); hvPaint(call); return;
+        }
+        if (user.audioTrack) { user.audioTrack.play(); hvApplySpeaker(call); }
+        hvConnected(call);
+      } catch (e) { if (hv === call && type !== 'video') hvAgoraFail(call, e); }
     });
-    client.on('user-left', () => {
-      if (hv === call && call.kind === 'direct') hvEndDirect(call, 'ended', 'ended', 'Call ended');
+    client.on('user-unpublished', (user, type) => {
+      if (hv !== call || type !== 'video') return;
+      if (call.kind === 'group') {
+        const tile = document.getElementById('hv-tile-' + String(user.uid).replace(/[^a-zA-Z0-9_-]/g, ''));
+        if (tile) tile.remove();
+        if (!hvEl('hv-vr').children.length) { call.remoteVideo = false; ov.classList.remove('hv-remote-on'); }
+      } else {
+        try { user.videoTrack && user.videoTrack.stop(); } catch {}
+        hvEl('hv-vr').innerHTML = ''; call.remoteVideo = false; ov.classList.remove('hv-remote-on');
+      }
+      hvPaint(call);
+    });
+    client.on('user-left', user => {
+      if (hv !== call) return;
+      const tile = document.getElementById('hv-tile-' + String(user && user.uid).replace(/[^a-zA-Z0-9_-]/g, ''));
+      if (tile) tile.remove();
+      if (call.kind === 'group' && !hvEl('hv-vr').children.length) { call.remoteVideo = false; ov.classList.remove('hv-remote-on'); hvPaint(call); }
+      if (call.kind === 'direct') hvEndDirect(call, 'ended', 'ended', 'Call ended');
     });
     client.on('connection-state-change', state => {
       if (hv !== call) return;
@@ -15191,7 +15420,12 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       if (hv !== call) return;
       await client.join(AGORA_APP_ID, channel, token, uid);
       if (hv !== call) { await client.leave(); return; }
-      await client.publish([call.stream.track]);
+      await client.publish([call.stream.track, call.stream.cam].filter(Boolean));
+      if (hv === call && call.stream.cam) {
+        if (call.camOn === false) { try { await call.stream.cam.setMuted(true); } catch {} }
+        else { call.camOn = true; call.stream.cam.play('hv-vl', { mirror: call.facing !== 'environment' }); }
+        hvPaint(call);
+      }
     } catch (e) { hvAgoraFail(call, e); }
   }
   async function hvApplySpeaker(call) {
@@ -15215,6 +15449,9 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   /* ---------- finish / cleanup / call log ---------- */
   function hvCleanup(call) {
     (call.timers || []).forEach(id => { clearTimeout(id); clearInterval(id); });
+    ['hv-vr', 'hv-vl'].forEach(id => { const el = hvEl(id); if (el) el.innerHTML = ''; });
+    ov.classList.remove('hv-remote-on', 'hv-group-video');
+    if (call.demoStream) { call.demoStream.getTracks().forEach(tr => tr.stop()); call.demoStream = null; }
     (call.unsubs || []).forEach(f => { try { f(); } catch {} });
     if (call.client) { call.client.removeAllListeners(); call.client.leave().catch(() => {}); }
     if (call.stream) call.stream.getTracks().forEach(tr => tr.stop());
@@ -15231,7 +15468,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       if (call.kind === 'direct' && call.role === 'callee') {
         const d = call.startedAt ? hvFmt((Date.now() - call.startedAt) / 1000) : '';
         hvSaveLocal({ kind: 'direct', peer: call.peer, ts: Date.now(), from: call.peer,
-          text: d ? '📞 Voice call · ' + d : code === 'declined' ? '📞 Voice call declined' : '📞 Missed voice call' });
+          text: (call.video ? '📹 ' : '📞 ') + (d ? (call.video ? 'Video' : 'Voice') + ' call · ' + d : code === 'declined' ? (call.video ? 'Video' : 'Voice') + ' call declined' : 'Missed ' + (call.video ? 'video' : 'voice') + ' call') });
       }
       if (call.kind === 'group' && call.role === 'host' && code === 'left') hvLogGroup(call);
     }
@@ -15245,11 +15482,12 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   async function hvLogDirect(call, code) {
     try {
       const dur = call.startedAt ? Math.round((Date.now() - call.startedAt) / 1000) : 0;
-      const text = dur > 0 && (code === 'ended' || code === 'failed') ? '📞 Voice call · ' + hvFmt(dur)
-        : code === 'declined' ? '📞 Voice call declined'
-        : code === 'busy' ? '📞 Voice call · Busy'
-        : code === 'cancelled' ? '📞 Voice call cancelled'
-        : code === 'failed' ? '📞 Voice call failed' : '📞 Missed voice call';
+      const V = call.video ? '📹 Video call' : '📞 Voice call';
+      const text = dur > 0 && (code === 'ended' || code === 'failed') ? V + ' · ' + hvFmt(dur)
+        : code === 'declined' ? V + ' declined'
+        : code === 'busy' ? V + ' · Busy'
+        : code === 'cancelled' ? V + ' cancelled'
+        : code === 'failed' ? V + ' failed' : (call.video ? '📹 Missed video call' : '📞 Missed voice call');
       hvSaveLocal({ kind: 'direct', peer: call.peer, ts: Date.now(), from: me.uid, text });
       const enc = await encText(call.peer, text);
       await pushMessage(call.peer, { text: enc, senderUid: me.uid, createdAt: Date.now(), callLog: true }, enc);
@@ -15259,7 +15497,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     try {
       if (Object.keys(call.participants || {}).length > 1) return;   // others are still talking
       const dur = call.startedAt ? Math.round((Date.now() - call.startedAt) / 1000) : 0;
-      const text = call.everHadPeer ? '📞 Group voice call · ' + hvFmt(dur) : '📞 Group voice call · No answer';
+      const gv = call.video ? '📹 Group video call' : '📞 Group voice call';
+      const text = call.everHadPeer ? gv + ' · ' + hvFmt(dur) : gv + ' · No answer';
       const k = push(ref(db, `${RT_GM}/${call.gid}`)).key;
       await update(ref(db), {
         [`${RT_GM}/${call.gid}/${k}`]: { text, authorUid: me.uid, createdAt: serverTimestamp(), callLog: true },
@@ -15277,6 +15516,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const v = s.val();
       if (!v || hv !== call || v.id !== call.id || call.ending) return;
       if (v.deliveredAt) call.delivered = true;
+      if (v.video && !call.video) { call.video = true; call.speaker = true; }
       if (v.status === 'accepted' && call.state === 'calling') { call.state = 'connecting'; hvStopTone(); }
       if (['declined', 'busy', 'missed', 'ended'].includes(v.status)) {
         const reason = v.status === 'declined' ? 'Call declined' : v.status === 'busy' ? 'Busy'
@@ -15299,7 +15539,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     }).catch(() => {});
     hvFinish(code, reason);
   }
-  async function hvStartDirect(peer) {
+  async function hvStartDirect(peer, video) {
     if (hv) { hvShow(); return; }
     if (!me || !peer || peer === AI_UID || peer === me.uid) return;
     if (peer === activeUid && (iBlocked || theyBlocked)) { toast('You can’t call this contact'); return; }
@@ -15311,17 +15551,17 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     }
     if (cur && cur.status === 'ringing' && cur.caller === me.uid && Date.now() - (cur.createdAt || 0) < 75000) { toast('Already calling ' + hvName(peer)); return; }
     if (cur && cur.status === 'accepted' && Date.now() - (cur.updatedAt || cur.acceptedAt || 0) < 60000) { toast('A call is already in progress in this chat'); return; }
-    const stream = await hvMic(); if (!stream) return;
+    const stream = await hvMic(video); if (!stream) return;
     if (hv) { stream.getTracks().forEach(tr => tr.stop()); return; }
-    const call = { kind: 'direct', role: 'caller', id: hvNewId(), peer, tid, state: 'calling',
+    const call = { video: !!video, camOn: !!(stream && stream.cam), facing: 'user', kind: 'direct', role: 'caller', id: hvNewId(), peer, tid, state: 'calling',
       name: hvName(peer), avatar: hvAvatar(peer), stream, pcs: new Map(), unsubs: [], timers: [],
-      disconnectRefs: [], muted: false, speaker: false, createdAt: Date.now(), delivered: false, net: '' };
+      disconnectRefs: [], muted: false, speaker: !!video, createdAt: Date.now(), delivered: false, net: '' };
     hv = call; hvHandled.add(call.id); hvShow(); hvStartTone('ringback');
     try {
-      await set(ref(db, hvDirectPath(tid)), { id: call.id, caller: me.uid, callee: peer, callerName: hvMyName(),
+      await set(ref(db, hvDirectPath(tid)), { id: call.id, caller: me.uid, callee: peer, callerName: hvMyName(), video: !!video,
         status: 'ringing', createdAt: call.createdAt, updatedAt: Date.now() });
       await update(ref(db), { [`${RT_UC}/${peer}/${me.uid}/voiceCall`]:
-        { id: call.id, caller: me.uid, callerName: hvMyName(), status: 'ringing', createdAt: call.createdAt } });
+        { id: call.id, video: !!video, caller: me.uid, callerName: hvMyName(), status: 'ringing', createdAt: call.createdAt } });
     } catch (e) { hvWriteErr(e); hvFinish('failed', 'Call failed'); return; }
     const d1 = ref(db, `${hvDirectPath(tid)}/status`), d2 = ref(db, `${RT_UC}/${peer}/${me.uid}/voiceCall`);
     call.disconnectRefs.push(d1, d2);
@@ -15337,25 +15577,25 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   function hvShowIncomingDirect(peer, vc) {
     if (hv || !vc || hvHandled.has(vc.id)) return;
     hvHandled.add(vc.id);
-    const call = { kind: 'direct', role: 'callee', id: vc.id, peer, tid: threadIdFor(me.uid, peer),
+    const call = { video: !!vc.video, camOn: false, facing: 'user', kind: 'direct', role: 'callee', id: vc.id, peer, tid: threadIdFor(me.uid, peer),
       state: 'incoming', name: vc.callerName || hvName(peer), avatar: hvAvatar(peer),
       stream: null, pcs: new Map(), unsubs: [], timers: [], disconnectRefs: [],
-      muted: false, speaker: false, createdAt: vc.createdAt || Date.now(), net: '' };
+      muted: false, speaker: !!vc.video, createdAt: vc.createdAt || Date.now(), net: '' };
     hv = call; hvShow(); hvStartTone('incoming'); hvStartVibrate();
     loadUser(peer).then(() => { if (hv === call) { call.name = hvName(peer); call.avatar = hvAvatar(peer); hvPaint(); } }).catch(() => {});
     update(ref(db), { [`${hvDirectPath(call.tid)}/deliveredAt`]: Date.now() }).catch(() => {});
     if (document.hidden && window.Notification && Notification.permission === 'granted') {
-      try { const n = new Notification('Incoming voice call', { body: call.name + ' is calling you on Haba' }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
+      try { const n = new Notification(call.video ? 'Incoming video call' : 'Incoming voice call', { body: call.name + ' is calling you on Haba' }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
     }
     hvWatchDirect(call);
     const left = Math.max(5000, HV_RING_MS - (Date.now() - call.createdAt));
     call.timers.push(setTimeout(() => { if (hv === call && call.state === 'incoming') hvEndDirect(call, 'missed', 'missed', 'Missed call'); }, left));
   }
   async function hvAcceptDirect(call) {
-    const stream = await hvMic();
+    const stream = await hvMic(call.video);
     if (!stream) return;                                  // stay ringing so they can retry / decline
     if (hv !== call) { stream.getTracks().forEach(tr => tr.stop()); return; }
-    call.stream = stream; call.state = 'connecting';
+    call.stream = stream; call.state = 'connecting'; call.camOn = !!(stream && stream.cam);
     hvStopTone(); hvStopVibrate(); hvPaint();
     let v = null;
     try { v = (await get(ref(db, hvDirectPath(call.tid)))).val(); } catch {}
@@ -15382,6 +15622,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       if (!v || v.id !== call.id || v.status === 'ended') { hvFinish('ended', 'Call ended'); return; }
       call.participants = v.participants || {};
       call.host = v.host; call.hostName = v.hostName;
+      if (v.video && !call.video) { call.video = true; call.speaker = true; }
       const now = Date.now();
       const fresh = Object.keys(call.participants).filter(uid =>
         uid === me.uid || now - (call.participants[uid].lastSeen || call.participants[uid].joinedAt || now) < 60000);
@@ -15391,11 +15632,11 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     }, () => {});
     call.unsubs.push(() => off(r, 'value', cb));
   }
-  async function hvJoinGroup(gid) {
+  async function hvJoinGroup(gid, video) {
     if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === gid)) { hvShow(); return; }
-    if (hv) { const inc = hv; hv = null; hvCleanup(inc); }
+    if (hv) { if (video === undefined) video = hv.video; const inc = hv; hv = null; hvCleanup(inc); }
     if (!me || !gid || !grMine.has(gid)) { toast('Join this group first to call'); return; }
-    const stream = await hvMic(); if (!stream) return;
+    const stream = await hvMic(!!video); if (!stream) return;
     if (hv) { stream.getTracks().forEach(tr => tr.stop()); return; }
     const base = hvGroupPath(gid);
     let existing = null;
@@ -15405,18 +15646,19 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       Object.keys(existing.participants).length && now - (existing.updatedAt || existing.startedAt || 0) < 90000);
     const g = grAll[gid] || {};
     const call = { kind: 'group', gid, id: active ? existing.id : hvNewId(),
+      video: !!(video || (active && existing.video)), camOn: !!(stream && stream.cam), facing: 'user',
       role: active && existing.host !== me.uid ? 'guest' : 'host',
       state: 'connecting', name: g.name || 'Group', avatar: g.avatarURL || '',
       stream, pcs: new Map(), creating: new Set(), unsubs: [], timers: [], disconnectRefs: [],
-      muted: false, speaker: false, createdAt: active ? (existing.startedAt || now) : now,
+      muted: false, speaker: !!(video || (active && existing.video)), createdAt: active ? (existing.startedAt || now) : now,
       joinedAt: now, startedAt: now, participants: active ? existing.participants : {},
       host: active ? existing.host : me.uid, hostName: active ? existing.hostName : hvMyName(),
       everHadPeer: false, net: '' };
     hv = call; hvHandled.add(call.id); hvShow();
-    const mePart = { name: hvMyName(), joinedAt: now, lastSeen: now, muted: false };
+    const mePart = { name: hvMyName(), joinedAt: now, lastSeen: now, muted: false, video: !!call.camOn };
     try {
-      if (active) await update(ref(db), { [`${base}/participants/${me.uid}`]: mePart, [`${base}/updatedAt`]: now });
-      else await set(ref(db, base), { id: call.id, host: me.uid, hostName: hvMyName(), status: 'active',
+      if (active) { const u = { [`${base}/participants/${me.uid}`]: mePart, [`${base}/updatedAt`]: now }; if (video) u[`${base}/video`] = true; await update(ref(db), u); }
+      else await set(ref(db, base), { id: call.id, host: me.uid, hostName: hvMyName(), status: 'active', video: !!video,
         startedAt: now, updatedAt: now, participants: { [me.uid]: mePart } });
     } catch (e) { hvWriteErr(e); hvFinish('failed', 'Call failed'); return; }
     const dp = ref(db, `${base}/participants/${me.uid}`);
@@ -15438,13 +15680,14 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     hvHandled.add(v.id);
     const g = grAll[gid] || {};
     const call = { kind: 'group', gid, id: v.id, role: 'guest', state: 'incoming',
+      video: !!v.video, camOn: false, facing: 'user',
       name: g.name || 'Group', avatar: g.avatarURL || '', host: v.host, hostName: v.hostName,
       stream: null, pcs: new Map(), creating: new Set(), unsubs: [], timers: [], disconnectRefs: [],
-      muted: false, speaker: false, createdAt: v.startedAt || Date.now(),
+      muted: false, speaker: !!v.video, createdAt: v.startedAt || Date.now(),
       participants: v.participants || {}, net: '' };
     hv = call; hvShow(); hvStartTone('incoming'); hvStartVibrate();
     if (document.hidden && window.Notification && Notification.permission === 'granted') {
-      try { const n = new Notification('Incoming group voice call', { body: (v.hostName || 'Someone') + ' started a call in ' + call.name }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
+      try { const n = new Notification(call.video ? 'Incoming group video call' : 'Incoming group voice call', { body: (v.hostName || 'Someone') + ' started a call in ' + call.name }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
     }
     const left = Math.max(5000, HV_RING_MS - (Date.now() - call.createdAt));
     call.timers.push(setTimeout(() => { if (hv === call && call.state === 'incoming') hvFinish('missed', 'Missed group call'); }, left));
@@ -15466,12 +15709,28 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   }
 
   /* ---------- preview / demo call (no account, ?preview=1) ---------- */
-  function hvStartDemo(name, avatar, isGroup) {
+  async function hvDemoCamera(call, facing) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing || 'user' }, audio: false });
+      if (hv !== call) { s.getTracks().forEach(tr => tr.stop()); return; }
+      if (call.demoStream) call.demoStream.getTracks().forEach(tr => tr.stop());
+      call.demoStream = s; call.facing = facing || 'user'; call.camOn = true; call.video = true;
+      const vl = hvEl('hv-vl'); vl.innerHTML = '';
+      const v = document.createElement('video');
+      v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = s;
+      if (call.facing !== 'environment') v.style.transform = 'scaleX(-1)';
+      vl.appendChild(v); v.play().catch(() => {});
+    } catch { toast('Camera unavailable. Allow camera access to preview video'); call.camOn = false; }
+    if (hv === call) hvPaint(call);
+  }
+  function hvStartDemo(name, avatar, isGroup, video) {
     if (hv) { hvShow(); return; }
     const call = { kind: isGroup ? 'group' : 'direct', demo: true, role: 'caller', id: 'demo',
+      video: !!video, camOn: false, facing: 'user', demoStream: null,
       state: 'calling', name, avatar, stream: null, pcs: new Map(), unsubs: [], timers: [],
-      disconnectRefs: [], muted: false, speaker: false, createdAt: Date.now(), participants: {}, net: '' };
+      disconnectRefs: [], muted: false, speaker: !!video, createdAt: Date.now(), participants: {}, net: '' };
     hv = call; hvShow(); hvStartTone('ringback');
+    if (video) hvDemoCamera(call, 'user');
     call.timers.push(setTimeout(() => {
       if (hv === call) { call.state = 'connected'; call.startedAt = Date.now(); hvStopTone(); hvPaint(); }
     }, 2400));
@@ -15485,7 +15744,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   /* ---------- controls ---------- */
   hvEl('hv-accept').onclick = () => {
     if (!hv || hv.state !== 'incoming') return;
-    if (hv.kind === 'group') hvJoinGroup(hv.gid); else hvAcceptDirect(hv);
+    if (hv.kind === 'group') hvJoinGroup(hv.gid, hv.video); else hvAcceptDirect(hv);
   };
   hvEl('hv-decline').onclick = () => {
     if (!hv || hv.state !== 'incoming') return;
@@ -15521,28 +15780,95 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   };
   pill.onclick = () => { if (hv) hvShow(); };
 
-  const threadBtn = hvEl('btn-voice-call'), groupBtn = hvEl('btn-group-voice-call');
-  if (threadBtn) threadBtn.onclick = () => {
+  /* camera on/off (also upgrades a voice call to video) + flip camera */
+  function hvAnnounceVideo(call, on) {
+    if (!me || call.demo) return;
+    if (call.kind === 'direct')
+      update(ref(db), { [`${hvDirectPath(call.tid)}/video`]: true, [`${hvDirectPath(call.tid)}/updatedAt`]: Date.now() }).catch(() => {});
+    else
+      update(ref(db), { [`${hvGroupPath(call.gid)}/video`]: true,
+        [`${hvGroupPath(call.gid)}/participants/${me.uid}/video`]: !!on,
+        [`${hvGroupPath(call.gid)}/updatedAt`]: Date.now() }).catch(() => {});
+  }
+  async function hvSetCamera(on) {
+    const call = hv; if (!call || call.state === 'incoming') return;
+    if (call.demo) {
+      if (on && !call.demoStream) { call.video = true; call.speaker = true; hvPaint(call); hvDemoCamera(call, call.facing || 'user'); return; }
+      if (call.demoStream) call.demoStream.getVideoTracks().forEach(tr => { tr.enabled = !!on; });
+      call.camOn = !!on; if (on) { call.video = true; call.speaker = true; }
+      hvPaint(call); return;
+    }
+    if (!call.stream) return;
+    try {
+      if (on && !call.stream.cam) {
+        const cam = await hvCamTrack(call.facing || 'user');
+        if (hv !== call) { try { cam.stop(); cam.close(); } catch {} return; }
+        call.stream.cam = cam;
+        if (call.client && call.client.connectionState === 'CONNECTED') await call.client.publish(cam);
+      }
+      const cam = call.stream.cam; if (!cam) return;
+      await cam.setMuted(!on);
+      call.camOn = !!on;
+      if (on) { call.video = true; call.speaker = true; cam.play('hv-vl', { mirror: call.facing !== 'environment' }); }
+      else { try { cam.stop(); } catch {} }
+      hvAnnounceVideo(call, on);
+      hvPaint(call);
+    } catch (e) { toast('Camera unavailable. Check camera permission'); }
+  }
+  async function hvFlipCamera() {
+    const call = hv; if (!call || !call.camOn) return;
+    const next = call.facing === 'environment' ? 'user' : 'environment';
+    if (call.demo) { hvDemoCamera(call, next); return; }
+    if (!call.stream || !call.stream.cam) return;
+    const old = call.stream.cam;
+    try { if (call.client && call.client.connectionState === 'CONNECTED') await call.client.unpublish(old); } catch {}
+    try { old.stop(); old.close(); } catch {}
+    call.stream.cam = null;
+    let cam = null;
+    try { cam = await hvCamTrack(next); call.facing = next; }
+    catch { toast('Could not switch camera'); try { cam = await hvCamTrack(call.facing || 'user'); } catch {} }
+    if (!cam || hv !== call) {
+      if (cam) { try { cam.stop(); cam.close(); } catch {} }
+      call.camOn = false; hvAnnounceVideo(call, false); hvPaint(call); return;
+    }
+    call.stream.cam = cam;
+    try {
+      if (call.client && call.client.connectionState === 'CONNECTED') await call.client.publish(cam);
+      cam.play('hv-vl', { mirror: call.facing !== 'environment' });
+    } catch { toast('Could not switch camera'); }
+    hvPaint(call);
+  }
+  hvEl('hv-cam').onclick = () => { if (hv) hvSetCamera(!hv.camOn); };
+  hvEl('hv-flip').onclick = () => hvFlipCamera();
+
+  const threadBtn = hvEl('btn-voice-call'), threadVideoBtn = hvEl('btn-video-call');
+  const groupBtn = hvEl('btn-group-voice-call'), groupVideoBtn = hvEl('btn-group-video-call');
+  function hvStartThreadCall(video) {
     if (hv) { hvShow(); return; }
     if (hvIsPreview() || !me) {
       const name = (hvEl('th-name') || {}).textContent ? hvEl('th-name').textContent.trim() : '';
-      if (!name || name === 'Haba AI' || name === 'My Account') { toast('Open a chat to start a voice call'); return; }
-      hvStartDemo(name, hvHeaderAvatar('th-av'), false); return;
+      if (!name || name === 'Haba AI' || name === 'My Account') { toast('Open a chat to start a ' + (video ? 'video' : 'voice') + ' call'); return; }
+      const isGroup = !!window.__habaPvGroupCall; window.__habaPvGroupCall = false;
+      hvStartDemo(name, hvHeaderAvatar('th-av'), isGroup, video); return;
     }
-    if (!activeUid) { toast('Open a chat to start a voice call'); return; }
-    if (activeUid === AI_UID) { toast('Haba AI can’t take voice calls yet'); return; }
+    if (!activeUid) { toast('Open a chat to start a ' + (video ? 'video' : 'voice') + ' call'); return; }
+    if (activeUid === AI_UID) { toast('Haba AI can’t take ' + (video ? 'video' : 'voice') + ' calls yet'); return; }
     if (activeUid === me.uid) { toast('You can’t call yourself'); return; }
-    hvStartDirect(activeUid);
-  };
-  if (groupBtn) groupBtn.onclick = () => {
+    hvStartDirect(activeUid, video);
+  }
+  function hvStartGroupCall(video) {
     if (hv) { hvShow(); return; }
     if (hvIsPreview() || !me) {
       const name = (hvEl('gr-title') || {}).textContent ? hvEl('gr-title').textContent.trim() : '';
-      hvStartDemo(name && name !== 'Groups' ? name : 'Group', '', true); return;
+      hvStartDemo(name && name !== 'Groups' ? name : 'Group', '', true, video); return;
     }
-    if (!grCur) { toast('Open a group chat to start a voice call'); return; }
-    hvJoinGroup(grCur);
-  };
+    if (!grCur) { toast('Open a group chat to start a ' + (video ? 'video' : 'voice') + ' call'); return; }
+    hvJoinGroup(grCur, video);
+  }
+  if (threadBtn) threadBtn.onclick = () => hvStartThreadCall(false);
+  if (threadVideoBtn) threadVideoBtn.onclick = () => hvStartThreadCall(true);
+  if (groupBtn) groupBtn.onclick = () => hvStartGroupCall(false);
+  if (groupVideoBtn) groupVideoBtn.onclick = () => hvStartGroupCall(true);
 
   /* ---------- incoming detection + button state ---------- */
   function hvSyncButtons() {
@@ -15551,6 +15877,10 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const hide = !open || (!hvIsPreview() && me && (!activeUid || activeUid === AI_UID || activeUid === me.uid));
       threadBtn.classList.toggle('hidden', !!hide);
       threadBtn.classList.toggle('hv-live', !!(hv && hv.kind === 'direct'));
+      if (threadVideoBtn) {
+        threadVideoBtn.classList.toggle('hidden', !!hide);
+        threadVideoBtn.classList.toggle('hv-live', !!(hv && hv.kind === 'direct' && hv.video));
+      }
     }
     if (groupBtn) {
       const show = !!grCur && !$('#groups').classList.contains('hidden') && (!me || hvIsPreview() || grMine.has(grCur));
@@ -15559,6 +15889,11 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const live = !!(v && v.status === 'active' && v.participants && Object.keys(v.participants).length);
       groupBtn.classList.toggle('hv-live', live || !!(hv && hv.kind === 'group'));
       groupBtn.title = live && !(hv && hv.kind === 'group') ? 'Join voice call' : 'Voice call';
+      if (groupVideoBtn) {
+        groupVideoBtn.classList.toggle('hidden', !show);
+        groupVideoBtn.classList.toggle('hv-live', (live && !!(v && v.video)) || !!(hv && hv.kind === 'group' && hv.video));
+        groupVideoBtn.title = live && !(hv && hv.kind === 'group') ? 'Join video call' : 'Group video call';
+      }
     }
     const nd = document.getElementById('nd-calls');
     let liveSig = hv ? 'hv:' + hv.id + ':' + hv.state : '';
@@ -15688,7 +16023,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
           if (rows.length >= perChat || s.numChildren() >= msgLimit) truncated = true;
           const out = [];
           for (const m of rows.slice(-perChat)) {
-            let text = 'Voice call';
+            let text = 'Voice or video call';
             try { text = await decText(peer, m.text) || text; } catch {}
             out.push({ kind: 'direct', peer, ts: Number(m.createdAt) || 0, from: m.senderUid || '', text: String(text) });
           }
@@ -15699,7 +16034,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         try {
           const s = await get(query(ref(db, `${RT_GM}/${g.id}`), orderByKey(), limitToLast(msgLimit + 40)));
           const out = [];
-          s.forEach(c => { const m = c.val(); if (m && m.callLog) out.push({ kind: 'group', gid: g.id, ts: Number(m.createdAt) || 0, from: m.authorUid || '', text: String(m.text || 'Group voice call') }); });
+          s.forEach(c => { const m = c.val(); if (m && m.callLog) out.push({ kind: 'group', gid: g.id, ts: Number(m.createdAt) || 0, from: m.authorUid || '', text: String(m.text || 'Group voice or video call') }); });
           if (out.length >= perChat || s.numChildren() >= msgLimit + 40) truncated = true;
           return out.slice(-perChat);
         } catch { return []; }
@@ -15715,7 +16050,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     } finally { callsScanning = false; }
   }
   function callsRecentLabel(r){
-    const clean = String(r.text || '').replace('📞', '').trim();
+    const clean = String(r.text || '').replace(/^📹\s*/, '').replace('📞', '').trim();
     if (r.kind === 'group') {
       const dur = clean.split('·').slice(1).join('·').trim();
       const who = r.from === me.uid ? 'You started' : uName(r.from) + ' started';
@@ -15723,8 +16058,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     }
     const outgoing = r.from === me.uid;
     if (/^missed/i.test(clean)) return { label: outgoing ? 'No answer' : 'Missed', missed: !outgoing, dir: outgoing ? 'outgoing' : 'incoming' };
-    const rest = clean.replace(/^voice call/i, '').replace(/^·/, '').trim();
-    return { label: (outgoing ? 'Outgoing' : 'Incoming') + (rest ? ' · ' + rest : ''), missed: false, dir: outgoing ? 'outgoing' : 'incoming' };
+    const rest = clean.replace(/^(voice|video) call/i, '').replace(/^·/, '').trim();
+    return { label: (outgoing ? 'Outgoing' : 'Incoming') + (/video call/i.test(clean) ? ' video' : '') + (rest ? ' · ' + rest : ''), missed: false, dir: outgoing ? 'outgoing' : 'incoming' };
   }
   function renderCallsList(){
     if (hvIsPreview()) return;
@@ -15737,7 +16072,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     let h = '';
     if (hv) {
       const st = hv.state === 'incoming' ? 'Incoming call' : hv.state === 'calling' ? 'Calling…' : hv.state === 'connecting' ? 'Connecting…' : 'Call in progress';
-      h += `<div class="calls-active"><div class="mid"><b>${esc(hv.name || 'Voice call')}</b><span>${st}</span></div><button type="button" class="call-btn pill" data-return-call="1">Return</button></div>`;
+      h += `<div class="calls-active"><div class="mid"><b>${esc(hv.name || (hv.video ? 'Video call' : 'Voice call'))}</b><span>${st}</span></div><button type="button" class="call-btn pill" data-return-call="1">Return</button></div>`;
     }
     const recentAll = (callsRecent || []).filter(r => {
       const name = r.kind === 'group' ? ((grAll[r.gid] && grAll[r.gid].name) || 'Group') : uName(r.peer);
@@ -15755,7 +16090,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const arrow = info.dir === 'outgoing'
         ? '<svg class="call-dir" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>'
         : info.dir === 'incoming' ? `<svg class="call-dir ${info.missed ? 'missed' : ''}" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></svg>` : '';
-      return `<div class="call-row" ${isGroup ? `data-open-group="${esc(r.gid)}"` : `data-open-peer="${esc(r.peer)}"`}>${avatar}<div class="mid"><b><span class="nm">${esc(name)}</span>${isGroup ? '' : vbadge(r.peer)}</b><span class="${info.missed ? 'missed' : ''}">${arrow}${esc(info.label)} · ${esc(callsWhen(r.ts))}</span></div><button type="button" class="call-btn" ${isGroup ? `data-call-group="${esc(r.gid)}"` : `data-call-peer="${esc(r.peer)}"`} aria-label="Call ${esc(name)}">${PHONE_SVG}</button></div>`;
+      return `<div class="call-row" ${isGroup ? `data-open-group="${esc(r.gid)}"` : `data-open-peer="${esc(r.peer)}"`}>${avatar}<div class="mid"><b><span class="nm">${esc(name)}</span>${isGroup ? '' : vbadge(r.peer)}</b><span class="${info.missed ? 'missed' : ''}">${arrow}${esc(info.label)} · ${esc(callsWhen(r.ts))}</span></div><button type="button" class="call-btn" ${isGroup ? `data-video-group="${esc(r.gid)}"` : `data-video-peer="${esc(r.peer)}"`} aria-label="Video call ${esc(name)}">${VIDEO_SVG}</button><button type="button" class="call-btn" ${isGroup ? `data-call-group="${esc(r.gid)}"` : `data-call-peer="${esc(r.peer)}"`} aria-label="Voice call ${esc(name)}">${PHONE_SVG}</button></div>`;
     }).join('');
     if (callsRecent !== null && (recentAll.length > callsRecentShown || (!q && callsHasMoreRecent && callsScanLevel < 3)))
       h += `<button type="button" class="calls-more" data-more-recent="1" ${callsScanning ? 'disabled' : ''}>${callsScanning ? 'Loading…' : 'Load more calls'}</button>`;
@@ -15764,8 +16099,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     if (groups.length) {
       h += '<div class="calls-sec">Groups</div>' + groups.map(g => {
         const live = callsGroupLive(g.id), n = live ? Object.keys(live.participants).length : 0;
-        const sub = live ? `Call in progress · ${n} in call` : (g.memberCount ? grCount(g.memberCount) : 'Group voice call');
-        return `<div class="call-row" data-open-group="${esc(g.id)}">${pgAv(g, 48)}<div class="mid"><b><span class="nm">${esc(g.name || 'Group')}</span></b><span>${esc(sub)}</span></div>${live ? `<button type="button" class="call-btn pill" data-call-group="${esc(g.id)}">Join</button>` : `<button type="button" class="call-btn" data-call-group="${esc(g.id)}" aria-label="Call ${esc(g.name || 'group')}">${PHONE_SVG}</button>`}</div>`;
+        const sub = live ? `${live.video ? 'Video' : 'Voice'} call in progress · ${n} in call` : (g.memberCount ? grCount(g.memberCount) : 'Group voice or video call');
+        return `<div class="call-row" data-open-group="${esc(g.id)}">${pgAv(g, 48)}<div class="mid"><b><span class="nm">${esc(g.name || 'Group')}</span></b><span>${esc(sub)}</span></div>${live ? `<button type="button" class="call-btn pill" data-call-group="${esc(g.id)}" data-join-video="${live.video ? '1' : ''}">Join</button>` : `<button type="button" class="call-btn" data-video-group="${esc(g.id)}" aria-label="Group video call ${esc(g.name || 'group')}">${VIDEO_SVG}</button><button type="button" class="call-btn" data-call-group="${esc(g.id)}" aria-label="Group voice call ${esc(g.name || 'group')}">${PHONE_SVG}</button>`}</div>`;
       }).join('');
       if (groupsAll.length > callsGroupsShown) h += '<button type="button" class="calls-more" data-more-groups="1">Load more groups</button>';
     }
@@ -15776,8 +16111,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     else h += people.map(uid => {
       if (!users[uid]) loadUser(uid).then(() => { if (callsVisible()) renderCallsList(); });
       const ring = callsRinging(uid), un = users[uid] && users[uid].username;
-      const sub = ring ? 'Calling you now' : blockedIds.has(uid) ? 'Blocked' : un ? '@' + String(un).replace(/^@+/, '') : 'Voice call';
-      return `<div class="call-row" data-open-peer="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b><span class="nm">${esc(uName(uid))}</span>${vbadge(uid)}</b><span>${esc(sub)}</span></div>${ring ? `<button type="button" class="call-btn pill" data-call-peer="${esc(uid)}">Answer</button>` : `<button type="button" class="call-btn" data-call-peer="${esc(uid)}" aria-label="Call ${esc(uName(uid))}">${PHONE_SVG}</button>`}</div>`;
+      const sub = ring ? (ring.video ? 'Video calling you now' : 'Calling you now') : blockedIds.has(uid) ? 'Blocked' : un ? '@' + String(un).replace(/^@+/, '') : 'Voice or video call';
+      return `<div class="call-row" data-open-peer="${esc(uid)}"><div class="av" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><div class="mid"><b><span class="nm">${esc(uName(uid))}</span>${vbadge(uid)}</b><span>${esc(sub)}</span></div>${ring ? `<button type="button" class="call-btn pill" data-call-peer="${esc(uid)}">Answer</button>` : `<button type="button" class="call-btn" data-video-peer="${esc(uid)}" aria-label="Video call ${esc(uName(uid))}">${VIDEO_SVG}</button><button type="button" class="call-btn" data-call-peer="${esc(uid)}" aria-label="Voice call ${esc(uName(uid))}">${PHONE_SVG}</button>`}</div>`;
     }).join('');
     if (peopleAll.length > callsPeopleShown) h += '<button type="button" class="calls-more" data-more-people="1">Load more people</button>';
     list.innerHTML = h;
@@ -15814,6 +16149,20 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     if (e.target.closest('[data-more-people]')) { callsPeopleShown += 20; renderCallsList(); return; }
     if (e.target.closest('[data-more-groups]')) { callsGroupsShown += 10; renderCallsList(); return; }
     if (e.target.closest('[data-return-call]')) { if (hv) hvShow(); return; }
+    const vp = e.target.closest('[data-video-peer]');
+    if (vp) {
+      const uid = vp.dataset.videoPeer;
+      if (hv) { hvShow(); return; }
+      const ring = callsRinging(uid);
+      if (ring) { hvShowIncomingDirect(uid, ring); return; }
+      if (blockedIds.has(uid)) { toast('Unblock this contact to call them'); return; }
+      hvStartDirect(uid, true); return;
+    }
+    const vg = e.target.closest('[data-video-group]');
+    if (vg) {
+      if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === vg.dataset.videoGroup)) { hvShow(); return; }
+      hvJoinGroup(vg.dataset.videoGroup, true); return;
+    }
     const cp = e.target.closest('[data-call-peer]');
     if (cp) {
       const uid = cp.dataset.callPeer;
@@ -15826,7 +16175,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     const cg = e.target.closest('[data-call-group]');
     if (cg) {
       if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === cg.dataset.callGroup)) { hvShow(); return; }
-      hvJoinGroup(cg.dataset.callGroup); return;
+      hvJoinGroup(cg.dataset.callGroup, cg.dataset.joinVideo === '1'); return;
     }
     const op = e.target.closest('[data-open-peer]');
     if (op) {
@@ -18650,7 +18999,9 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
   var PHONE = '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   var MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>';
   var SPK = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
+  var VIDEO = '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.2 6-3.2v10l-6-3.2"/></svg>';
   var ov = null, timers = [], muted = false, speaker = false, started = 0, toneInt = null, ctx = null;
+  var stream = null, facing = 'user', camOn = false, isVideo = false;
   function el(id) { return document.getElementById(id); }
   function toastMsg(m) {
     var t = el('toast'), tx = el('toast-t');
@@ -18685,16 +19036,21 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
       + '.hvf-disc{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.22)}'
       + '.hvf-ctl.on .hvf-disc{background:#fff;color:#000}html[data-theme="light"] .hvf-ctl.on .hvf-disc{background:#111;color:#fff}'
       + '.hvf-ctl svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
-      + '#hvf-end .hvf-disc{background:#ff3b30;color:#fff}#hvf-end svg{transform:rotate(135deg)}';
+      + '#hvf-end .hvf-disc{background:#ff3b30;color:#fff}#hvf-end svg{transform:rotate(135deg)}'
+      + '#hvf-vl{display:none;position:absolute;right:16px;top:64px;width:104px;height:148px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.65);background:#222;z-index:3}'
+      + '#hvf-vl video{width:100%;height:100%;object-fit:cover;display:block}'
+      + '#hvf-vbar{display:none;gap:10px;justify-content:center;padding-top:10px}'
+      + '#hvf-vbar button{border:0;border-radius:999px;padding:9px 16px;background:rgba(127,127,127,.22);color:inherit;font-size:13px;font-weight:600;cursor:pointer}';
     document.head.appendChild(st);
     ov = document.createElement('div');
     ov.id = 'hvf-call'; ov.className = 'hidden';
-    ov.innerHTML = '<div style="font-size:13px;opacity:.75"><b>Haba voice call</b><span style="float:right">🔒 Secure call</span></div>'
+    ov.innerHTML = '<div style="font-size:13px;opacity:.75"><b id="hvf-brand">Haba voice call</b><span style="float:right">🔒 Secure call</span></div><div id="hvf-vl"></div>'
       + '<div class="hvf-mid"><div id="hvf-av"></div><div id="hvf-name"></div><div id="hvf-status"></div></div>'
       + '<div class="hvf-controls">'
       + '<button type="button" class="hvf-ctl" id="hvf-mute"><span class="hvf-disc">' + MIC + '</span><span id="hvf-mute-l">Mute</span></button>'
       + '<button type="button" class="hvf-ctl" id="hvf-speaker"><span class="hvf-disc">' + SPK + '</span><span>Speaker</span></button>'
-      + '<button type="button" class="hvf-ctl" id="hvf-end"><span class="hvf-disc">' + PHONE + '</span><span>End</span></button></div>';
+      + '<button type="button" class="hvf-ctl" id="hvf-end"><span class="hvf-disc">' + PHONE + '</span><span>End</span></button></div>'
+      + '<div id="hvf-vbar"><button type="button" id="hvf-flip">Flip camera</button><button type="button" id="hvf-cam">Camera off</button></div>';
     document.body.appendChild(ov);
     el('hvf-mute').onclick = function () {
       muted = !muted;
@@ -18706,18 +19062,47 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
       el('hvf-speaker').classList.toggle('on', speaker);
     };
     el('hvf-end').onclick = function () { finish('Call ended'); };
+    el('hvf-cam').onclick = function () {
+      if (!stream && !camOn) { camera(facing); return; }
+      camOn = !camOn;
+      if (stream) stream.getVideoTracks().forEach(function (tr) { tr.enabled = camOn; });
+      el('hvf-vl').style.display = camOn ? 'block' : 'none';
+      el('hvf-cam').textContent = camOn ? 'Camera off' : 'Camera on';
+      el('hvf-flip').style.display = camOn ? '' : 'none';
+    };
+    el('hvf-flip').onclick = function () { camera(facing === 'environment' ? 'user' : 'environment'); };
   }
   function clearTimers() { timers.forEach(function (id) { clearTimeout(id); clearInterval(id); }); timers = []; if (toneInt) clearInterval(toneInt); toneInt = null; }
+  function stopStream() { if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; } camOn = false; }
+  function camera(face) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toastMsg('Camera unavailable on this device'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: face || 'user' }, audio: false }).then(function (s) {
+      stopStream(); stream = s; facing = face || 'user'; camOn = true; isVideo = true;
+      var vl = el('hvf-vl'); vl.innerHTML = ''; vl.style.display = 'block';
+      var v = document.createElement('video');
+      v.autoplay = true; v.playsInline = true; v.muted = true; v.srcObject = s;
+      if (facing !== 'environment') v.style.transform = 'scaleX(-1)';
+      vl.appendChild(v); if (v.play) v.play().catch(function () {});
+      el('hvf-brand').textContent = 'Haba video call';
+      el('hvf-vbar').style.display = 'flex';
+      el('hvf-cam').textContent = video ? 'Camera off' : 'Camera on'; el('hvf-flip').style.display = video ? '' : 'none';
+    }).catch(function () { toastMsg('Camera unavailable. Allow camera access to preview video'); camOn = false; });
+  }
   function finish(msg) {
-    clearTimers();
+    clearTimers(); stopStream();
     if (el('hvf-status')) el('hvf-status').textContent = msg;
     timers.push(setTimeout(function () { if (ov) ov.classList.add('hidden'); }, 900));
   }
-  function demo(name, avatarBg) {
+  function demo(name, avatarBg, video) {
     if (window.__habaVoiceWired) return;
-    build(); clearTimers(); muted = false; speaker = false;
+    build(); clearTimers(); muted = false; speaker = !!video; isVideo = !!video; stopStream();
     el('hvf-mute').classList.remove('on'); el('hvf-mute-l').textContent = 'Mute';
-    el('hvf-speaker').classList.remove('on');
+    el('hvf-speaker').classList.toggle('on', speaker);
+    el('hvf-brand').textContent = 'Haba ' + (video ? 'video' : 'voice') + ' call';
+    el('hvf-vbar').style.display = 'flex';
+    el('hvf-vl').style.display = 'none'; el('hvf-vl').innerHTML = '';
+    el('hvf-cam').textContent = video ? 'Camera off' : 'Camera on'; el('hvf-flip').style.display = video ? '' : 'none';
+    if (video) camera('user');
     var av = el('hvf-av');
     av.style.backgroundImage = avatarBg || '';
     av.textContent = avatarBg ? '' : name.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
@@ -18748,12 +19133,30 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
       var name = el('gr-title') ? el('gr-title').textContent.trim() : '';
       demo(name && name !== 'Groups' ? name : 'Group', '');
     };
+    var vb = el('btn-video-call');
+    if (vb) vb.onclick = function () {
+      if (window.__habaVoiceWired) return;
+      var name = el('th-name') ? el('th-name').textContent.trim() : '';
+      if (!name || name === 'My Account') { toastMsg('Open a chat to start a video call'); return; }
+      if (name.indexOf('Haba AI') === 0) { toastMsg('Haba AI can’t take video calls yet'); return; }
+      demo(name, el('th-av') ? el('th-av').style.backgroundImage : '', true);
+    };
+    var gv = el('btn-group-video-call');
+    if (gv) gv.onclick = function () {
+      if (window.__habaVoiceWired) return;
+      var name = el('gr-title') ? el('gr-title').textContent.trim() : '';
+      demo(name && name !== 'Groups' ? name : 'Group', '', true);
+    };
   }
   setTimeout(wire, 1200);
   setInterval(function () {
     if (window.__habaVoiceWired) return;
     var g = el('btn-group-voice-call'), groups = el('groups'), title = el('gr-title');
     if (g && groups && title) g.classList.toggle('hidden', groups.classList.contains('hidden') || title.textContent.trim() === 'Groups');
+    var gv2 = el('btn-group-video-call');
+    if (gv2 && g) gv2.classList.toggle('hidden', g.classList.contains('hidden'));
+    var vb2 = el('btn-video-call'), b2 = el('btn-voice-call');
+    if (vb2 && b2) vb2.classList.toggle('hidden', b2.classList.contains('hidden'));
   }, 1000);
 })();
 </script>
@@ -18973,5 +19376,37 @@ body.haba-noshot img,body.haba-noshot video{-webkit-touch-callout:none;user-sele
   });
 })();
 </script>
+<style id="group-composer-fix">
+@media(max-width:760px){
+html:root body.gr-chat #bnav#bnav#bnav#bnav#bnav#bnav#bnav#bnav{display:none!important}
+html:root body.gr-chat #gr-composer:not(.hidden){display:flex!important;flex:none;padding-bottom:calc(8px + var(--sab))!important}
+}
+</style>
+<style id="wallpaper-art">
+html:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9) body :is(#thread,#groups.chat #gr-body,#pages.chan #pg-body){background-color:var(--wp-bg)!important;background-image:var(--wp-img)!important;background-size:240px 240px!important;background-repeat:repeat!important}
+html:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9) body :is(#thread #msgs,#gr-body #gr-msgs){background:transparent!important}
+</style>
+<style id="haba-header-name-fix">
+/* chat/group headers: give the name the space, compact the icons */
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-name{display:flex!important;align-items:center;gap:4px;min-width:0}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-name .th-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-name .verified-badge{flex:none}
+@media(max-width:760px){
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread>.bar{gap:2px!important;padding-left:2px!important;padding-right:4px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread>.bar #btn-back{width:32px!important;height:44px!important;flex:none}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-av{width:40px!important;height:40px!important;flex:none}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-info{flex:1 1 auto!important;min-width:0!important;margin:0 2px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-name{font-size:17px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread #th-status{font-size:12px!important}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread>.bar :is(#btn-video-call,#btn-voice-call,#btn-chat-search){width:34px!important;height:44px!important;flex:none}
+html:root body #thread#thread#thread#thread#thread#thread#thread#thread>.bar #btn-thread-menu{width:28px!important;height:44px!important;flex:none}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups>.bar{gap:2px!important;padding-left:2px!important;padding-right:4px!important}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups>.bar #gr-back{width:32px!important;height:44px!important;flex:none}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups #gr-head{flex:1 1 auto!important;min-width:0!important;margin:0 2px!important}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups.chat #gr-title{font-size:17px!important}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups #gr-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root body #groups#groups#groups#groups#groups#groups#groups#groups>.bar :is(#btn-group-video-call,#btn-group-voice-call,#gr-info,#gr-new){width:34px!important;height:44px!important;flex:none}
+}
+</style>
 </body>
 </html>

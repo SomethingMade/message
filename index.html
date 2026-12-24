@@ -14696,7 +14696,20 @@ window.addEventListener('beforeunload', () => { if (threadId && me) set(ref(db, 
    Group signalling lives under haba_groups/<gid>/voiceCall (mesh: one peer connection
    per participant, the later joiner offers to everyone already in the call). */
 (() => {
-  const HV_ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+  const AGORA_APP_ID = 'eb44e3788b4d4c5ea3f2cabc174b6341';   // same project as the Haba app
+  const AGORA_SDK = 'https://download.agora.io/sdk/release/AgoraRTC_N-4.22.2.js';
+  const agoraToken = httpsCallable(fnClient, 'generateAgoraToken');
+  let agoraLoading = null;
+  const hvLoadAgora = () => window.AgoraRTC ? Promise.resolve() : (agoraLoading = agoraLoading || new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = AGORA_SDK; sc.onload = ok;
+    sc.onerror = () => { agoraLoading = null; sc.remove(); no(new Error('Agora SDK did not load')); };
+    document.head.appendChild(sc);
+  }));
+  const hvLocalKey = () => 'haba_calls_' + me.uid;
+  const hvLocalCalls = () => { try { return JSON.parse(localStorage.getItem(hvLocalKey())) || []; } catch { return []; } };
+  function hvSaveLocal(row) {
+    try { localStorage.setItem(hvLocalKey(), JSON.stringify([row, ...hvLocalCalls()].slice(0, 100))); } catch {}
+  }
   const HV_RING_MS = 45000;
   let hv = null;                       // the one active / ringing call, or null
   const hvHandled = new Set();         // call ids already rung / joined / declined
@@ -14760,7 +14773,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   ov.id = 'hv-call'; ov.className = 'hidden'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Voice call');
   ov.innerHTML = `
     <div class="hv-top"><button type="button" id="hv-min" aria-label="Back to chat"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-      <span class="hv-brand">Haba voice call</span><span class="hv-enc">🔒 Encrypted call</span></div>
+      <span class="hv-brand">Haba voice call</span><span class="hv-enc">🔒 Secure call</span></div>
     <div class="hv-mid"><div id="hv-av"></div><div id="hv-name"></div><div id="hv-status"></div><div id="hv-parts"></div></div>
     <div class="hv-controls">
       <button type="button" class="hv-ctl" id="hv-mute"><span class="hv-disc">${MIC_SVG}</span><span id="hv-mute-l">Mute</span></button>
@@ -14851,92 +14864,86 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
 
   /* ---------- peer connections ---------- */
   async function hvMic() {
-    if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      toast('Voice calls need a secure (https) connection in this browser'); return null;
-    }
     try {
-      return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      await hvLoadAgora();
+      const track = await AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true, AGC: true });
+      return {
+        track,
+        getTracks: () => [{ stop: () => { track.stop(); track.close(); } }],
+        getAudioTracks: () => [{ set enabled(on) { track.setMuted(!on).catch(() => {}); } }]
+      };
     } catch (e) {
-      toast(e && e.name === 'NotAllowedError' ? 'Allow microphone access to make voice calls'
-        : e && e.name === 'NotFoundError' ? 'No microphone found on this device' : 'Could not start the microphone');
+      const c = String(e && (e.code || e.name) || '');
+      toast(/PERMISSION|NotAllowed/i.test(c) ? 'Allow microphone access to make voice calls'
+        : /DEVICE_NOT_FOUND|NotFound/i.test(c) ? 'No microphone found on this device' : 'Could not start the call. Check your connection');
       return null;
     }
   }
-  function hvMakeEntry(call, peer, sendCand) {
-    const pc = new RTCPeerConnection({ iceServers: HV_ICE });
-    const audio = document.createElement('audio');
-    audio.autoplay = true; audio.playsInline = true; audio.style.display = 'none';
-    hvEl('hv-remotes').appendChild(audio);
-    const entry = { peer, pc, audio, pending: [], seen: new Set(), candBuffer: [], ready: false, remoteSet: false, offerSdp: '', sendCand };
-    if (call.stream) call.stream.getTracks().forEach(tr => pc.addTrack(tr, call.stream));
-    pc.onicecandidate = e => {
-      if (!e.candidate) return;
-      const c = e.candidate.toJSON ? e.candidate.toJSON()
-        : { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex };
-      if (entry.ready) entry.sendCand(c); else entry.candBuffer.push(c);
-    };
-    pc.ontrack = e => {
-      audio.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]);
-      audio.play().catch(() => {}); hvApplySpeaker(call);
-    };
-    pc.onconnectionstatechange = () => {
+  function hvConnected(call) {
+    call.net = '';
+    if (call.state !== 'connected') { call.state = 'connected'; call.startedAt = call.startedAt || Date.now(); }
+    hvStopTone(); hvStopVibrate(); hvPaint();
+  }
+  function hvAgoraFail(call, e) {
+    console.error('Agora call failed', e);
+    if (hv !== call) return;
+    const why = 'Call failed: ' + ((e && (e.code || e.message)) || 'connection error');
+    toast(why);
+    if (call.kind === 'direct') hvEndDirect(call, 'ended', 'failed', why); else hvLeaveGroup(call);
+  }
+  async function hvAgoraJoin(call) {
+    const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+    call.client = client;
+    client.on('user-joined', () => { if (hv === call) hvConnected(call); });
+    client.on('user-published', async (user, type) => {
+      if (type !== 'audio') return;
+      try {
+        await client.subscribe(user, type);
+        if (hv !== call) return;
+        user.audioTrack.play(); hvApplySpeaker(call); hvConnected(call);
+      } catch (e) { hvAgoraFail(call, e); }
+    });
+    client.on('user-left', () => {
+      if (hv === call && call.kind === 'direct') hvEndDirect(call, 'ended', 'ended', 'Call ended');
+    });
+    client.on('connection-state-change', state => {
       if (hv !== call) return;
-      const s = pc.connectionState;
-      if (s === 'connected') {
-        call.net = '';
-        if (call.state !== 'connected') { call.state = 'connected'; call.startedAt = call.startedAt || Date.now(); }
-        hvStopTone(); hvStopVibrate(); hvPaint();
-      } else if (s === 'disconnected') { call.net = 'Reconnecting…'; hvPaint(); }
-      else if (s === 'failed') {
-        if (call.kind === 'direct') hvFinish('failed', 'Call failed');
-        else { hvCloseEntry(call, peer); toast('Connection lost with ' + hvName(peer)); hvPaint(); }
-      }
-    };
-    call.pcs.set(peer, entry);
-    return entry;
-  }
-  function hvFlushCand(entry) { entry.candBuffer.splice(0).forEach(c => entry.sendCand(c)); }
-  async function hvSetRemote(entry, desc) {
-    await entry.pc.setRemoteDescription(desc);
-    entry.remoteSet = true;
-    const q = entry.pending.splice(0);
-    for (const c of q) { try { await entry.pc.addIceCandidate(c); } catch {} }
-  }
-  function hvAddCand(entry, key, cand) {
-    if (!entry || !cand || entry.seen.has(key)) return;
-    entry.seen.add(key);
-    if (!entry.remoteSet) entry.pending.push(cand);
-    else entry.pc.addIceCandidate(cand).catch(() => {});
-  }
-  function hvCloseEntry(call, peer) {
-    const entry = call.pcs.get(peer); if (!entry) return;
-    call.pcs.delete(peer);
-    try { entry.pc.close(); } catch {}
-    try { entry.audio.srcObject = null; entry.audio.remove(); } catch {}
+      call.net = state === 'RECONNECTING' ? 'Reconnecting…' : ''; hvPaint();
+    });
+    try {
+      const channel = 'hv_' + call.id, uid = Math.floor(Math.random() * 1e8) + 1;
+      const res = await agoraToken({ channelName: channel, uid });
+      const token = res.data && res.data.token;
+      if (!token) throw new Error('No token returned');
+      if (hv !== call) return;
+      await client.join(AGORA_APP_ID, channel, token, uid);
+      if (hv !== call) { await client.leave(); return; }
+      await client.publish([call.stream.track]);
+    } catch (e) { hvAgoraFail(call, e); }
   }
   async function hvApplySpeaker(call) {
-    for (const entry of call.pcs.values()) {
-      if (!entry.audio.setSinkId) continue;
-      try {
-        let id = '';
-        if (call.speaker) {
-          const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
-          const sp = outs.find(d => /speaker/i.test(d.label || ''));
-          id = sp ? sp.deviceId : ((outs[1] && outs[1].deviceId) || 'default');
-        }
-        await entry.audio.setSinkId(id);
-      } catch {}
+    if (!call.client) return;
+    let id = 'default';
+    try {
+      if (call.speaker) {
+        const outs = await AgoraRTC.getPlaybackDevices();
+        const sp = outs.find(d => /speaker/i.test(d.label || '')) || outs[1];
+        if (sp) id = sp.deviceId;
+      }
+    } catch {}
+    for (const u of call.client.remoteUsers) {
+      try { await u.audioTrack.setPlaybackDevice(id); } catch {}
     }
   }
   const hvWriteErr = e => toast(/PERMISSION_DENIED|permission/i.test(String(e && (e.code || e.message) || ''))
     ? 'Call blocked by the database rules: allow voiceCall writes in Firebase'
-    : 'Could not start the call. Check your connection');
+    : 'Could not start the call: ' + ((e && (e.name || e.code || e.message)) || 'check your connection'));
 
   /* ---------- finish / cleanup / call log ---------- */
   function hvCleanup(call) {
     (call.timers || []).forEach(id => { clearTimeout(id); clearInterval(id); });
     (call.unsubs || []).forEach(f => { try { f(); } catch {} });
-    [...call.pcs.keys()].forEach(peer => hvCloseEntry(call, peer));
+    if (call.client) { call.client.removeAllListeners(); call.client.leave().catch(() => {}); }
     if (call.stream) call.stream.getTracks().forEach(tr => tr.stop());
     (call.disconnectRefs || []).forEach(r => { try { onDisconnect(r).cancel().catch(() => {}); } catch {} });
     hvStopTone(); hvStopVibrate();
@@ -14948,6 +14955,11 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     hvCleanup(call);
     if (!call.demo && me) {
       if (call.kind === 'direct' && call.role === 'caller') hvLogDirect(call, code);
+      if (call.kind === 'direct' && call.role === 'callee') {
+        const d = call.startedAt ? hvFmt((Date.now() - call.startedAt) / 1000) : '';
+        hvSaveLocal({ kind: 'direct', peer: call.peer, ts: Date.now(), from: call.peer,
+          text: d ? '📞 Voice call · ' + d : code === 'declined' ? '📞 Voice call declined' : '📞 Missed voice call' });
+      }
       if (call.kind === 'group' && call.role === 'host' && code === 'left') hvLogGroup(call);
     }
     hvSyncButtons();
@@ -14965,9 +14977,10 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         : code === 'busy' ? '📞 Voice call · Busy'
         : code === 'cancelled' ? '📞 Voice call cancelled'
         : code === 'failed' ? '📞 Voice call failed' : '📞 Missed voice call';
+      hvSaveLocal({ kind: 'direct', peer: call.peer, ts: Date.now(), from: me.uid, text });
       const enc = await encText(call.peer, text);
       await pushMessage(call.peer, { text: enc, senderUid: me.uid, createdAt: Date.now(), callLog: true }, enc);
-    } catch {}
+    } catch (e) { console.error('Call log failed', e); toast('Call saved on this device only: ' + ((e && (e.code || e.message)) || 'write failed')); }
   }
   async function hvLogGroup(call) {
     try {
@@ -14991,11 +15004,6 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       const v = s.val();
       if (!v || hv !== call || v.id !== call.id || call.ending) return;
       if (v.deliveredAt) call.delivered = true;
-      const entry = call.pcs.get(call.peer);
-      if (call.role === 'caller' && v.answer && entry && !entry.remoteSet) {
-        call.state = 'connecting';
-        hvSetRemote(entry, v.answer).catch(() => { if (hv === call) hvFinish('failed', 'Call failed'); });
-      }
       if (v.status === 'accepted' && call.state === 'calling') { call.state = 'connecting'; hvStopTone(); }
       if (['declined', 'busy', 'missed', 'ended'].includes(v.status)) {
         const reason = v.status === 'declined' ? 'Call declined' : v.status === 'busy' ? 'Busy'
@@ -15005,11 +15013,6 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       }
       hvPaint();
     }, () => {});
-    call.unsubs.push(() => off(r, 'value', cb));
-  }
-  function hvWatchCands(call, path, entry) {
-    const r = ref(db, path);
-    const cb = onValue(r, s => { const v = s.val() || {}; Object.entries(v).forEach(([k, c]) => hvAddCand(entry, k, c)); }, () => {});
     call.unsubs.push(() => off(r, 'value', cb));
   }
   function hvEndDirect(call, status, code, reason) {
@@ -15041,13 +15044,9 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       name: hvName(peer), avatar: hvAvatar(peer), stream, pcs: new Map(), unsubs: [], timers: [],
       disconnectRefs: [], muted: false, speaker: false, createdAt: Date.now(), delivered: false, net: '' };
     hv = call; hvHandled.add(call.id); hvShow(); hvStartTone('ringback');
-    const entry = hvMakeEntry(call, peer, c => Promise.resolve(push(ref(db, `${hvDirectPath(tid)}/callerCandidates`), c)).catch(() => {}));
     try {
-      const offer = await entry.pc.createOffer();
-      await entry.pc.setLocalDescription(offer);
       await set(ref(db, hvDirectPath(tid)), { id: call.id, caller: me.uid, callee: peer, callerName: hvMyName(),
-        status: 'ringing', createdAt: call.createdAt, updatedAt: Date.now(), offer: { type: offer.type, sdp: offer.sdp } });
-      entry.ready = true; hvFlushCand(entry);
+        status: 'ringing', createdAt: call.createdAt, updatedAt: Date.now() });
       await update(ref(db), { [`${RT_UC}/${peer}/${me.uid}/voiceCall`]:
         { id: call.id, caller: me.uid, callerName: hvMyName(), status: 'ringing', createdAt: call.createdAt } });
     } catch (e) { hvWriteErr(e); hvFinish('failed', 'Call failed'); return; }
@@ -15056,11 +15055,11 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     onDisconnect(d1).set('ended').catch(() => {});
     onDisconnect(d2).remove().catch(() => {});
     hvWatchDirect(call);
-    hvWatchCands(call, `${hvDirectPath(tid)}/calleeCandidates`, entry);
     call.timers.push(setInterval(() => { if (hv === call) update(ref(db, hvDirectPath(tid)), { updatedAt: Date.now() }).catch(() => {}); }, 15000));
     call.timers.push(setTimeout(() => {
       if (hv === call && (call.state === 'calling')) hvEndDirect(call, 'missed', 'missed', 'No answer');
     }, HV_RING_MS));
+    hvAgoraJoin(call);
   }
   function hvShowIncomingDirect(peer, vc) {
     if (hv || !vc || hvHandled.has(vc.id)) return;
@@ -15087,39 +15086,20 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     hvStopTone(); hvStopVibrate(); hvPaint();
     let v = null;
     try { v = (await get(ref(db, hvDirectPath(call.tid)))).val(); } catch {}
-    if (!v || v.id !== call.id || v.status !== 'ringing' || !v.offer) { hvFinish('ended', 'Call ended'); return; }
-    const entry = hvMakeEntry(call, call.peer, c => Promise.resolve(push(ref(db, `${hvDirectPath(call.tid)}/calleeCandidates`), c)).catch(() => {}));
-    entry.ready = true;
+    if (!v || v.id !== call.id || v.status !== 'ringing') { hvFinish('ended', 'Call ended'); return; }
     try {
-      await hvSetRemote(entry, v.offer);
-      const answer = await entry.pc.createAnswer();
-      await entry.pc.setLocalDescription(answer);
-      await update(ref(db, hvDirectPath(call.tid)),
-        { status: 'accepted', acceptedAt: Date.now(), updatedAt: Date.now(), answer: { type: answer.type, sdp: answer.sdp } });
+      await update(ref(db, hvDirectPath(call.tid)), { status: 'accepted', acceptedAt: Date.now(), updatedAt: Date.now() });
       update(ref(db), { [`${RT_UC}/${me.uid}/${call.peer}/voiceCall/status`]: 'accepted' }).catch(() => {});
     } catch (e) { hvWriteErr(e); hvFinish('failed', 'Call failed'); return; }
     const d1 = ref(db, `${hvDirectPath(call.tid)}/status`);
     call.disconnectRefs.push(d1);
     onDisconnect(d1).set('ended').catch(() => {});
-    hvWatchCands(call, `${hvDirectPath(call.tid)}/callerCandidates`, entry);
+    call.timers.push(setTimeout(() => { if (hv === call && call.state !== 'connected') hvAgoraFail(call, new Error('the other side never connected')); }, 25000));
+    hvAgoraJoin(call);
   }
 
   /* ---------- group calls (mesh) ---------- */
   const hvGroupPath = gid => `${RT_G}/${gid}/voiceCall`;
-  async function hvOfferToGroupPeer(call, peer) {
-    if (call.pcs.has(peer) || call.creating.has(peer)) return;
-    call.creating.add(peer);
-    const base = hvGroupPath(call.gid);
-    const entry = hvMakeEntry(call, peer, c => Promise.resolve(push(ref(db, `${base}/signals/${peer}/${me.uid}/candidates`), c)).catch(() => {}));
-    try {
-      const offer = await entry.pc.createOffer();
-      await entry.pc.setLocalDescription(offer);
-      await set(ref(db, `${base}/signals/${peer}/${me.uid}`),
-        { offer: { type: offer.type, sdp: offer.sdp }, ts: Date.now(), callId: call.id });
-      entry.ready = true; hvFlushCand(entry);
-    } catch { hvCloseEntry(call, peer); }
-    call.creating.delete(peer);
-  }
   function hvWatchGroup(call) {
     const base = hvGroupPath(call.gid);
     const r = ref(db, base);
@@ -15134,43 +15114,9 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
         uid === me.uid || now - (call.participants[uid].lastSeen || call.participants[uid].joinedAt || now) < 60000);
       if (fresh.length > 1) { call.everHadPeer = true; hvStopTone(); }
       else if (call.state === 'connecting' || call.state === 'connected') hvStartTone('ringback');
-      [...call.pcs.keys()].forEach(peer => { if (!fresh.includes(peer)) hvCloseEntry(call, peer); });
-      fresh.forEach(peer => {
-        if (peer === me.uid || call.pcs.has(peer)) return;
-        const theirJoined = (call.participants[peer] && call.participants[peer].joinedAt) || 0;
-        if (call.joinedAt > theirJoined || (call.joinedAt === theirJoined && me.uid < peer)) hvOfferToGroupPeer(call, peer);
-      });
       hvPaint();
     }, () => {});
     call.unsubs.push(() => off(r, 'value', cb));
-    const sr = ref(db, `${base}/signals/${me.uid}`);
-    const scb = onValue(sr, s => {
-      if (hv !== call) return;
-      const all = s.val() || {};
-      Object.entries(all).forEach(([peer, sig]) => {
-        if (!sig || (sig.callId && sig.callId !== call.id)) return;
-        let entry = call.pcs.get(peer);
-        if (sig.offer && (!entry || entry.offerSdp !== sig.offer.sdp)) {
-          if (entry) hvCloseEntry(call, peer);
-          entry = hvMakeEntry(call, peer, c => Promise.resolve(push(ref(db, `${base}/signals/${peer}/${me.uid}/candidates`), c)).catch(() => {}));
-          entry.offerSdp = sig.offer.sdp;
-          (async () => {
-            try {
-              await hvSetRemote(entry, sig.offer);
-              const answer = await entry.pc.createAnswer();
-              await entry.pc.setLocalDescription(answer);
-              await set(ref(db, `${base}/signals/${peer}/${me.uid}`),
-                { answer: { type: answer.type, sdp: answer.sdp }, ts: Date.now(), callId: call.id });
-              entry.ready = true; hvFlushCand(entry);
-            } catch { hvCloseEntry(call, peer); }
-          })();
-        } else if (sig.answer && entry && !entry.remoteSet) {
-          hvSetRemote(entry, sig.answer).catch(() => {});
-        }
-        if (sig.candidates && entry) Object.entries(sig.candidates).forEach(([k, c]) => hvAddCand(entry, k, c));
-      });
-    }, () => {});
-    call.unsubs.push(() => off(sr, 'value', scb));
   }
   async function hvJoinGroup(gid) {
     if (hv && !(hv.kind === 'group' && hv.state === 'incoming' && hv.gid === gid)) { hvShow(); return; }
@@ -15211,6 +15157,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       update(ref(db), u).catch(() => {});
     }, 15000));
     hvPaint();
+    await hvAgoraJoin(call);
+    if (hv === call && call.client.connectionState === 'CONNECTED') hvConnected(call);
   }
   function hvShowIncomingGroup(gid, v) {
     if (hv || !v || hvHandled.has(v.id)) return;
@@ -15290,7 +15238,7 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
   hvEl('hv-speaker').onclick = () => {
     if (!hv) return;
     hv.speaker = !hv.speaker; hvPaint();
-    const anySink = [...hv.pcs.values()].some(e => e.audio.setSinkId);
+    const anySink = 'setSinkId' in HTMLMediaElement.prototype;
     if (!anySink && !hv.demo) toast('Speaker output is controlled by your device in the browser');
     else hvApplySpeaker(hv);
   };
@@ -15485,6 +15433,8 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
       })()));
       const all = (await Promise.all(jobs)).flat();
       if (!me || me.uid !== uid) return;
+      // add device-only entries that never reached the database
+      hvLocalCalls().forEach(l => { if (!all.some(r => r.kind === 'direct' && r.peer === l.peer && Math.abs(r.ts - l.ts) < 15000)) all.push(l); });
       all.sort((a, b) => b.ts - a.ts);
       callsRecent = all.slice(0, 200);
       callsHasMoreRecent = peopleAll.length > chatLimit || groupsAll.length > groupLimit || truncated;
@@ -18462,7 +18412,7 @@ html:root[data-theme="dark"] body #menu#menu#menu#menu#menu#menu#menu#menu#menu#
     document.head.appendChild(st);
     ov = document.createElement('div');
     ov.id = 'hvf-call'; ov.className = 'hidden';
-    ov.innerHTML = '<div style="font-size:13px;opacity:.75"><b>Haba voice call</b><span style="float:right">🔒 Encrypted call</span></div>'
+    ov.innerHTML = '<div style="font-size:13px;opacity:.75"><b>Haba voice call</b><span style="float:right">🔒 Secure call</span></div>'
       + '<div class="hvf-mid"><div id="hvf-av"></div><div id="hvf-name"></div><div id="hvf-status"></div></div>'
       + '<div class="hvf-controls">'
       + '<button type="button" class="hvf-ctl" id="hvf-mute"><span class="hvf-disc">' + MIC + '</span><span id="hvf-mute-l">Mute</span></button>'

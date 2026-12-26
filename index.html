@@ -8833,7 +8833,7 @@ window.WA_Emoji = (function(){
 <script type="module" id="app-inline">
 // Inlined app.js v13 — single-file build (original was ./app.js)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGenerator, getMultiFactorResolver, sendEmailVerification, RecaptchaVerifier, PhoneAuthProvider, updatePhoneNumber, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, FacebookAuthProvider, TwitterAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, multiFactor, PhoneMultiFactorGenerator, getMultiFactorResolver, sendEmailVerification, RecaptchaVerifier, PhoneAuthProvider, updatePhoneNumber, signInWithPhoneNumber, signInWithEmailAndPassword, signInWithCustomToken, createUserWithEmailAndPassword, sendPasswordResetEmail, FacebookAuthProvider, TwitterAuthProvider, linkWithCredential, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getDatabase, ref, onValue, get, push, set, update, off, query, orderByChild, orderByKey, limitToLast, limitToFirst, startAt, startAfter, endAt, increment, onDisconnect, serverTimestamp, remove, orderByValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js";
 import { getStorage, ref as sRef, uploadBytes, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
@@ -9181,7 +9181,7 @@ function videoThumb(src, m){
 }
 function mediaSrc(m, peer){
   if (!m.mediaEncrypted) {
-    if (m.mediaType !== 'image') return Promise.resolve(m.mediaURL);
+    if (m.mediaType !== 'image' && m.mediaType !== 'audio') return Promise.resolve(m.mediaURL);
     if (mediaCache[m.mediaURL]) return mediaCache[m.mediaURL];
     return mediaCache[m.mediaURL] = (async () => {
       const hit = await HDB.bget('i|' + m.mediaURL); if (hit) return URL.createObjectURL(hit);
@@ -9607,7 +9607,7 @@ onAuthStateChanged(auth, async user => {
   startPresence();
   obInit(); premiumReturn();
   startChatList(); startNicks(); seedAI();
-  startStories(); startEvents(); pgDotStart();
+  startStories(); startEvents(); startDevices(); pgDotStart();
   if (keyState === 'locked') promptUnlock(true);
   else if (keyState === 'ready' && freshKey) { freshKey = false; promptCreatePin(); }   // brand-new account: offer a backup PIN right away
 });
@@ -9652,7 +9652,7 @@ function teardown(){
   closeThread(true);
   Object.keys(chats).forEach(k => delete chats[k]); Object.keys(previews).forEach(k => delete previews[k]); Object.keys(prevSrc).forEach(k => delete prevSrc[k]);
   Object.values(typingWatch).forEach(f => f()); Object.keys(typingWatch).forEach(k => delete typingWatch[k]); Object.keys(typingMap).forEach(k => delete typingMap[k]); Object.values(disWatch).forEach(f => f()); Object.keys(disWatch).forEach(k => delete disWatch[k]); Object.keys(disMap).forEach(k => delete disMap[k]); Object.values(listReceiptWatch).forEach(f => f()); Object.keys(listReceiptWatch).forEach(k => delete listReceiptWatch[k]); Object.keys(listReceiptState).forEach(k => delete listReceiptState[k]);
-  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideEvents(); stopEvents(); hideUpdates(); hideCalls(); callsHist = false; stopStories(); cancelAllUploads();
+  chatsLoaded = false; hideNotif(); hideSettings(); hideContacts(); hidePages(); hideGroups(); hideStory(); hideEvents(); stopEvents(); stopDevices(); hideUpdates(); hideCalls(); callsHist = false; stopStories(); cancelAllUploads();
   kp = null; Object.keys(shared).forEach(k => delete shared[k]); decCache.clear();
   HDB.clear(); Object.keys(users).forEach(k => delete users[k]); userFresh.clear(); avObj.clear(); avTry.clear();
   resetPrivacyState(); pbMatches.clear(); pbBook = [];
@@ -9661,7 +9661,9 @@ function teardown(){
 /* =============== VERIFIED BADGE (same as Haba) =============== */
 const VERIFIED_BADGE_SVG = '<svg class="verified-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Verified"><path fill="#0095f6" style="fill:#0095f6!important;stroke:none!important" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
 const BUSINESS_BADGE_SVG = '<svg class="verified-badge business-badge" viewBox="0 0 22 22" width="16" height="16" aria-label="Business Account"><path fill="#555555" d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568-.54.354-.972.853-1.246 1.44-.607-.223-1.264-.272-1.897-.14-.633.13-1.217.437-1.687.882-.444.47-.75 1.053-.882 1.687-.13.633-.083 1.29.14 1.897-.586.274-1.084.706-1.438 1.246-.354.54-.552 1.17-.57 1.816.018.646.216 1.276.57 1.816.354.54.852.972 1.438 1.246-.223.607-.27 1.264-.14 1.897.131.634.437 1.217.882 1.687.47.445 1.054.75 1.687.882.633.13 1.29.083 1.897-.14.274.586.706 1.084 1.246 1.438.54.354 1.17.552 1.813.57.646-.018 1.276-.216 1.816-.57.54-.354.972-.852 1.246-1.438.607.223 1.264.27 1.897.14.634-.131 1.217-.437 1.687-.882.445-.47.75-1.053.882-1.687.13-.633.083-1.29-.14-1.897.586-.274 1.084-.706 1.438-1.246.355-.54.552-1.17.57-1.816zM9.662 14.85l-3.429-3.428 1.293-1.293 2.136 2.136 4.6-4.6 1.293 1.293-5.893 5.892z"></path></svg>';
-const vbadge = uid => { if (uid === AI_UID) return VERIFIED_BADGE_SVG; const p = users[uid]; if (!p) return ''; if (p.isBusinessAccount) return BUSINESS_BADGE_SVG; if (p.paidVerifiedAt) return VERIFIED_BADGE_SVG; return ''; };
+const GOLD_BADGE_SVG = VERIFIED_BADGE_SVG.replaceAll('#0095f6', '#f5b301').replace('class="verified-badge"', 'class="verified-badge haba-gold"');
+const isHabaBadge = p => !!(p && String(p.username || '').toLowerCase() === 'habaapps' && (p.paidVerifiedAt || p.isBusinessAccount));
+const vbadge = uid => { if (isHabaBadge(users[uid])) return GOLD_BADGE_SVG; if (uid === AI_UID) return VERIFIED_BADGE_SVG; const p = users[uid]; if (!p) return ''; if (p.isBusinessAccount) return BUSINESS_BADGE_SVG; if (p.paidVerifiedAt) return VERIFIED_BADGE_SVG; return ''; };
 
 /* =============== OFFLINE DB (IndexedDB) ===============
    Cached so the app opens instantly and keeps working offline: profiles, chat list, recent messages per
@@ -10337,7 +10339,7 @@ function renderChatListFallback(){
   });
   if (!archiveView && (chatFilter === 'all' || chatFilter === 'groups' || chatFilter === 'fav')) {
     try {
-      myGroups().forEach(g => {
+      myGroups().filter(grShown).forEach(g => {
         if (chatFilter === 'fav' && !favs.includes(g.id)) return;
         const nm = String(g.name || 'Group'); if (q && !nm.toLowerCase().includes(q)) return;
         rows.push({ ts: Number(g.lastAt) || 0, html: `<div class="ci" data-gid="${esc(g.id)}" data-group="1">${pgAv(g, 48)}<div class="mid"><div class="top"><span class="name">${esc(nm)}</span></div></div></div>` });
@@ -10354,7 +10356,7 @@ function renderChatListInner(){
   try { ensureGroups(); } catch {}
   const q = ($('#filter')?.value || '').trim().toLowerCase(), archived = getArchived();
   const unreadDm = Object.entries(chats).filter(([uid, c]) => c && c.unreadCount > 0 && !c.hidden && !officialHidden(uid, c) && !archived[uid]);
-  const unreadGr = myGroups().filter(g => !archived[g.id] && groupUnread(g));
+  const unreadGr = myGroups().filter(grShown).filter(g => !archived[g.id] && groupUnread(g));
   const unreadChats = unreadDm.length + unreadGr.length;
   try {
     $('#search-clear').classList.toggle('hidden', !q);
@@ -10391,7 +10393,7 @@ function renderChatListInner(){
       : chatFilter === 'fav' ? favs.includes(it.id)
       : chatFilter === 'groups' ? false : true));
 
-  const grRows = archiveView ? [] : myGroups()
+  const grRows = archiveView ? [] : myGroups().filter(grShown)
     .map(g => ({ isGroup: true, id: g.id, g, pinned: false, ts: Number((typeof g.lastAt === 'number' && g.lastAt) || (typeof g.createdAt === 'number' && g.createdAt) || 0), un: groupUnread(g) }))
     .filter(it => (!q || String(it.g.name || '').toLowerCase().includes(q)) && (chatFilter === 'all' ? true
       : chatFilter === 'unread' ? it.un > 0
@@ -10501,23 +10503,44 @@ $('#filter').addEventListener('search', () => { archiveView = false; if (!$('#fi
 $('#search-clear').onclick = () => { $('#filter').value = ''; archiveView = false; chatFilter = 'all'; renderChatList(); $('#filter').focus(); };
 $('#archive-row').onclick = () => { archiveView = !archiveView; chatFilter = 'all'; $('#filter').value = ''; renderChatList(); };
 $('#chatlist').addEventListener('contextmenu', e => { const ci = e.target.closest('.ci[data-uid]'); if (!ci) return; e.preventDefault(); e.stopPropagation(); chatSheet(ci.dataset.uid); });
+const grHidden = () => { try { return JSON.parse(localStorage.getItem('hm-grhide:' + me.uid)) || {}; } catch { return {}; } };
+// a deleted card comes back only when the group gets a newer message
+function grShown(g){ const at = grHidden()[g.id]; return at === undefined || (Number(g.lastAt) || 0) > at; }
+function grChatSheet(id){
+  const g = grAll[id] || {}, owner = g.ownerUid === me.uid, fav = getFavs().includes(id);
+  const ov = modal(`<h3>${esc(g.name || 'Group')}</h3><button type="button" class="sh" data-a="open">Open group</button><button type="button" class="sh" data-a="fav">${fav ? 'Remove from favourites' : 'Add to favourites'}</button><button type="button" class="sh danger" data-a="hide">Delete from chats</button><button type="button" class="sh danger" data-a="exit">${owner ? 'Delete group for everyone' : 'Leave group'}</button>`);
+  ov.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    closeModal();
+    if (a === 'open') return openGroupFromChats(id);
+    if (a === 'fav') { const on = toggleFav(id); toast(on ? 'Added to Favourites' : 'Removed from Favourites'); return renderChatList(); }
+    if (a === 'hide') { localStorage.setItem('hm-grhide:' + me.uid, JSON.stringify({ ...grHidden(), [id]: Number(g.lastAt) || 0 })); toast('Deleted from chats'); return renderChatList(); }
+    if (!confirm(owner ? 'Delete this group and all its messages for everyone?' : 'Leave this group?')) return;
+    try {
+      const up = {};
+      if (owner) {
+        Object.keys((await get(ref(db, `${RT_GMEM}/${id}`))).val() || {}).forEach(u => { up[`${RT_UG}/${u}/${id}`] = null; });
+        Object.assign(up, { [`${RT_G}/${id}`]: null, [`${RT_GMEM}/${id}`]: null, [`${RT_GM}/${id}`]: null, [`${RT_UG}/${me.uid}/${id}`]: null });
+      } else Object.assign(up, { [`${RT_GMEM}/${id}/${me.uid}`]: null, [`${RT_UG}/${me.uid}/${id}`]: null, [`${RT_G}/${id}/memberCount`]: increment(-1) });
+      await update(ref(db), up);
+      grMine.delete(id); if (owner) delete grAll[id];
+      HDB.set('g|' + me.uid, { all: grAll, mine: [...grMine] });
+      toast(owner ? 'Group deleted' : 'You left the group'); renderChatList();
+    } catch (err) { console.error(err); toast(owner ? 'Couldn’t delete group' : 'Couldn’t leave group'); }
+  });
+}
 $('#chatlist').addEventListener('contextmenu', e => {
   const ci = e.target.closest('.ci[data-gid]'); if (!ci) return;
-  e.preventDefault(); e.stopPropagation();
-  const id = ci.dataset.gid, fav = getFavs().includes(id);
-  showMenu(e.clientX, e.clientY, [
-    ['Open group', () => openGroupFromChats(id)],
-    [fav ? 'Remove from favourites' : 'Add to favourites', () => { const on = toggleFav(id); toast(on ? 'Added to Favourites' : 'Removed from Favourites'); }]
-  ]);
+  e.preventDefault(); e.stopPropagation(); grChatSheet(ci.dataset.gid);
 });
 
 /* long-press a chat → bottom sheet (pin / block / delete) */
 (() => {
   const cl = $('#chatlist');
   cl.addEventListener('pointerdown', e => {
-    const ci = e.target.closest('.ci'); if (!ci || !ci.dataset.uid) return;
+    const ci = e.target.closest('.ci'); if (!ci || !(ci.dataset.uid || ci.dataset.gid)) return;
     lpFired = false; lpX = e.clientX; lpY = e.clientY; clearTimeout(lpT);
-    lpT = setTimeout(() => { lpFired = true; navigator.vibrate && navigator.vibrate(15); chatSheet(ci.dataset.uid); }, 450);
+    lpT = setTimeout(() => { lpFired = true; navigator.vibrate && navigator.vibrate(15); ci.dataset.gid ? grChatSheet(ci.dataset.gid) : chatSheet(ci.dataset.uid); }, 450);
   });
   cl.addEventListener('pointermove', e => { if (Math.abs(e.clientX - lpX) > 8 || Math.abs(e.clientY - lpY) > 8) clearTimeout(lpT); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cl.addEventListener(t, () => clearTimeout(lpT)));
@@ -10985,6 +11008,7 @@ function markRead(){
   if (!threadId || localStorage.getItem('hm-receipts') === 'off') return;
   set(ref(db, `${RT_DM}/${threadId}/readReceipts/${me.uid}`), Date.now()).catch(() => {});
 }
+const isOfficial = uid => !!(me && uid && uid !== me.uid && (uid === officialUid || (String((users[uid] || {}).username || '').toLowerCase() === 'habaapps' && vbadge(uid))));
 function paintHeader(){
   const u = users[activeUid] || {};
   try { if (activeUid && activeUid !== AI_UID) watchUserPrivacy(activeUid); } catch {}
@@ -10994,10 +11018,12 @@ function paintHeader(){
   if (activeUid === AI_UID) st = 'Always here to help';
   else if (canSeePresence(activeUid) && u.status === 'online') st = 'online';
   else if (canSeePresence(activeUid) && u.lastSeen) st = 'last seen ' + fmtLastSeen(u.lastSeen);
-  $('#th-status').textContent = otherTyping ? 'typing…' : st;
+  $('#thread').classList.toggle('official', isOfficial(activeUid));
+  $('#th-status').textContent = isOfficial(activeUid) ? '' : (otherTyping ? 'typing…' : st);
 }
 function paintBlocked(){
-  const only = obFor(activeUid);
+  const only = isOfficial(activeUid);
+  $('#thread').classList.toggle('official', only);
   ['#btn-voice-call', '#btn-video-call'].forEach(q => $(q).style.display = only ? 'none' : '');
   if (only) { $('#blocked').textContent = 'Only Haba can send messages here.'; $('#blocked').classList.remove('hidden'); $('#composer').classList.add('hidden'); $('#replybar').classList.add('hidden'); return; }
   const bl = $('#blocked'), comp = $('#composer');
@@ -11045,7 +11071,9 @@ async function renderMessages(keepScroll){
   const tok = ++renderTok, uid = activeUid;
   const now = Date.now();
   if (obFor(uid)) localStorage.setItem('hm-obread:' + me.uid, now);
-  const msgs = Object.entries(obFor(uid) ? { ...rawMsgs, ...Object.fromEntries(Object.entries(obList()).map(([k, m]) => ['ob_' + k, m])) } : rawMsgs).map(([key, v]) => ({ key, ...v })).filter(m => !m.senderUid || m.senderUid === me.uid || m.senderUid === uid).filter(m => !m.expiresAt || m.expiresAt > now).filter(m => (m.createdAt || 0) > (chats[uid]?.clearedAt || 0)).concat(obQ.filter(q => q.peer === uid && !rawMsgs[q.id]).map(q => ({ key: q.id, ...q.payload, _pend: true, _pendMedia: q.kind === 'media' }))).sort((a, b) => a.createdAt - b.createdAt);
+  Object.keys(rawMsgs).forEach(k => { if (k.startsWith('ob_')) delete rawMsgs[k]; });
+  if (obFor(uid)) Object.entries(obList()).forEach(([k, m]) => { rawMsgs['ob_' + k] = { ...m }; });
+  const msgs = Object.entries(rawMsgs).map(([key, v]) => ({ key, ...v })).filter(m => !m.senderUid || m.senderUid === me.uid || m.senderUid === uid).filter(m => !m.expiresAt || m.expiresAt > now).filter(m => (m.createdAt || 0) > (chats[uid]?.clearedAt || 0)).concat(obQ.filter(q => q.peer === uid && !rawMsgs[q.id]).map(q => ({ key: q.id, ...q.payload, _pend: true, _pendMedia: q.kind === 'media' }))).sort((a, b) => a.createdAt - b.createdAt);
   if (obFor(uid)) msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   await Promise.all(msgs.map(async m => {
     if (m.text && !m.deleted) m._t = await decText(uid, m.text);
@@ -11123,7 +11151,7 @@ async function renderMessages(keepScroll){
   if (firstLoad && unreadMarker) box.scrollTop = Math.max(0, unreadMarker.offsetTop - box.offsetTop - 12);
   else if (near) box.scrollTop = box.scrollHeight; else if (keepScroll) box.scrollTop = box.scrollHeight - prevH + prevTop;
   firstLoad = false;
-  vnPaint(); muPaint();
+  vnPaint(); muPaint(); vnWarm(activeUid);
   schedExpiry(uid);
 
   box.querySelectorAll('[data-mk]').forEach(async el => {
@@ -12181,14 +12209,28 @@ function vnPaint(){
   });
 }
 function vnStop(){ const a = vnAudio; vnTok++; if (a) { a.pause(); musicIslandHide(a, true); } vnAudio = null; vnKey = null; }
+// Download (and decrypt) voice notes before they are tapped, one at a time, newest first.
+let vnQueue = Promise.resolve();
+const vnWarmed = new Set();
+function vnWarm(peer){
+  [...document.querySelectorAll('.vn[data-vn]')].slice(-15).reverse().forEach(el => {
+    const m = rawMsgs[el.dataset.vn];
+    if (!m || !m.mediaURL || vnWarmed.has(m.mediaURL)) return;
+    vnWarmed.add(m.mediaURL);
+    vnQueue = vnQueue.then(() => mediaSrc(m, peer)).catch(() => vnWarmed.delete(m.mediaURL));
+  });
+}
+const vnBusy = (key, on) => document.querySelectorAll('.vn').forEach(el => { if (el.dataset.vn === key) el.classList.toggle('loading', on); });
 async function vnToggle(key, frac){
   const m = rawMsgs[key]; if (!m) return;
+  if (vnKey === key && !vnAudio) return;   // already loading
   if (vnKey === key && vnAudio) {
     if (frac != null && vnDur(m)) vnAudio.currentTime = frac * vnDur(m);
     else if (vnAudio.paused) vnAudio.play().catch(() => {}); else vnAudio.pause();
     return vnPaint();
   }
   vnStop(); vnKey = key; const tok = vnTok;
+  vnBusy(key, true);
   try {
     const src = await mediaSrc(m, activeUid); if (vnKey !== key || tok !== vnTok) return;
     const a = vnAudio = new Audio(src); a.playbackRate = vnRate;
@@ -12201,6 +12243,7 @@ async function vnToggle(key, frac){
     if (frac != null) a.addEventListener('loadedmetadata', () => { const d = vnDur(m); if (d) a.currentTime = frac * d; }, { once: true });
     await a.play(); vnPaint();
   } catch { toast('Couldn’t play voice message'); vnStop(); vnPaint(); }
+  finally { vnBusy(key, false); }
 }
 
 /* song bubble player (30s previews; one global Audio so re-renders never interrupt playback) */
@@ -12583,6 +12626,7 @@ async function premiumReturn(){
 /* settings page */
 let settingsHist = false;
 const SIC = {
+  devices: '<rect x="2.5" y="4.5" width="13" height="10" rx="1.5"/><path d="M2 18.5h11"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.2"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
   archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
   megaphone: '<path d="M19 5.5v13l-9.5-3.5H5a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 5 9h4.5L19 5.5Z"/>',
@@ -12847,7 +12891,7 @@ function renderSettings(){
   <div class="body"><div class="wrap">
     ${premCard(u)}
     ${label('Account')}${row('account', 'user', 'Account', me.email || me.phoneNumber || 'Signed in')}${mfaFactors().some(x => x.factorId === 'phone') ? row('mfa', 'shield', 'Two-step verification', mfaSub()) : ''}${row('phone', 'phone', 'Phone number', (me.phoneNumber || u.phoneNumber) || 'Add a phone number')}
-    ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}${row('noshot', 'shield', 'Screenshot protection', 'Turn off screenshots and hide Haba in recents', localStorage.getItem('hm-noshot') === 'on')}
+    ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('devices', 'devices', 'Linked devices', 'See where you’re signed in')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}${row('noshot', 'shield', 'Screenshot protection', 'Turn off screenshots and hide Haba in recents', localStorage.getItem('hm-noshot') === 'on')}
     ${label('Notifications')}${row('notif', 'bell', 'Notifications', 'Show a banner for new messages', on('hm-notif'))}${row('nsound', 'bell', 'Message sound', 'Play a tone for new messages', on('hm-sound'))}${row('sndfx', 'bell', 'Notification sound', skinOK ? SND[sndId()].n + ' · tap to change' : 'Premium · tap to learn more')}${row('nvib', 'bell', 'Vibration', 'Vibrate for new messages', on('hm-vib'))}${row('sysn', 'bell', 'Background alerts', sysNotifSub())}
     ${label('Chats')}${row('wallpaper', 'palette', 'Chat wallpaper', WA_WALLS.find(w => w.id === curWallId())?.name || 'Classic')}${row('doodle', 'image', 'Wallpaper doodles', 'Show the subtle pattern behind messages', on('hm-doodle'))}${row('bav', 'user', 'Profile photos on messages', 'Show avatars beside group messages', localStorage.getItem('hm-bav') === 'on')}${row('enter', 'kbd', 'Enter sends messages', 'Press Enter to send from a keyboard', on('hm-enter'))}${row('size', 'text', 'Text size', curSize()[0].toUpperCase() + curSize().slice(1))}
     ${label('Appearance')}${row('theme', 'palette', 'Theme', (document.documentElement.dataset.theme === 'dark' ? 'Black' : 'White'))}${row('skin', 'palette', 'Bubble colour', skinOK ? SKINS[skinId || 'default'].name + ' · tap to change' : 'Verified accounts · tap to unlock')}
@@ -12971,6 +13015,7 @@ $('#settings').addEventListener('click', async e => {
   else if (act === 'size') { const o = Object.keys(SIZES); localStorage.setItem('hm-size', o[(o.indexOf(curSize()) + 1) % o.length]); applyTextSize(); renderSettings(); }
   else if (act === 'blocked') blockedList();
   else if (act === 'applock') appLockSheet();
+  else if (act === 'devices') devicesSheet();
   else if (act === 'enc') { keyState === 'ready' ? showE2EIntro() : keyState === 'nobackup' ? nobackupSheet() : promptUnlock(); }
   else if (act === 'pin') { keyState === 'ready' ? createPinSheet({ change: backupState === 'yes' }) : keyState === 'nobackup' ? nobackupSheet() : promptUnlock(); }
   else if (act === 'signout') {
@@ -13299,6 +13344,13 @@ function watchAuthor(uid){
     return;
   }
   if (storyWatch[uid]) return;
+  const stKey = `st|${me.uid}|${uid}`; let liveSeen = false;
+  HDB.get(stKey).then(c => {
+    if (liveSeen || !c || !storyWatch[uid] || !me || (uid !== me.uid && !canSeeStatus(uid))) return;
+    const ok = Object.fromEntries(Object.entries(c).filter(([, st]) => Date.now() - st.createdAt < STORY_TTL));
+    if (!Object.keys(ok).length) return;
+    stories[uid] = ok; cachedUser(uid).then(renderUpdatesSoon); renderUpdatesSoon(); renderChatListSoon();
+  }).catch(() => {});
   const r = ref(db, `stories/${uid}`);
   const cb = onValue(r, s => {
     if (uid !== (me && me.uid) && !canSeeStatus(uid)) {
@@ -13306,6 +13358,7 @@ function watchAuthor(uid){
       return;
     }
     const now = Date.now(), val = s.val() || {}, live = {};
+    liveSeen = true;
     if (uid === officialUid) obSync(val);
     Object.entries(val).forEach(([k, st]) => {
       if (!st || typeof st !== 'object') return;
@@ -13313,6 +13366,7 @@ function watchAuthor(uid){
       else live[k] = st;
     });
     if (Object.keys(live).length) stories[uid] = live; else delete stories[uid];
+    HDB.set(stKey, live);
     loadUser(uid).then(renderUpdatesSoon);
     renderUpdatesSoon(); renderChatListSoon();
   }, () => { delete storyWatch[uid]; if (stories[uid] && uid !== (me && me.uid)) { delete stories[uid]; renderUpdatesSoon(); renderChatListSoon(); } });
@@ -14133,7 +14187,7 @@ async function pgLoad(){
     return true;
   } catch { return false; }
 }
-const pgBadge = p => { if (!p || !p.ownerUid) return ''; const o = users[p.ownerUid]; return o && o.paidVerifiedAt ? VERIFIED_BADGE_SVG : ''; };
+const pgBadge = p => { if (!p || !p.ownerUid) return ''; const o = users[p.ownerUid]; return isHabaBadge(o) ? GOLD_BADGE_SVG : o && o.paidVerifiedAt ? VERIFIED_BADGE_SVG : ''; };
 const pgLink = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer nofollow">${u.replace(/^https?:\/\//, '')}</a>`);
 const pgCount = n => { n = +n || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + 'M'; if (n >= 1e4) return Math.round(n / 1e3) + 'K'; if (n >= 1e3) return (n / 1e3).toFixed(1).replace('.', ',').replace(',0', '') + 'K'; return String(n); };
 const pgFollowers = n => { n = +n || 0; return pgCount(n) + (n === 1 ? ' follower' : ' followers'); };
@@ -14968,10 +15022,14 @@ function renderEvents(){
 function stopEvents(){ if (evOff) evOff(); evOff = null; Object.values(evUnsubs).forEach(f => f()); evUnsubs = {}; evAll = {}; clearInterval(evTimer); }
 function startEvents(){
   stopEvents(); let n = 0;
+  const uid = me.uid, evSave = () => HDB.set('ev|' + uid, Object.fromEntries(Object.entries(evAll).map(([id, { voiceCall, ...e }]) => [id, e])));
+  let liveList = false;
+  HDB.get('ev|' + uid).then(c => { if (!c || liveList || !me || me.uid !== uid) return; evAll = { ...c, ...evAll }; Object.keys(c).forEach(id => cachedUser(c[id].ownerUid)); renderEvents(); }).catch(() => {});
   evOff = onValue(ref(db, `userEvents/${me.uid}`), snap => {
-    const ids = Object.keys(snap.val() || {});
+    const ids = Object.keys(snap.val() || {}); liveList = true;
+    Object.keys(evAll).filter(id => !ids.includes(id)).forEach(id => delete evAll[id]); evSave();
     Object.keys(evUnsubs).filter(id => !ids.includes(id)).forEach(id => { evUnsubs[id](); delete evUnsubs[id]; delete evAll[id]; });
-    ids.filter(id => !evUnsubs[id]).forEach(id => { evUnsubs[id] = onValue(ref(db, `events/${id}`), s => { if (s.exists()) evAll[id] = s.val(); else delete evAll[id]; renderEvents(); }, () => {}); });
+    ids.filter(id => !evUnsubs[id]).forEach(id => { evUnsubs[id] = onValue(ref(db, `events/${id}`), s => { if (s.exists()) evAll[id] = s.val(); else delete evAll[id]; evSave(); renderEvents(); }, () => {}); });
     renderEvents();
   }, () => {});
   evTimer = setInterval(() => { evTick(); if (++n % 60 === 0 && !$('#events').classList.contains('hidden')) renderEvents(); }, 1000);
@@ -15008,6 +15066,111 @@ $('#ev-list').addEventListener('click', async e => {
     else await remove(ref(db, `userEvents/${me.uid}/${id}`));
   } catch (err) { console.error(err); toast('Couldn’t remove the event'); }
 });
+
+/* =============== LINKED DEVICES =============== */
+let devOff = null, devTimer = 0, devList = {};
+function devId(){
+  let id = localStorage.getItem('hm-device');
+  if (!id) { id = push(ref(db, 'devices')).key; localStorage.setItem('hm-device', id); }
+  return id;
+}
+function devName(){
+  const u = navigator.userAgent;
+  const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Unknown device';
+  const app = /; wv\)/.test(u) ? 'Haba app' : /Edg/.test(u) ? 'Edge' : /OPR/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'Browser';
+  return `${app} on ${os}`;
+}
+function stopDevices(){ if (devOff) devOff(); devOff = null; clearInterval(devTimer); devList = {}; }
+function startDevices(){
+  stopDevices();
+  const uid = me.uid, id = devId(), path = `devices/${uid}/${id}`; let registered = false;
+  const touch = () => update(ref(db, path), { name: devName(), lastActive: serverTimestamp() }).catch(() => {});
+  devOff = onValue(ref(db, `devices/${uid}`), snap => {
+    devList = snap.val() || {};
+    if (devList[id]?.revoked) { stopDevices(); localStorage.removeItem('hm-device'); toast('This device was signed out remotely'); signOut(auth); return; }
+    if (!registered) { registered = true; touch(); }
+  }, err => console.warn('linked devices', err));
+  devTimer = setInterval(() => { if (registered && !document.hidden) touch(); }, 300000);
+}
+function devicesSheet(){
+  const mine = devId(), list = Object.entries(devList).filter(([, d]) => !d.revoked).sort(([a, x], [b, y]) => (b === mine) - (a === mine) || (y.lastActive || 0) - (x.lastActive || 0));
+  const ov = modal(`<h3>Linked devices</h3><div style="max-height:50vh;overflow:auto">${list.map(([id, d]) => `<div style="display:flex;gap:12px;align-items:center;padding:12px 0"><div style="flex:1;min-width:0"><b>${esc(d.name || 'Device')}</b><div style="color:var(--muted);font-size:13px">${id === mine ? 'This device' : 'Last active ' + new Date(d.lastActive || 0).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div></div>${id === mine ? '' : `<button class="btn ghost" style="width:auto;margin:0" data-out="${esc(id)}">Sign out</button>`}</div>`).join('') || '<p>No devices to show yet.</p>'}</div><button class="btn" id="dev-link">Link a device</button><p style="color:var(--muted);font-size:13px">On the new device, tap “Link with QR code” on the sign-in screen. Don’t recognise one? Sign it out and change your password.</p>`);
+  ov.querySelector('#dev-link').onclick = () => { closeModal(); linkScan(); };
+  ov.addEventListener('click', async e => {
+    const b = e.target.closest('[data-out]'); if (!b) return;
+    b.disabled = true;
+    try { await set(ref(db, `devices/${me.uid}/${b.dataset.out}/revoked`), true); b.parentElement.remove(); toast('Device signed out'); }
+    catch { b.disabled = false; toast('Couldn’t sign out that device'); }
+  });
+}
+
+/* ----- QR device linking ----- */
+const linkApprove = httpsCallable(fnClient, 'linkApprove'), linkClaim = httpsCallable(fnClient, 'linkClaim');
+const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => { t.remove(); no(new Error('load')); }; document.head.appendChild(t); });
+function linkOverlay(html, onClose){
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;inset:0;z-index:2000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center';
+  el.innerHTML = html + '<button type="button" class="btn ghost" data-x style="width:auto;color:#fff">Close</button>';
+  document.body.appendChild(el);
+  const close = () => { el.remove(); onClose(); };
+  el.querySelector('[data-x]').onclick = close;
+  return { el, close };
+}
+// new (signed-out) device: show a code and wait for approval
+async function linkShow(){
+  let timer = 0, open = true, busy = false;
+  const ui = linkOverlay('<h3>Link with QR code</h3><div id="lk-qr" style="background:#fff;padding:14px;border-radius:12px;min-width:220px;min-height:220px"></div><p>On your phone: Settings, Linked devices, Link a device.</p>', () => { open = false; clearInterval(timer); });
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');
+    let id, secret, born = 0;
+    const fresh = async () => {
+      id = hex(crypto.getRandomValues(new Uint8Array(16))); secret = hex(crypto.getRandomValues(new Uint8Array(32))); born = Date.now();
+      const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
+      const box = ui.el.querySelector('#lk-qr'); box.innerHTML = '';
+      new QRCode(box, { text: `haba-link:${id}:${hash}:${devName()}`, width: 220, height: 220 });
+    };
+    await fresh(); if (!open) return;
+    timer = setInterval(async () => {
+      if (busy) return; busy = true;
+      try {
+        if (Date.now() - born > 120000) await fresh();
+        const { data } = await linkClaim({ id, secret });
+        if (data.token && open) { ui.close(); await signInWithCustomToken(auth, data.token); }
+      } catch (e) { console.warn('link', e); } finally { busy = false; }
+    }, 3000);
+  } catch { ui.el.querySelector('#lk-qr').textContent = 'Couldn’t create a code. Check your connection.'; ui.el.querySelector('#lk-qr').style.color = '#000'; }
+}
+// signed-in phone: scan and approve
+async function linkScan(){
+  let stream = null, open = true;
+  const ui = linkOverlay('<h3>Scan the QR code</h3><video playsinline muted style="width:min(100%,320px);aspect-ratio:1;object-fit:cover;border-radius:16px"></video>', () => { open = false; stream?.getTracks().forEach(t => t.stop()); });
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    if (!open) return stream.getTracks().forEach(t => t.stop());
+    const v = ui.el.querySelector('video'); v.srcObject = stream; await v.play();
+    const det = window.BarcodeDetector ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+    if (!det) await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    while (open) {
+      let text = '';
+      if (v.videoWidth) {
+        if (det) text = (await det.detect(v))[0]?.rawValue || '';
+        else { c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0); text = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data || ''; }
+      }
+      const m = text.match(/^haba-link:([a-f0-9]{32}):([a-f0-9]{64}):(.{1,60})$/);
+      if (m && open) {
+        ui.close();
+        if (!confirm(`Sign in to your account on “${m[3]}”?\n\nOnly continue if this is your own device and you opened this code yourself. It gets full access to your chats and account.`)) return;
+        await linkApprove({ id: m[1], hash: m[2] });
+        return toast('Device approved');
+      }
+      await new Promise(r => setTimeout(r, 250));
+    }
+  } catch (e) { console.warn('scan', e); if (ui.el.isConnected) ui.close(); toast('Couldn’t link the device'); }
+}
+$('#auth').insertAdjacentHTML('beforeend', '<button type="button" id="lk-start" class="btn ghost" style="position:fixed;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);width:auto;white-space:nowrap">Link with QR code</button>');
+$('#lk-start').onclick = linkShow;
 
 /* =============== BOTTOM NAV =============== */
 let callsHist = false;
@@ -15128,6 +15291,7 @@ async function contactSheet(uid){
   const bl = blockedIds.has(uid);
   const ov = modal(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="av sm" style="background-image:url('${cssUrl(uAvatar(uid))}')"></div><b>${esc(uName(uid))}${vbadge(uid)}</b></div>
     <button class="sh" id="cc-msg">Message</button><button class="sh" id="cc-block">${bl ? 'Unblock' : 'Block'}</button>${contactIds.includes(uid) ? '<button class="sh danger" id="cc-rm">Remove contact</button>' : ''}`);
+  if (isOfficial(uid)) ov.querySelector('#cc-msg').style.setProperty('display', 'none', 'important');
   ov.querySelector('#cc-msg').onclick = () => { closeModal(); if (bl) toast('Unblock to send messages'); else goChat(uid); };
   ov.querySelector('#cc-block').onclick = () => { closeModal(); set(ref(db, `blocks/${me.uid}/${uid}`), bl ? null : true).then(() => { bl ? blockedIds.delete(uid) : blockedIds.add(uid); renderContacts(); toast(bl ? 'Unblocked' : 'Blocked'); }).catch(() => toast('Couldn’t update')); };
   const rm = ov.querySelector('#cc-rm');
@@ -15306,6 +15470,7 @@ async function showProfile(uid){
   ${uid === me.uid || uid === AI_UID ? '' : '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="pf-voice" style="flex:1">Voice call</button><button class="btn ghost" id="pf-video" style="flex:1">Video call</button></div>'}
   ${uid === me.uid || uid === AI_UID ? '' : '<button class="btn ghost" id="pf-nick" style="margin-top:8px">Edit name</button>'}
   <button class="btn ghost" id="pf-close" style="margin-top:8px">Close</button>`);
+  if (isOfficial(uid)) ov.querySelectorAll('#pf-status,#pf-msg,#pf-voice,#pf-video').forEach(el => el.style.setProperty('display', 'none', 'important'));
   ov.querySelector('#pf-msg').onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); };
   const pfv = ov.querySelector('#pf-voice'), pfd = ov.querySelector('#pf-video');
   if (pfv) pfv.onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); setTimeout(() => { const b = document.getElementById('btn-voice-call'); if (b) b.click(); }, 80); };
@@ -19971,5 +20136,21 @@ html:root body #sv#sv#sv #sv-bot #sv-views:not(.hidden){display:flex!important;a
 #sv-faces i{position:relative;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1px solid #fff;background:#667781 center/cover no-repeat}
 #sv-faces i+i{margin-left:-8px}
 </style>
+<style id="chat-unread-blue">
+html:root body #chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist .ci .badge,
+html:root body #chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist .ci .ub-dot,
+html:root body #chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist .ub-dot{background:#2e6be6!important;color:#fff!important;border-color:#2e6be6!important}
+html:root body #chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist#chatlist .ci .badge *{color:#fff!important}
+</style>
+<style id="vn-loading">.vn.loading .vn-play{animation:vnload .7s ease-in-out infinite alternate}@keyframes vnload{to{opacity:.35}}</style>
+<style id="official-account">
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #composer,
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #replybar,
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #emopanel,
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #btn-voice-call,
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #btn-video-call,
+html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #th-status{display:none!important}
+</style>
+<style id="haba-gold-badge">html:root:root body :not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) .verified-badge.haba-gold path:first-child{fill:#f5b301!important;stroke:none!important}</style>
 </body>
 </html>

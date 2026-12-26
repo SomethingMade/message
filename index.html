@@ -7362,6 +7362,22 @@ html body #auth .rc-note a{color:inherit;text-decoration:underline}
   <div class="bar"><div class="grow" style="font-weight:800;font-size:20px">Calls</div><button class="icon" id="calls-refresh" title="Refresh calls" aria-label="Refresh calls"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg></button></div>
   <div class="calls-search"><input id="calls-q" type="search" placeholder="Search calls or people" autocomplete="off"></div>
   <div id="calls-list"></div>
+  <button type="button" id="calls-fab" title="Keypad" aria-label="Open keypad"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><circle cx="5" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="19" cy="4" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></button>
+  <style>
+  #calls-fab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border:0;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:5;cursor:pointer}
+  #dialpad{position:fixed;inset:0;z-index:3000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:16px;padding:env(safe-area-inset-top,0px) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+  html[data-theme="light"] #dialpad{background:#fff;color:#111}
+  #dialpad button{border:0;background:rgba(127,127,127,.18);color:inherit;cursor:pointer;border-radius:40px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #dialpad .x{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));padding:10px 16px}
+  #dp-num{font-size:34px;min-height:44px;max-width:100%;overflow:hidden;white-space:nowrap;direction:rtl}
+  #dp-msg{min-height:20px;font-size:14px;opacity:.75;text-align:center}
+  #dp-msg a{color:inherit;text-decoration:underline}
+  #dialpad .keys{display:grid;grid-template-columns:repeat(3,76px);gap:12px 24px}
+  #dialpad .keys button{height:min(76px,10vh);font-size:30px}
+  #dialpad .act{display:flex;gap:14px}
+  #dialpad .act button{padding:16px 24px;font-size:16px;font-weight:600}
+  #dialpad .act .go{background:#22c55e;color:#000}
+  </style>
 </div>
 <div id="sv" class="hidden">
   <div id="sv-stage"></div>
@@ -9268,6 +9284,16 @@ const chatPreviewMeta = c => {
   const exp = chatExpired(c), text = chatEffText(c);
   return { own: (exp ? c?.keepSender : c?.senderUid) === me?.uid && (exp ? !!text : true), ts: Number(exp && text && c?.keepTs ? c.keepTs : c?.timestamp) || 0 };
 };
+// last readable preview per chat, kept on this device (HDB is cleared on logout)
+let pvSaved = null, pvOwner = '', pvTimer = 0;
+function loadSavedPreviews(){
+  if (pvOwner !== me.uid) { pvOwner = me.uid; pvSaved = HDB.get('pv|' + me.uid).then(v => v || {}); }
+  return pvSaved;
+}
+function savePreviews(map){
+  const uid = pvOwner; clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => { if (me && me.uid === uid) HDB.set('pv|' + uid, map); }, 500);
+}
 async function refreshPreview(uid, force){
   const c = chats[uid]; if (!c) return;
   const t = chatEffText(c);
@@ -9276,7 +9302,11 @@ async function refreshPreview(uid, force){
   const request = { text: t };
   prevBusy[uid] = request;
   try {
-    const p = isE2E(t) ? await decText(uid, t) : (t || '');
+    const enc = isE2E(t), saved = me ? await loadSavedPreviews() : {};
+    const hit = enc && saved[uid]?.s === t ? saved[uid].p : null;
+    const p = hit ?? (enc ? await decText(uid, t) : (t || ''));
+    if (enc && hit === null && decCache.has(t) && p !== UNREADABLE) { saved[uid] = { s: t, p }; savePreviews(saved); }
+    else if (!enc && saved[uid]) { delete saved[uid]; savePreviews(saved); }
     // A forced refresh (notably after initKeys) supersedes any earlier attempt
     // that may have rendered the temporary locked-key placeholder.
     if (prevBusy[uid] !== request) return;
@@ -9570,6 +9600,7 @@ onAuthStateChanged(auth, async user => {
   if (!user) { savePushContext(null); document.getElementById('notif-ask')?.remove(); teardown(); me = null; skinOK = false; refreshSkin(); $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); return; }
   me = user;
   savePushContext(user.uid);
+  setTimeout(openScannedProfile, 1500);
   // An authenticated user should never be held on the login screen while optional profile,
   // theme, or wrapper storage work is running.
   $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
@@ -12890,7 +12921,7 @@ function renderSettings(){
   <div class="settings-profile" data-edit><div class="av" style="background-image:url('${cssUrl(uAvatar(me.uid))}')"></div><div class="sp-mid"><div class="sname"><span>${esc(u.name || u.username || me.displayName || 'My Account')}${vbadge(me.uid)}</span></div><div class="sabout">${esc(u.bio || 'Available')}</div><div class="suser">${u.username ? '@' + esc(u.username) : (me.email || me.phoneNumber || '')}</div></div><button type="button" class="icon" data-edit aria-label="Edit profile"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>
   <div class="body"><div class="wrap">
     ${premCard(u)}
-    ${label('Account')}${row('account', 'user', 'Account', me.email || me.phoneNumber || 'Signed in')}${mfaFactors().some(x => x.factorId === 'phone') ? row('mfa', 'shield', 'Two-step verification', mfaSub()) : ''}${row('phone', 'phone', 'Phone number', (me.phoneNumber || u.phoneNumber) || 'Add a phone number')}
+    ${label('Account')}${row('myqr', 'user', 'My QR code', 'Others scan it to get Haba and find you')}${row('account', 'user', 'Account', me.email || me.phoneNumber || 'Signed in')}${mfaFactors().some(x => x.factorId === 'phone') ? row('mfa', 'shield', 'Two-step verification', mfaSub()) : ''}${row('phone', 'phone', 'Phone number', (me.phoneNumber || u.phoneNumber) || 'Add a phone number')}
     ${label('Privacy')}${PRIV_KINDS.map(k => `<div class="srow" data-act="privacy" data-kind="${k}" id="set-priv-${k}" role="button" tabindex="0"><svg viewBox="0 0 24 24">${PRIV_META[k].icon}</svg><div class="st"><b>${esc(PRIV_META[k].title)}</b></div><span class="priv-right"><span>${esc(PRIV_LABEL[myPriv(k)])}</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none"/></svg></span></div>`).join('')}${row('devices', 'devices', 'Linked devices', 'See where you’re signed in')}${row('receipts', 'eye', 'Read receipts', 'Let contacts know when you’ve read their messages', on('hm-receipts'))}${row('blocked', 'ban', 'Blocked accounts', 'People you’ve blocked')}${row('applock', 'lock', 'App lock', lockSub())}${row('enc', 'key', 'End-to-end encryption', enc)}${row('pin', 'shield', 'Backup PIN', pinSub)}${row('noshot', 'shield', 'Screenshot protection', 'Turn off screenshots and hide Haba in recents', localStorage.getItem('hm-noshot') === 'on')}
     ${label('Notifications')}${row('notif', 'bell', 'Notifications', 'Show a banner for new messages', on('hm-notif'))}${row('nsound', 'bell', 'Message sound', 'Play a tone for new messages', on('hm-sound'))}${row('sndfx', 'bell', 'Notification sound', skinOK ? SND[sndId()].n + ' · tap to change' : 'Premium · tap to learn more')}${row('nvib', 'bell', 'Vibration', 'Vibrate for new messages', on('hm-vib'))}${row('sysn', 'bell', 'Background alerts', sysNotifSub())}
     ${label('Chats')}${row('wallpaper', 'palette', 'Chat wallpaper', WA_WALLS.find(w => w.id === curWallId())?.name || 'Classic')}${row('doodle', 'image', 'Wallpaper doodles', 'Show the subtle pattern behind messages', on('hm-doodle'))}${row('bav', 'user', 'Profile photos on messages', 'Show avatars beside group messages', localStorage.getItem('hm-bav') === 'on')}${row('enter', 'kbd', 'Enter sends messages', 'Press Enter to send from a keyboard', on('hm-enter'))}${row('size', 'text', 'Text size', curSize()[0].toUpperCase() + curSize().slice(1))}
@@ -12967,6 +12998,7 @@ document.addEventListener('click', e => {
 const flip = k => { const v = localStorage.getItem(k) !== 'off'; localStorage.setItem(k, v ? 'off' : 'on'); return !v; };
 $('#settings').addEventListener('click', async e => {
   if (e.target.closest('#set-back')) return closeSettings();
+  if (e.target.closest('[data-act="myqr"]')) return showQr(me.uid);
   if (e.target.closest('[data-edit]')) return editProfile();
   const r = e.target.closest('.srow'); if (!r) return;
   const act = r.dataset.act;
@@ -15449,6 +15481,32 @@ async function acSearch(raw){
 }
 
 /* profile bottom sheet */
+/* profile QR code */
+try { const n = (new URLSearchParams(location.search).get('u') || '').toLowerCase(); if (/^[a-z0-9_.]+$/.test(n)) localStorage.setItem('hm-qr-add', n); } catch {}
+async function openScannedProfile(){
+  let n = ''; try { n = localStorage.getItem('hm-qr-add') || ''; } catch {}
+  if (!n || !me) return;
+  try {
+    const uid = (await get(query(ref(db, 'usernames'), orderByKey(), startAt(n), endAt(n), limitToFirst(1)))).val()?.[n];
+    localStorage.removeItem('hm-qr-add');
+    const u = new URL(location.href); u.searchParams.delete('u'); history.replaceState(history.state, '', u);
+    if (uid) await showProfile(uid); else toast('That QR code’s user wasn’t found');
+  } catch (e) { console.warn('qr', e); }
+}
+async function showQr(uid){
+  await loadUser(uid);
+  const name = String(users[uid]?.username || '').replace(/^@+/, '');
+  if (!name) return toast('A username is needed for a QR code');
+  const url = new URL('./', location.href); url.search = '?u=' + encodeURIComponent(name); url.hash = '';
+  const ov = modal(`<div style="text-align:center"><h3>@${esc(name)}</h3><div id="pf-qr" style="background:#fff;padding:14px;border-radius:12px;display:inline-block;min-width:248px;min-height:248px;color:#000"></div><p style="color:var(--muted)">Scan with your phone camera to get Haba and open this profile.</p></div><button class="btn" id="qr-share">Share link</button><button class="btn ghost" id="qr-close" style="margin-top:8px">Close</button>`);
+  ov.querySelector('#qr-close').onclick = closeModal;
+  ov.querySelector('#qr-share').onclick = async () => {
+    try { if (navigator.share) await navigator.share({ url: url.href }); else { await navigator.clipboard.writeText(url.href); toast('Link copied'); } } catch {}
+  };
+  const box = ov.querySelector('#pf-qr');
+  try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); new QRCode(box, { text: url.href, width: 220, height: 220 }); }
+  catch { box.textContent = 'Couldn’t create the code. Check your connection.'; }
+}
 async function showProfile(uid){
   if (!uid) return;
   await Promise.all([loadUser(uid), fetchUserPrivacyOnce(uid)]);
@@ -15458,18 +15516,40 @@ async function showProfile(uid){
   const showPr = canSeePresence(uid), online = showPr && u.status === 'online';
   const st = !showPr ? '' : (online ? 'online' : (u.lastSeen ? 'last seen ' + fmtLastSeen(u.lastSeen) : ''));
   const showPhoto = canSeeAvatar(uid), showBio = canSeeAbout(uid) && !!u.bio;
-  const ov = modal(`<div style="text-align:center">
-    <div class="av" id="pf-av" ${showPhoto ? 'title="View photo"' : ''} style="width:104px;height:104px;margin:4px auto 12px;cursor:${showPhoto ? 'pointer' : 'default'};background-image:url('${cssUrl(uAvatar(uid))}')" data-uid="${esc(uid)}"></div>
-    <h3 style="margin:0">${esc(uid === me.uid ? 'My Account' : uName(uid))}${vbadge(uid)}</h3>
-    ${nicks[uid] ? `<div style="color:var(--muted);margin-top:2px;font-size:13px">Their name: ${esc(realName(uid))}</div>` : ''}
-    ${u.username ? `<div style="color:var(--muted);margin-top:2px">@${esc(u.username)}</div>` : ''}
-    ${st ? `<div id="pf-status" style="font-size:13px;margin-top:4px;color:var(--text);font-weight:${online ? '600' : '400'}">${esc(st)}</div>` : `<div id="pf-status" style="font-size:13px;margin-top:4px"></div>`}
-    ${showBio ? `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4;white-space:pre-wrap">${esc(u.bio)}</p>` : `<p id="pf-bio" style="margin:14px 0 0;line-height:1.4"></p>`}
-  </div>
-  <button class="btn" id="pf-msg" style="margin-top:18px">Message</button>
-  ${uid === me.uid || uid === AI_UID ? '' : '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="pf-voice" style="flex:1">Voice call</button><button class="btn ghost" id="pf-video" style="flex:1">Video call</button></div>'}
-  ${uid === me.uid || uid === AI_UID ? '' : '<button class="btn ghost" id="pf-nick" style="margin-top:8px">Edit name</button>'}
-  <button class="btn ghost" id="pf-close" style="margin-top:8px">Close</button>`);
+  const mine = uid === me.uid, ai = uid === AI_UID;
+  const tile = (id, label, d) => `<button type="button" class="pfx-tile" id="${id}"><svg viewBox="0 0 24 24">${d}</svg><span>${label}</span></button>`;
+  const ov = modal(`<style>
+  .pfx{text-align:center}
+  .pfx-x{float:right;width:36px;height:36px;border:0;border-radius:50%;background:rgba(127,127,127,.18);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+  .pfx .av{clear:both;width:112px;height:112px;margin:0 auto 14px;box-shadow:0 0 0 3px var(--accent)}
+  .pfx h3{margin:0;font-size:24px}
+  .pfx-sub{color:var(--muted);margin-top:3px}
+  .pfx-on:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px}
+  .pfx-acts{display:flex;gap:10px;margin:20px 0 12px}
+  .pfx-tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 4px;border:0;border-radius:18px;background:rgba(127,127,127,.16);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+  .pfx-tile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pfx-card{background:rgba(127,127,127,.12);border-radius:18px;padding:14px 16px;text-align:left}
+  .pfx-card small{display:block;color:var(--muted);margin-bottom:4px}
+  .pfx-row{width:100%;margin-top:10px;border:0;color:var(--text);font-size:15px;cursor:pointer}
+  </style>
+  <div class="pfx">
+    <button type="button" class="pfx-x" id="pf-close" aria-label="Close">×</button>
+    <div class="av" id="pf-av" ${showPhoto ? 'title="View photo"' : ''} style="cursor:${showPhoto ? 'pointer' : 'default'};background-image:url('${cssUrl(uAvatar(uid))}')" data-uid="${esc(uid)}"></div>
+    <h3>${esc(mine ? realName(uid) : uName(uid))}${vbadge(uid)}</h3>
+    ${nicks[uid] ? `<div class="pfx-sub" style="font-size:13px">Their name: ${esc(realName(uid))}</div>` : ''}
+    ${u.username ? `<div class="pfx-sub">@${esc(u.username)}</div>` : ''}
+    <div id="pf-status" class="${online ? 'pfx-on' : 'pfx-sub'}" style="font-size:13px;margin-top:6px">${esc(st)}</div>
+    <div class="pfx-acts">
+      ${mine ? tile('pf-edit', 'Edit', '<path d="M4 20h4L19 9l-4-4L4 16z"/>') : ''}
+      ${tile('pf-msg', mine ? 'Notes' : 'Message', '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-5A8 8 0 1 1 21 12z"/>')}
+      ${mine || ai ? '' : tile('pf-voice', 'Call', '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>') + tile('pf-video', 'Video', '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>')}
+      ${ai || !u.username ? '' : tile('pf-qrbtn', 'QR code', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.1M17 20h3v-3"/>')}
+    </div>
+    <div class="pfx-card" ${showBio ? '' : 'style="display:none"'}><small>About</small><div id="pf-bio" style="line-height:1.4;white-space:pre-wrap">${showBio ? esc(u.bio) : ''}</div></div>
+    ${mine || ai ? '' : '<button type="button" class="pfx-card pfx-row" id="pf-nick">Edit name</button>'}
+  </div>`);
+  const pfe = ov.querySelector('#pf-edit'); if (pfe) pfe.onclick = () => { closeModal(); editProfile(); };
+  const pfq = ov.querySelector('#pf-qrbtn'); if (pfq) pfq.onclick = () => { closeModal(); showQr(uid); };
   if (isOfficial(uid)) ov.querySelectorAll('#pf-status,#pf-msg,#pf-voice,#pf-video').forEach(el => el.style.setProperty('display', 'none', 'important'));
   ov.querySelector('#pf-msg').onclick = () => { closeModal(); if (activeUid !== uid) openThread(uid); };
   const pfv = ov.querySelector('#pf-voice'), pfd = ov.querySelector('#pf-video');
@@ -16714,6 +16794,46 @@ html[data-theme="light"] .hv-ctl.on .hv-disc{background:#111;color:#fff}
     renderCallsList();
     if (force || !callsRecentAt || Date.now() - callsRecentAt > 20000) callsScan().then(() => { if (callsVisible()) renderCallsList(); });
   }
+  function openDialpad(){
+    if (document.getElementById('dialpad')) return;
+    const el = document.createElement('div'); el.id = 'dialpad';
+    el.innerHTML = '<button type="button" class="x">Close</button><div id="dp-num" aria-live="polite"></div><div id="dp-msg"></div><div class="keys">' + [...'123456789*0#'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('') + '</div><div class="act"><button type="button" class="go" data-go="voice">Call</button><button type="button" data-go="video">Video</button><button type="button" data-del aria-label="Delete">⌫</button></div>';
+    document.body.appendChild(el);
+    const out = el.querySelector('#dp-num'), msg = el.querySelector('#dp-msg');
+    let num = '', hold = 0, held = false, busy = false;
+    const show = () => { out.textContent = num ? '\u200e' + num : ''; msg.textContent = ''; };
+    const close = () => { el.remove(); removeEventListener('popstate', close); };
+    addEventListener('popstate', close);
+    el.addEventListener('pointerdown', e => {
+      held = false;
+      if (e.target.dataset.k === '0') hold = setTimeout(() => { held = true; if (!num) { num = '+'; show(); } }, 500);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, () => clearTimeout(hold)));
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('x')) return close();
+      if (b.dataset.k) { if (!held && num.length < 16) { num += b.dataset.k; show(); } held = false; return; }
+      if ('del' in b.dataset) { num = num.slice(0, -1); return show(); }
+      if (busy || !me) return;
+      const want = phoneKey(num), dialled = num;
+      if (want.length < 9) { msg.textContent = 'Enter a full phone number'; return; }
+      busy = true; msg.textContent = 'Looking up…';
+      try {
+        let uid = '';
+        (await get(ref(db, 'users'))).forEach(c => { if (!uid && c.key !== me.uid && c.key !== AI_UID && phoneKey(c.val()?.phoneNumber) === want) uid = c.key; });
+        if (!el.isConnected || num !== dialled) return;
+        if (!uid) { msg.innerHTML = `Not on Haba. <a href="tel:${encodeURIComponent(dialled)}">Call with your phone</a>`; return; }
+        if (blockedIds.has(uid)) { msg.textContent = 'Unblock this contact to call them'; return; }
+        await loadUser(uid); close();
+        if (hv) return hvShow();
+        const ring = callsRinging(uid);
+        if (ring) return hvShowIncomingDirect(uid, ring);
+        hvStartDirect(uid, b.dataset.go === 'video');
+      } catch (err) { console.warn('dialpad', err); msg.textContent = 'Couldn’t look up that number. Check your connection.'; }
+      finally { busy = false; }
+    });
+  }
+  const fab = document.getElementById('calls-fab'); if (fab) fab.onclick = openDialpad;
   window.__habaRenderCalls = () => renderCalls(false);
   const callsQEl = document.getElementById('calls-q');
   if (callsQEl) callsQEl.addEventListener('input', e => { callsQ = e.target.value.trim().toLowerCase(); callsRecentShown = 15; callsPeopleShown = 20; callsGroupsShown = 10; renderCallsList(); });
@@ -19903,6 +20023,11 @@ body.haba-noshot img,body.haba-noshot video{-webkit-touch-callout:none;user-sele
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; b.hidden = false; });
   b.onclick = function () { b.hidden = true; if (ask) ask.prompt(); ask = null; };
   addEventListener('appinstalled', function () { b.hidden = true; });
+  // Arrived by QR on iPhone/iPad: Safari has no install prompt, so say how
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !navigator.standalone && new URLSearchParams(location.search).has('u')) {
+    b.textContent = 'To install: tap Share, then Add to Home Screen'; b.hidden = false;
+  }
 })();
 </script>
 <script>
@@ -20152,5 +20277,37 @@ html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread
 html:root body #thread.official#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread#thread #th-status{display:none!important}
 </style>
 <style id="haba-gold-badge">html:root:root body :not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x):not(#x) .verified-badge.haba-gold path:first-child{fill:#f5b301!important;stroke:none!important}</style>
+<style id="dark-search-fix">
+html:root[data-theme="dark"] body :is(.calls-search,#pg-search,#side .searchwrap):not(#no#no#no#no#no#no#no#no#no){background:#000!important;box-shadow:none!important}
+html:root[data-theme="dark"] body :is(.calls-search input,#pg-search input,#side .searchwrap input,#ct-q):not(#no#no#no#no#no#no#no#no#no){background:#111!important;box-shadow:none!important}
+</style>
+<style id="header-search">
+html:root body #side#side#side#side#side#side#side#side:not(.search-open) .searchwrap{display:none!important}
+html:root body #side#side#side#side#side#side#side#side .hero-bar .searchwrap{flex:1 1 auto!important;min-width:0!important;margin:0 8px 0 0!important}
+html:root body #side#side#side#side#side#side#side#side.search-open .hero-bar :is(.hero-brand,#btn-cam,#btn-hero-search){display:none!important}
+html:root body #side#side#side#side#side#side#side#side.search-open .hero-actions{flex:none!important}
+</style>
+<script>
+(() => {
+  const side = document.getElementById('side'), bar = side?.querySelector('.hero-bar'), wrap = side?.querySelector('.searchwrap');
+  const f = document.getElementById('filter');
+  if (!bar || !wrap || !f) return;
+  const home = document.createComment('search'); wrap.before(home);
+  new MutationObserver(() => {
+    const open = side.classList.contains('search-open');
+    if (open && wrap.parentNode !== bar) { bar.prepend(wrap); f.focus(); }
+    else if (!open && wrap.parentNode === bar) home.after(wrap);
+  }).observe(side, { attributes: true, attributeFilter: ['class'] });
+  // bubbles after the tapped result has opened, then closes the search
+  document.addEventListener('click', e => {
+    const path = e.composedPath();
+    if (!side.classList.contains('search-open') || path.includes(wrap) || path.some(n => n.id === 'btn-hero-search')) return;
+    side.classList.remove('search-open');
+    document.getElementById('btn-hero-search')?.setAttribute('aria-expanded', 'false');
+    f.blur();
+    if (f.value) { f.value = ''; f.dispatchEvent(new Event('input')); }
+  });
+})();
+</script>
 </body>
 </html>
